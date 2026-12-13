@@ -1446,6 +1446,234 @@
       font-style: italic;
     }
 
+    /* ── MODALS & ACCOUNTS PAGE ── */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 8, 16, .78);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 100000;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      background: var(--bg2);
+      border: 1px solid rgba(255, 255, 255, .14);
+      border-radius: 16px;
+      padding: 20px 22px;
+      width: 100%;
+      max-width: 520px;
+      max-height: 90vh;
+      overflow-y: auto;
+      box-shadow: 0 30px 70px rgba(0, 0, 0, .75);
+    }
+
+    .modal-card.wide {
+      max-width: 900px;
+    }
+
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .modal-head h3 {
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .modal-close {
+      background: none;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      border-radius: 8px;
+      width: 28px;
+      height: 28px;
+      cursor: pointer;
+      font-size: 14px;
+    }
+
+    .modal-close:hover {
+      color: var(--text);
+      border-color: rgba(255, 255, 255, .25);
+    }
+
+    .form-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .form-field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      margin-bottom: 10px;
+    }
+
+    .form-field label {
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .form-input {
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 12px;
+      padding: 7px 10px;
+      width: 100%;
+    }
+
+    .form-input:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    .entry-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+
+    .entry-table th {
+      text-align: left;
+      padding: 8px 8px;
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: .05em;
+      color: var(--muted);
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    .entry-table td {
+      padding: 8px 8px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+
+    .entry-row-updated {
+      background: rgba(108, 99, 255, .07);
+    }
+
+    .entry-row-skipped {
+      opacity: .45;
+    }
+
+    .entry-prev-ref {
+      font-size: 10px;
+      color: var(--muted);
+      margin-top: 3px;
+      white-space: nowrap;
+    }
+
+    .entry-badge {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 10px;
+      font-size: 10px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .eb-new {
+      background: rgba(136, 145, 176, .16);
+      color: var(--muted);
+    }
+
+    .eb-existing {
+      background: rgba(255, 169, 77, .16);
+      color: var(--accent4);
+    }
+
+    .eb-updated {
+      background: rgba(33, 208, 122, .16);
+      color: var(--green);
+    }
+
+    .entry-input-err {
+      border-color: var(--red) !important;
+      background: rgba(255, 79, 94, .1) !important;
+    }
+
+    .acc-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      background: var(--glass);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      margin-bottom: 14px;
+    }
+
+    .acc-pills-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .acc-sel-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg3);
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all .15s;
+    }
+
+    .acc-sel-pill.active {
+      color: #fff;
+      background: rgba(108, 99, 255, .2);
+    }
+
+    .btn-add-acc {
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px dashed rgba(0, 212, 170, .45);
+      background: rgba(0, 212, 170, .08);
+      color: var(--accent2);
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .btn-add-acc:hover {
+      background: rgba(0, 212, 170, .16);
+    }
+
+    .btn-danger-outline {
+      border-color: rgba(255, 79, 94, .4) !important;
+      color: var(--red) !important;
+    }
+
+    .btn-danger-outline:hover {
+      background: rgba(255, 79, 94, .12) !important;
+    }
+
   </style>
 </head>
 
@@ -1467,11 +1695,12 @@
       </svg>
       Asset Analyzer
     </div>
-    <div class="nav-right" style="gap: 12px;">
+    <div class="nav-right" style="gap: 10px;">
       <div class="nav-meta" id="generatedAt">—</div>
+      <button class="btn btn-accent" onclick="openAddEntryModal()">+ Add Entry</button>
       <button class="btn" style="border-color:var(--border);" onclick="resetApp()">🔄 New Import</button>
       <button class="btn" style="border-color:var(--border);" onclick="downloadJSON()">⬇ Save State (JSON)</button>
-      <button class="btn btn-accent" onclick="exportExcel()">⬇ Export Excel</button>
+      <button class="btn" style="border-color:var(--border);" onclick="exportExcel()">⬇ Export Excel</button>
     </div>
   </nav>
 
@@ -1551,7 +1780,7 @@
     <!-- TABS -->
     <div class="tabs" id="tabBar">
       <button class="tab-btn active" data-tab="overview" onclick="switchTab('overview')">Overview</button>
-      <!-- account tabs injected by JS -->
+      <button class="tab-btn" data-tab="accounts" onclick="switchTab('accounts')">📂 Accounts &amp; Data</button>
       <button class="tab-btn" data-tab="taxes" onclick="switchTab('taxes')">🧾 Taxes</button>
       <button class="tab-btn" data-tab="insights" onclick="switchTab('insights')">💡 Insights</button>
     </div>
@@ -1580,6 +1809,7 @@
       <div class="account-toggles" id="accToggles"></div>
 
       <div class="kpi-grid" id="kpiGrid"></div>
+      <div id="navXirrRelation"></div>
 
       <!-- ALLOCATION & PERFORMANCE - shown for 2+ accounts -->
       <!-- Updated Side-by-Side Allocation & Performance -->
@@ -1798,6 +2028,19 @@
 
     </div>
 
+    <!-- ACCOUNTS & DATA (unified ledger + management) -->
+    <div id="content-accounts" style="display:none">
+      <div class="acc-toolbar">
+        <div class="acc-pills-wrap" id="accSelectorBar"></div>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+          <button class="btn" onclick="openAddEntryModal()">+ Add Entry</button>
+          <button class="btn" id="btnRenameAcc" onclick="renameCurrentAccount()">✎ Rename</button>
+          <button class="btn btn-danger-outline" id="btnDeleteAcc" onclick="deleteCurrentAccount()">🗑 Delete</button>
+        </div>
+      </div>
+      <div id="accLedgerBody"></div>
+    </div>
+
     <!-- INSIGHTS -->
     <div id="content-insights" style="display:none">
       <div class="section-title">Auto-Generated Insights <span></span></div>
@@ -1807,6 +2050,94 @@
   </div>
   <div class="footer">Asset Analyzer · made by - <a href="https://github.com/dbarochiya" target="_blank"
       style="color:var(--accent);text-decoration:none;">dbarochiya</a></div>
+
+  <!-- MODAL: ADD ACCOUNT -->
+  <div class="modal-backdrop" id="addAccountModal">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3>Add New Account</h3>
+        <button class="modal-close" onclick="closeModal('addAccountModal')">✕</button>
+      </div>
+      <div class="form-field">
+        <label>Account Name</label>
+        <input type="text" id="newAccName" class="form-input" placeholder="e.g. Groww MF, ICICI Direct" />
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;margin:10px 0;">
+        <input type="checkbox" id="newAccWithRow" checked onchange="toggleNewAccSnapshot()" />
+        <label for="newAccWithRow" style="font-size:12px;color:var(--text);cursor:pointer;">Add initial snapshot row now</label>
+      </div>
+      <div id="newAccSnapshotFields">
+        <div class="form-grid-2">
+          <div class="form-field">
+            <label>Date</label>
+            <input type="date" id="newAccDate" class="form-input" />
+          </div>
+          <div class="form-field">
+            <label>Cashflow (₹)</label>
+            <input type="number" id="newAccCF" class="form-input" value="0" />
+          </div>
+          <div class="form-field">
+            <label>Free Cash (₹)</label>
+            <input type="number" id="newAccFC" class="form-input" value="0" />
+          </div>
+          <div class="form-field">
+            <label>Invested Cost (₹)</label>
+            <input type="number" id="newAccInv" class="form-input" value="0" />
+          </div>
+        </div>
+        <div class="form-field">
+          <label>Current Holdings PV (₹)</label>
+          <input type="number" id="newAccPV" class="form-input" value="0" />
+        </div>
+      </div>
+      <div id="addAccError" style="color:var(--red);font-size:12px;margin-bottom:8px;display:none;"></div>
+      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:8px;">
+        <button class="btn" onclick="closeModal('addAccountModal')">Cancel</button>
+        <button class="btn btn-accent" onclick="saveNewAccount()">Create Account</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: SINGLE-WINDOW ADD ENTRY -->
+  <div class="modal-backdrop" id="addEntryModal">
+    <div class="modal-card wide">
+      <div class="modal-head">
+        <h3>Add Monthly Entry (All Accounts)</h3>
+        <button class="modal-close" onclick="closeModal('addEntryModal')">✕</button>
+      </div>
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px;padding:10px 12px;background:var(--glass);border:1px solid var(--border);border-radius:10px;">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <label for="entryDateInput" style="font-size:12px;font-weight:600;color:var(--muted);">Snapshot Date:</label>
+          <input type="date" id="entryDateInput" class="form-input" style="width:auto;" onchange="renderAddEntryRows()" />
+        </div>
+        <div style="font-size:11px;color:var(--muted);">
+          Muted <code>Prev</code> figures show last month's snapshot for reference only. Existing <code>YYYY-MM</code> rows update in-place.
+        </div>
+      </div>
+      <div class="table-scroll">
+        <table class="entry-table">
+          <thead>
+            <tr>
+              <th>Include</th>
+              <th>Account</th>
+              <th>Status</th>
+              <th>Cashflow (₹)</th>
+              <th>Free Cash (₹)</th>
+              <th>Invested (₹)</th>
+              <th>PV (₹)</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="addEntryBody"></tbody>
+        </table>
+      </div>
+      <div id="addEntryError" style="color:var(--red);font-size:12px;margin-top:10px;display:none;"></div>
+      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px;">
+        <button class="btn" onclick="closeModal('addEntryModal')">Cancel</button>
+        <button class="btn btn-accent" onclick="saveMultiAccountEntry()">💾 Save All Included</button>
+      </div>
+    </div>
+  </div>
 
   <script>
     // ═══════════════════════════════════════════════════════════════
@@ -2007,7 +2338,8 @@
 
     function generateInsightsText() {
       const ins = [];
-      DATA.accounts.forEach(acc => {
+      const nonEmpty = DATA.accounts.filter(acc => acc.rows && acc.rows.length > 0 && acc.analytics && acc.analytics.best_month);
+      nonEmpty.forEach(acc => {
         const a = acc.analytics;
         const start = new Date(a.start_date), end = new Date(a.end_date);
         const years = (end - start) / (365.25 * 24 * 3600 * 1000);
@@ -2019,11 +2351,13 @@
         ins.push(`🎯 ${a.name} max drawdown: -${a.max_drawdown_pct.toFixed(2)}% | NAV Vol (ann.): ${a.nav_volatility_pct.toFixed(2)}%`);
       });
 
-      const bestXirr = DATA.accounts.reduce((max, a) => (a.analytics.xirr_pct || -999) > (max.analytics.xirr_pct || -999) ? a : max, DATA.accounts[0]);
+      const bestXirr = nonEmpty.length
+        ? nonEmpty.reduce((max, a) => (a.analytics.xirr_pct || -999) > (max.analytics.xirr_pct || -999) ? a : max, nonEmpty[0])
+        : null;
       if (bestXirr) ins.push(`🏆 ${bestXirr.name} has the highest XIRR at ${fmtp(bestXirr.analytics.xirr_pct)}`);
 
       const comb = DATA.combined;
-      if (comb) {
+      if (comb && comb.rows && comb.rows.length) {
         const start = new Date(comb.rows[0].date), end = new Date(comb.rows[comb.rows.length - 1].date);
         const years = (end - start) / (365.25 * 24 * 3600 * 1000);
         const cagr = years > 0 ? (Math.pow(comb.final_nav / 100, 1 / years) - 1) * 100 : 0;
@@ -2040,10 +2374,10 @@
     };
 
     function recalcAll() {
-      DATA.accounts.forEach(acc => { acc.rows = recalcRows(acc.rows); acc.analytics = computeAnalytics(acc.name, acc.rows); });
-      const activeAll = DATA.accounts;
-      if (activeAll.length) {
-        const aggregated = calcCombinedRows(activeAll);
+      DATA.accounts.forEach(acc => { acc.rows = recalcRows(acc.rows || []); acc.analytics = computeAnalytics(acc.name, acc.rows); });
+      const nonEmpty = DATA.accounts.filter(a => a.rows && a.rows.length > 0);
+      if (nonEmpty.length) {
+        const aggregated = calcCombinedRows(nonEmpty);
         const last = aggregated[aggregated.length - 1];
         DATA.combined = {
           rows: aggregated,
@@ -3045,13 +3379,15 @@
       }
     }
 
+    let selectedAccountIdx = 0;
+
     function init() {
       document.getElementById('generatedAt').textContent = 'Updated: ' + DATA.generated_at;
-      buildAccountTabs();
+      if (selectedAccountIdx >= DATA.accounts.length) selectedAccountIdx = Math.max(0, DATA.accounts.length - 1);
       buildToggles();
       renderOverview();
       buildInsights();
-      buildAccountTabs_content();
+      buildAccountsPage();
       buildTaxTab();
     }
 
@@ -3301,67 +3637,264 @@
     }
 
     // ═══════════════════════════════════════════════════════════════
-    //  ACCOUNT TABS (dynamic)
+    //  MODALS: ADD ACCOUNT (IDEA-19) & ADD ENTRY (IDEA-18)
     // ═══════════════════════════════════════════════════════════════
-    function buildAccountTabs() {
-      const tabBar = document.getElementById('tabBar');
-      const insightsBtn = tabBar.querySelector('[data-tab="insights"]');
+    function closeModal(id) {
+      const el = document.getElementById(id);
+      if (el) el.classList.remove('open');
+    }
 
-      // Destroy existing account charts before removing DOM
-      Object.keys(chartInstances).forEach(key => {
-        if (key.startsWith('chartAcc')) {
-          chartInstances[key].destroy();
-          delete chartInstances[key];
+    function toggleNewAccSnapshot() {
+      const checked = document.getElementById('newAccWithRow').checked;
+      document.getElementById('newAccSnapshotFields').style.display = checked ? '' : 'none';
+    }
+
+    function openAddAccountModal() {
+      document.getElementById('newAccName').value = '';
+      document.getElementById('newAccWithRow').checked = true;
+      toggleNewAccSnapshot();
+      document.getElementById('newAccDate').value = new Date().toISOString().split('T')[0];
+      document.getElementById('newAccCF').value = '0';
+      document.getElementById('newAccFC').value = '0';
+      document.getElementById('newAccInv').value = '0';
+      document.getElementById('newAccPV').value = '0';
+      document.getElementById('addAccError').style.display = 'none';
+      document.getElementById('addAccountModal').classList.add('open');
+      setTimeout(() => document.getElementById('newAccName').focus(), 50);
+    }
+
+    function saveNewAccount() {
+      const errEl = document.getElementById('addAccError');
+      const name = (document.getElementById('newAccName').value || '').trim();
+      if (!name) {
+        errEl.textContent = 'Please enter an account name.';
+        errEl.style.display = 'block';
+        return;
+      }
+      if (DATA.accounts.some(a => a.name.toLowerCase() === name.toLowerCase())) {
+        errEl.textContent = `Account "${name}" already exists.`;
+        errEl.style.display = 'block';
+        return;
+      }
+
+      const rows = [];
+      if (document.getElementById('newAccWithRow').checked) {
+        const dt = document.getElementById('newAccDate').value || new Date().toISOString().split('T')[0];
+        rows.push({
+          date: dt,
+          epoch_ms: new Date(dt).getTime(),
+          cashflow: parseNum(document.getElementById('newAccCF').value),
+          free_cash: parseNum(document.getElementById('newAccFC').value),
+          invested: parseNum(document.getElementById('newAccInv').value),
+          pv: parseNum(document.getElementById('newAccPV').value),
+          monthly_xirr_pct: null
+        });
+      }
+
+      DATA.accounts.push({ name, rows, analytics: {} });
+      DATA.generated_at = new Date().toLocaleString('en-IN');
+      activeAccounts.add(name);
+      selectedAccountIdx = DATA.accounts.length - 1;
+      recalcAll();
+      closeModal('addAccountModal');
+      const curTab = document.querySelector('.tab-btn.active')?.dataset.tab || 'overview';
+      init();
+      switchTab(curTab);
+    }
+
+    function renameCurrentAccount() {
+      const acc = DATA.accounts[selectedAccountIdx];
+      if (!acc) return;
+      const next = prompt(`Rename account "${acc.name}" to:`, acc.name);
+      if (next === null) return;
+      const trimmed = next.trim();
+      if (!trimmed || trimmed === acc.name) return;
+      if (DATA.accounts.some((a, idx) => idx !== selectedAccountIdx && a.name.toLowerCase() === trimmed.toLowerCase())) {
+        alert(`An account named "${trimmed}" already exists.`);
+        return;
+      }
+      const wasActive = activeAccounts.has(acc.name);
+      activeAccounts.delete(acc.name);
+      acc.name = trimmed;
+      if (wasActive) activeAccounts.add(trimmed);
+      DATA.generated_at = new Date().toLocaleString('en-IN');
+      recalcAll();
+      init();
+      switchTab('accounts');
+    }
+
+    function deleteCurrentAccount() {
+      const acc = DATA.accounts[selectedAccountIdx];
+      if (!acc) return;
+      if (!confirm(`Delete account "${acc.name}" and all ${acc.rows.length} of its entries?`)) return;
+      activeAccounts.delete(acc.name);
+      DATA.accounts.splice(selectedAccountIdx, 1);
+      if (activeAccounts.size === 0 && DATA.accounts.length > 0) {
+        activeAccounts.add(DATA.accounts[0].name);
+      }
+      selectedAccountIdx = Math.max(0, Math.min(selectedAccountIdx, DATA.accounts.length - 1));
+      DATA.generated_at = new Date().toLocaleString('en-IN');
+      recalcAll();
+      init();
+      switchTab('accounts');
+    }
+
+    function openAddEntryModal() {
+      if (!DATA || !DATA.accounts.length) {
+        alert('Create at least one account first using "+ Account".');
+        openAddAccountModal();
+        return;
+      }
+      document.getElementById('entryDateInput').value = new Date().toISOString().split('T')[0];
+      document.getElementById('addEntryError').style.display = 'none';
+      renderAddEntryRows();
+      document.getElementById('addEntryModal').classList.add('open');
+    }
+
+    function renderAddEntryRows() {
+      const dateStr = document.getElementById('entryDateInput').value || new Date().toISOString().split('T')[0];
+      const ym = dateStr.slice(0, 7);
+      const tbody = document.getElementById('addEntryBody');
+      tbody.innerHTML = DATA.accounts.map((acc, i) => {
+        const rows = acc.rows || [];
+        const existing = rows.find(r => r.date && r.date.slice(0, 7) === ym);
+        const lastRow = rows.length ? rows[rows.length - 1] : null;
+        // For "Last Month (Ref)", show most recent row strictly prior to selected month (or last row if none)
+        const prevRef = [...rows].reverse().find(r => r.date.slice(0, 7) < ym) || (!existing ? lastRow : null);
+        const prevText = prevRef
+          ? `Prev (${prevRef.date.slice(0, 7)}): CF ${fmt(prevRef.cashflow)} · FC ${fmt(prevRef.free_cash)} · Inv ${fmt(prevRef.invested)} · PV ${fmt(prevRef.pv)}`
+          : 'No prior entries yet';
+
+        const statusBadge = existing
+          ? `<span class="entry-badge eb-existing" id="entryBadge${i}">Existing (${existing.date.slice(5)})</span>`
+          : `<span class="entry-badge eb-new" id="entryBadge${i}">New</span>`;
+
+        const cfVal = existing ? fmtRaw(existing.cashflow) : '0';
+        const fcVal = existing ? fmtRaw(existing.free_cash) : '';
+        const invVal = existing ? fmtRaw(existing.invested) : '';
+        const pvVal = existing ? fmtRaw(existing.pv) : '';
+
+        const fcPh = prevRef ? `Prev: ${fmtRaw(prevRef.free_cash)}` : '0';
+        const invPh = prevRef ? `Prev: ${fmtRaw(prevRef.invested)}` : '0';
+        const pvPh = prevRef ? `Prev: ${fmtRaw(prevRef.pv)}` : 'Required';
+
+        return `<tr id="entryRow${i}" data-existing="${existing ? existing.date : ''}">
+          <td><input type="checkbox" id="entryInc${i}" checked onchange="onEntryIncludeToggle(${i})" /></td>
+          <td>
+            <div style="font-weight:700;display:flex;align-items:center;gap:6px;">
+              <span class="dot" style="width:8px;height:8px;border-radius:50%;background:${PALETTE[i % PALETTE.length]};display:inline-block"></span>
+              ${acc.name}
+            </div>
+            <div class="entry-prev-ref">${prevText}</div>
+          </td>
+          <td>${statusBadge}</td>
+          <td><input type="number" class="form-input" id="entryCF${i}" value="${cfVal}" oninput="markEntryUpdated(${i})" style="min-width:92px" /></td>
+          <td><input type="number" class="form-input" id="entryFC${i}" value="${fcVal}" placeholder="${fcPh}" oninput="markEntryUpdated(${i})" style="min-width:92px" /></td>
+          <td><input type="number" class="form-input" id="entryInv${i}" value="${invVal}" placeholder="${invPh}" oninput="markEntryUpdated(${i})" style="min-width:96px" /></td>
+          <td><input type="number" class="form-input" id="entryPV${i}" value="${pvVal}" placeholder="${pvPh}" oninput="markEntryUpdated(${i})" style="min-width:96px" /></td>
+          <td>
+            ${prevRef ? `<button type="button" class="btn" style="padding:4px 8px;font-size:10px;white-space:nowrap;" onclick="copyPrevToEntry(${i}, ${prevRef.free_cash || 0}, ${prevRef.invested || 0}, ${prevRef.pv || 0})">↻ Copy Prev</button>` : ''}
+          </td>
+        </tr>`;
+      }).join('');
+    }
+
+    function onEntryIncludeToggle(i) {
+      const inc = document.getElementById(`entryInc${i}`).checked;
+      const tr = document.getElementById(`entryRow${i}`);
+      if (tr) tr.classList.toggle('entry-row-skipped', !inc);
+      ['CF', 'FC', 'Inv', 'PV'].forEach(f => {
+        const inp = document.getElementById(`entry${f}${i}`);
+        if (inp) {
+          inp.disabled = !inc;
+          if (!inc) inp.classList.remove('entry-input-err');
         }
       });
+    }
 
-      Array.from(tabBar.querySelectorAll('button')).forEach(b => { if (b.dataset.tab && b.dataset.tab.startsWith('account-')) b.remove(); });
-      document.querySelectorAll('div[id^="content-account-"]').forEach(d => d.remove());
+    function markEntryUpdated(i) {
+      const tr = document.getElementById(`entryRow${i}`);
+      const badge = document.getElementById(`entryBadge${i}`);
+      const pvInp = document.getElementById(`entryPV${i}`);
+      if (pvInp) pvInp.classList.remove('entry-input-err');
+      if (tr) tr.classList.add('entry-row-updated');
+      if (badge) {
+        badge.className = 'entry-badge eb-updated';
+        badge.textContent = tr?.dataset.existing ? 'Updated (Existing) ✓' : 'Updated ✓';
+      }
+    }
+
+    function copyPrevToEntry(i, fc, inv, pv) {
+      document.getElementById(`entryFC${i}`).value = fc;
+      document.getElementById(`entryInv${i}`).value = inv;
+      document.getElementById(`entryPV${i}`).value = pv;
+      markEntryUpdated(i);
+    }
+
+    function saveMultiAccountEntry() {
+      const errEl = document.getElementById('addEntryError');
+      errEl.style.display = 'none';
+      const dateStr = document.getElementById('entryDateInput').value;
+      if (!dateStr) {
+        errEl.textContent = 'Please select a snapshot date.';
+        errEl.style.display = 'block';
+        return;
+      }
+      const ym = dateStr.slice(0, 7);
+      const pending = [];
+      let hasErr = false;
 
       DATA.accounts.forEach((acc, i) => {
-        const btn = document.createElement('button');
-        btn.className = 'tab-btn'; btn.dataset.tab = `account-${i}`; btn.textContent = acc.name;
-        btn.onclick = () => switchTab(`account-${i}`);
-        tabBar.insertBefore(btn, insightsBtn);
-
-        const div = document.createElement('div');
-        div.id = `content-account-${i}`; div.style.display = 'none';
-        div.innerHTML = `
-      <div class="kpi-grid" id="kpiAcc${i}"></div>
-      <div class="chart-card" style="margin-bottom:12px">
-        <div class="chart-title" id="accChartTitle${i}">${acc.name} &mdash; Portfolio Value &amp; NAV</div>
-        <canvas id="chartAcc${i}" style="min-height:240px"></canvas>
-      </div>
-      <div class="chart-card" style="margin-bottom:18px">
-        <div class="chart-title">${acc.name} &mdash; Monthly Returns %
-          <div class="badge">this month's gain/loss</div>
-          <span class="chart-info-tip" title="Period-over-period portfolio return: what % did your total portfolio value change THIS month vs last month. Green bars = portfolio grew, red = shrank. Hover for ₹ amounts and cashflow details. Tall negative bars on months you invested are expected (NAV dilution before PV recovers).">&#9432;</span>
-        </div>
-        <canvas id="chartAccRet${i}" style="min-height:200px"></canvas>
-      </div>
-      <!-- TRANCHE IRR: per-investment holding period returns -->
-      <div class="section-title" style="display:flex;justify-content:space-between;align-items:center;">
-        <div style="display:flex;align-items:center;gap:8px">
-          IRR per Investment Tranche
-          <span class="chart-info-tip" style="font-size:12px;color:var(--muted);cursor:help;" title="For each month when you added money, this shows the annualised return on that specific investment up to today — calculated from NAV at time of investment vs NAV now. Negative = that investment is underwater. Use this to see which buys were timed well.">&#9432;</span>
-        </div>
-      </div>
-      <div class="chart-card" style="margin-bottom:18px; padding:0; overflow:hidden;">
-        <div class="table-scroll"><table class="tranche-table" id="tblTranche${i}"></table></div>
-      </div>
-      <div class="section-title" style="display:flex;justify-content:space-between;align-items:center;">
-        <div style="display:flex;align-items:center;gap:8px">Monthly Data (Editable) <span></span></div>
-      </div>
-      <div class="table-wrap">
-        <div class="table-scroll"><table id="tblAcc${i}"></table></div>
-        <div class="editor-actions">
-          <button class="btn" onclick="addEditRow(${i})">+ Add Row</button>
-          <button class="btn btn-accent" onclick="saveEdits(${i})">&#128190; Save</button>
-          <span class="save-status" id="saveStatus${i}"></span>
-        </div>
-      </div>`;
-        document.querySelector('.footer').before(div);
+        const inc = document.getElementById(`entryInc${i}`)?.checked;
+        if (!inc) return;
+        const pvEl = document.getElementById(`entryPV${i}`);
+        const rawPv = (pvEl.value || '').trim();
+        if (rawPv === '' || isNaN(Number(rawPv))) {
+          pvEl.classList.add('entry-input-err');
+          hasErr = true;
+          return;
+        }
+        const cf = parseNum(document.getElementById(`entryCF${i}`).value);
+        const fc = parseNum(document.getElementById(`entryFC${i}`).value);
+        const inv = parseNum(document.getElementById(`entryInv${i}`).value);
+        const pv = parseNum(rawPv);
+        pending.push({ i, cf, fc, inv, pv });
       });
+
+      if (hasErr) {
+        errEl.textContent = 'Enter PV for every included account (or use "↻ Copy Prev" / uncheck Include).';
+        errEl.style.display = 'block';
+        return;
+      }
+      if (!pending.length) {
+        errEl.textContent = 'Include at least one account to save.';
+        errEl.style.display = 'block';
+        return;
+      }
+
+      pending.forEach(({ i, cf, fc, inv, pv }) => {
+        const acc = DATA.accounts[i];
+        const idxSameMonth = acc.rows.findIndex(r => r.date && r.date.slice(0, 7) === ym);
+        const newRow = {
+          date: dateStr,
+          epoch_ms: new Date(dateStr).getTime(),
+          cashflow: cf,
+          free_cash: fc,
+          invested: inv,
+          pv: pv,
+          monthly_xirr_pct: null
+        };
+        if (idxSameMonth >= 0) acc.rows[idxSameMonth] = newRow;
+        else acc.rows.push(newRow);
+        acc.rows.sort((a, b) => a.date.localeCompare(b.date));
+      });
+
+      DATA.generated_at = new Date().toLocaleString('en-IN');
+      recalcAll();
+      closeModal('addEntryModal');
+      const curTab = document.querySelector('.tab-btn.active')?.dataset.tab || 'overview';
+      init();
+      switchTab(curTab);
     }
 
     // ═══════════════════════════════════════════════════════════════
@@ -3392,6 +3925,11 @@
         };
         el.appendChild(btn);
       });
+      const addBtn = document.createElement('button');
+      addBtn.className = 'btn-add-acc';
+      addBtn.textContent = '+ Account';
+      addBtn.onclick = openAddAccountModal;
+      el.appendChild(addBtn);
     }
 
     // ═══════════════════════════════════════════════════════════════
@@ -3399,17 +3937,64 @@
     // ═══════════════════════════════════════════════════════════════
     function renderOverview() {
       destroyCharts(['chartPV', 'chartNAV', 'chartXIRR', 'chartReturns', 'chartGains', 'chartConcentration']);
-      const active = DATA.accounts.filter(a => activeAccounts.has(a.name));
+      const activeSelected = DATA.accounts.filter(a => activeAccounts.has(a.name));
+      const active = activeSelected.filter(a => a.rows && a.rows.length > 0);
       buildKPIs(active);
+      buildNavXirrRelation(active);
       buildNavReturns(active);
       buildConcentration(active);
       buildCharts(active);
-      buildCompare(active);
+      buildCompare(activeSelected);
       buildCorrelationMatrix(active);
       buildCombinedTrancheCards(active);
       buildBenchmarks(active);
       _tableViewActive = active;
       setTableView('annual'); // Set to Annual by default as requested
+    }
+
+    function buildNavXirrRelation(active) {
+      const box = document.getElementById('navXirrRelation');
+      if (!box) return;
+      if (!active || !active.length) {
+        box.innerHTML = '';
+        return;
+      }
+
+      let xirr = null, cagr = 0, scopeLabel = '';
+      if (active.length === 1) {
+        const a = active[0].analytics;
+        const start = new Date(a.start_date), end = new Date(a.end_date);
+        const years = (end - start) / (365.25 * 24 * 3600 * 1000);
+        cagr = years > 0 ? (Math.pow((a.final_nav || 100) / 100, 1 / years) - 1) * 100 : 0;
+        xirr = a.xirr_pct;
+        scopeLabel = active[0].name;
+      } else {
+        const aggregated = calcCombinedRows(active);
+        if (aggregated.length) {
+          const last = aggregated[aggregated.length - 1];
+          const start = new Date(aggregated[0].date), end = new Date(last.date);
+          const years = (end - start) / (365.25 * 24 * 3600 * 1000);
+          cagr = years > 0 ? (Math.pow((last.nav || 100) / 100, 1 / years) - 1) * 100 : 0;
+          xirr = last.monthly_xirr_pct;
+          scopeLabel = 'Combined Selection';
+        }
+      }
+
+      if (xirr === null || xirr === undefined || isNaN(xirr)) {
+        box.innerHTML = '';
+        return;
+      }
+
+      const diff = xirr - cagr;
+      let relText = '';
+      if (Math.abs(diff) < 2) relText = "Your cashflow timing had minimal impact — XIRR is in line with the underlying asset's annualised NAV growth.";
+      else if (diff > 0) relText = "<span class='positive'>Your cashflow timing (e.g. buying dips / scaling well) boosted your money-weighted return above pure time-weighted NAV growth.</span>";
+      else relText = "<span class='negative'>Your cashflow timing dragged your money-weighted return below the underlying asset's annualised NAV growth.</span>";
+
+      box.innerHTML = `<div style="background:var(--glass); border-left:4px solid ${diff > 2 ? 'var(--green)' : diff < -2 ? 'var(--red)' : 'var(--muted)'}; padding:11px 14px; font-size:12px; margin-bottom:16px; border-radius:6px; line-height:1.5;">
+        <strong>NAV vs XIRR Relation (${scopeLabel}):</strong> Annualised NAV growth (CAGR) is <strong>${fmtp(cagr)}</strong>, while money-weighted return (XIRR) is <strong>${fmtp(xirr)}</strong>.<br>
+        <span style="color:var(--muted)">${relText}</span>
+      </div>`;
     }
 
     function destroyCharts(ids) {
@@ -3573,7 +4158,9 @@
     }
 
     function buildCharts(active) {
+      if (!active || !active.length) return;
       const aggregated = (active.length === 1) ? active[0].rows : calcCombinedRows(active);
+      if (!aggregated.length) return;
       const allDates = aggregated.map(r => r.date.slice(0, 7));
 
       // 1. PV Over Time (with optional invested overlay)
@@ -3822,9 +4409,19 @@
     }
 
     function buildCompare(active) {
-      const maxPV = Math.max(...active.map(a => a.analytics.final_total_pv || 0));
-      document.getElementById('compareGrid').innerHTML = active.map((acc, i) => {
-        const a = acc.analytics, idx = DATA.accounts.findIndex(x => x.name === acc.name);
+      if (!active || !active.length) {
+        document.getElementById('compareGrid').innerHTML = '<div style="color:var(--muted);padding:16px;font-size:13px;">No active accounts selected. Use "+ Account" or toggle an account above.</div>';
+        return;
+      }
+      const maxPV = Math.max(...active.map(a => a.analytics?.final_total_pv || 0));
+      document.getElementById('compareGrid').innerHTML = active.map((acc) => {
+        const a = acc.analytics || {}, idx = DATA.accounts.findIndex(x => x.name === acc.name);
+        if (!acc.rows || !acc.rows.length || !a.best_month) {
+          return `<div class="compare-card">
+            <div class="compare-name"><span class="dot" style="background:${PALETTE[idx % PALETTE.length]}"></span>${acc.name}</div>
+            <div style="color:var(--muted);font-size:12px;padding:12px 0;">No entries yet. Use <strong>+ Add Entry</strong> or <strong>Accounts &amp; Data</strong> to log your first snapshot.</div>
+          </div>`;
+        }
         const pct = maxPV ? (a.final_total_pv / maxPV * 100).toFixed(1) : 0;
         return `<div class="compare-card">
       <div class="compare-name"><span class="dot" style="background:${PALETTE[idx % PALETTE.length]}"></span>${acc.name}</div>
@@ -3918,7 +4515,7 @@
           <span>📊 Summary</span>
           <span>Net Deployed: <strong>${fmt(totalInvested)}</strong></span>
           <span>Actual Value: <strong class="${cls(totalGain)}">${fmt(totalPV)}</strong></span>
-          <span>Simple Return: <strong class="${cls(totalGain)}">${fmt(totalGain)} (${fmtp(totalPV / totalInvested * 100 - 100)})</strong></span>
+          <span>Simple Return: <strong class="${cls(totalGain)}">${fmt(totalGain)} (${fmtp(totalInvested > 0 ? (totalPV / totalInvested * 100 - 100) : 0)})</strong></span>
           <span style="font-size:10px;color:var(--muted)">ⓘ Color intensity = Timing IRR. Hover for details.</span>
         </div>`;
     }
@@ -4216,7 +4813,10 @@
       _tableViewActive = active; // cache for toggle
       const currentMode = mode || (document.getElementById('btnAnnual')?.classList.contains('active') ? 'annual' : 'monthly');
       const aggregated = calcCombinedRows(active);
-      if (!aggregated.length) return;
+      if (!aggregated.length) {
+        document.getElementById('tblCombined').innerHTML = '<tbody><tr><td style="padding:18px;text-align:center;color:var(--muted);">No data rows yet.</td></tr></tbody>';
+        return;
+      }
 
       if (currentMode === 'annual') {
         _buildAnnualTable(aggregated);
@@ -4302,10 +4902,10 @@
     function buildBenchmarks(active) {
       const container = document.getElementById('benchmarkList');
       if (!container) return;
-      if (!DATA.benchmarks || !DATA.benchmarks.length) { container.innerHTML = '<div style="padding:40px;text-align:center;color:var(--muted)">No benchmarks available.</div>'; return; }
+      if (!DATA.benchmarks || !DATA.benchmarks.length || !active || !active.length) { container.innerHTML = '<div style="padding:40px;text-align:center;color:var(--muted)">No benchmarks available.</div>'; return; }
 
       const aggregated = (active.length === 1) ? active[0].rows : calcCombinedRows(active);
-      if (!aggregated.length) return;
+      if (!aggregated.length) { container.innerHTML = '<div style="padding:40px;text-align:center;color:var(--muted)">No data to benchmark yet.</div>'; return; }
 
       const windows = [
         { label: '1M', months: 1 }, { label: '3M', months: 3 }, { label: '6M', months: 6 },
@@ -4387,109 +4987,85 @@
 
 
     // ═══════════════════════════════════════════════════════════════
-    //  ACCOUNT TABS CONTENT
+    //  UNIFIED ACCOUNTS & DATA TAB (IDEA-13 + IDEA-19)
     // ═══════════════════════════════════════════════════════════════
-    function buildAccountTabs_content() {
-      DATA.accounts.forEach((acc, i) => {
-        const a = acc.analytics;
-        const start = new Date(a.start_date), end = new Date(a.end_date);
-        const years = (end - start) / (365.25 * 24 * 3600 * 1000);
-        const cagr = years > 0 ? (Math.pow(a.final_nav / 100, 1 / years) - 1) * 100 : 0;
+    function selectAccountLedger(idx) {
+      selectedAccountIdx = idx;
+      buildAccountsPage();
+    }
 
-        document.getElementById(`kpiAcc${i}`).innerHTML = [
-          kpiCard('total_invested', 'Net Cashflow (Inv)', fmt(a.final_total_invested), a.num_months + ' months', 'neutral'),
-          kpiCard('invested', 'Invested Capital (Cost)', fmt(a.final_invested_cost), 'actual amount in market', 'neutral'),
-          kpiCard('pv', 'Portfolio Value (PV)', fmt(a.final_total_pv), `Assets: ${fmt(a.final_total_pv - a.final_free_cash)} | Cash: ${fmt(a.final_free_cash)}`, 'neutral'),
-          kpiCard('gain_total', 'Total Gain', fmt(a.final_gain_total), `Realised: ${fmt(a.final_gain_realised)} | Unrealised: ${fmt(a.final_gain_unrealised)}`, cls(a.final_gain_total)),
-          kpiCard('xirr', 'XIRR', fmtp(a.xirr_pct), 'MWR annualised', cls(a.xirr_pct)),
-          kpiCard('nav', 'Performance (NAV)', fmtNav(a.final_nav), 'CAGR: ' + fmtp(cagr), 'neutral'),
-        ].join('');
+    function buildAccountsPage() {
+      const selBar = document.getElementById('accSelectorBar');
+      const body = document.getElementById('accLedgerBody');
+      const btnRen = document.getElementById('btnRenameAcc');
+      const btnDel = document.getElementById('btnDeleteAcc');
+      if (!selBar || !body) return;
 
-        // Point 5: compare annualised CAGR (NAV) vs XIRR
-        const xirr = a.xirr_pct || 0;
-        const diff = xirr - cagr;
-        let relText = "";
-        if (Math.abs(diff) < 2) relText = "Your cashflow timing had minimal impact — XIRR is in line with the underlying asset's annualised growth.";
-        else if (diff > 0) relText = "<span class='positive'>Your cashflow timing (e.g. buying dips/selling peaks) boosted your money-weighted return above the pure time-weighted NAV growth.</span>";
-        else relText = "<span class='negative'>Your cashflow timing dragged your money-weighted return below the underlying asset's annualised NAV growth.</span>";
+      if (!DATA || !DATA.accounts.length) {
+        selBar.innerHTML = `<button class="btn-add-acc" onclick="openAddAccountModal()">+ Account</button>`;
+        if (btnRen) btnRen.disabled = true;
+        if (btnDel) btnDel.disabled = true;
+        body.innerHTML = `<div class="card" style="text-align:center;padding:36px;color:var(--muted);">No accounts yet. Click <strong>+ Account</strong> above to create your first account.</div>`;
+        return;
+      }
 
-        const insightHTML = `<div style="background:var(--glass); border-left:4px solid ${diff > 0 ? 'var(--green)' : diff < -2 ? 'var(--red)' : 'var(--muted)'}; padding:14px; font-size:12px; margin-bottom:18px; border-radius:4px; line-height:1.5;">
-          <strong>NAV vs XIRR Relation:</strong> Annualised NAV growth (CAGR) is <strong>${fmtp(cagr)}</strong>, while money-weighted return (XIRR) is <strong>${fmtp(xirr)}</strong>.<br>
-          <span style="color:var(--muted)">${relText}</span></div>`;
-        document.getElementById(`chartAcc${i}`).parentElement.insertAdjacentHTML('afterend', insightHTML);
+      if (selectedAccountIdx >= DATA.accounts.length) selectedAccountIdx = 0;
+      if (btnRen) btnRen.disabled = false;
+      if (btnDel) btnDel.disabled = false;
 
-        chartInstances[`chartAcc${i}`] = new Chart(document.getElementById(`chartAcc${i}`), {
-          type: 'line',
-          data: {
-            labels: acc.rows.map(r => r.date.slice(0, 7)),
-            datasets: [
-              { label: 'Portfolio Value (₹)', data: acc.rows.map(r => r.total_pv), borderColor: PALETTE[i % PALETTE.length], backgroundColor: pa(i % PALETTE.length, .12), fill: true, tension: .4, yAxisID: 'y', pointRadius: 4, pointHoverRadius: 6 },
-              { label: 'NAV (base 100)', data: acc.rows.map(r => r.nav), borderColor: '#00d4aa', backgroundColor: 'transparent', fill: false, tension: .4, borderDash: [5, 3], yAxisID: 'y2', pointRadius: 3, pointHoverRadius: 5 },
-            ]
-          },
-          options: {
-            responsive: true, maintainAspectRatio: false,
-            interaction: { mode: 'index', intersect: false },
-            plugins: {
-              legend: { position: 'top' },
-              tooltip: { callbacks: { label: c => c.datasetIndex === 0 ? ` ${c.dataset.label}: ${fmt(c.raw)}` : ` ${c.dataset.label}: ${fmtNav(c.raw)}` } }
-            },
-            scales: {
-              x: { grid: { color: gridColor } },
-              y: { grid: { color: gridColor }, position: 'left', ticks: { callback: v => fmt(v) } },
-              y2: { grid: { display: false }, position: 'right', ticks: { callback: v => v.toFixed(1) }, title: { display: true, text: 'NAV', color: '#00d4aa', font: { size: 10 } } },
-            }
-          }
-        });
+      selBar.innerHTML = DATA.accounts.map((acc, i) => `
+        <button class="acc-sel-pill ${i === selectedAccountIdx ? 'active' : ''}"
+          style="border-color:${i === selectedAccountIdx ? PALETTE[i % PALETTE.length] : 'var(--border)'}"
+          onclick="selectAccountLedger(${i})">
+          <span class="dot" style="width:8px;height:8px;border-radius:50%;background:${PALETTE[i % PALETTE.length]};display:inline-block"></span>
+          ${acc.name}
+          <span style="font-size:10px;opacity:.7">(${acc.rows.length})</span>
+        </button>
+      `).join('') + `<button class="btn-add-acc" onclick="openAddAccountModal()">+ Account</button>`;
 
-        // Separate Returns % chart — capped at ±40% — uses monthly_return_pct (period-over-period)
-        const retValsAcc = acc.rows.map(r => r.monthly_return_pct || 0).filter(v => Math.abs(v) < 90);
-        const retMaxAcc = Math.min(40, Math.max(...retValsAcc, 5));
-        const retMinAcc = Math.max(-40, Math.min(...retValsAcc, -5));
-        chartInstances[`chartAccRet${i}`] = new Chart(document.getElementById(`chartAccRet${i}`), {
-          type: 'bar',
-          data: {
-            labels: acc.rows.map(r => r.date.slice(0, 7)),
-            datasets: [{
-              label: 'Monthly Return %',
-              data: acc.rows.map(r => r.monthly_return_pct),
-              backgroundColor: acc.rows.map(r => (r.monthly_return_pct || 0) >= 0 ? pa(i % PALETTE.length, .75) : 'rgba(255,79,94,.65)'),
-              borderColor: acc.rows.map(r => (r.monthly_return_pct || 0) >= 0 ? PALETTE[i % PALETTE.length] : '#ff4f5e'),
-              borderWidth: 1, borderRadius: 4
-            }]
-          },
-          options: {
-            responsive: true, maintainAspectRatio: false,
-            interaction: { mode: 'index', intersect: false },
-            plugins: {
-              legend: { position: 'top' },
-              tooltip: {
-                callbacks: {
-                  title: items => items[0].label,
-                  label: c => {
-                    const r = acc.rows[c.dataIndex];
-                    const gainLoss = r ? fmt(r.total_pv - (acc.rows[c.dataIndex - 1]?.total_pv || r.total_pv)) : '';
-                    const cf = r && r.cashflow ? ` | Cashflow: ${fmt(r.cashflow)}` : '';
-                    const pv = r ? ` | Portfolio: ${fmt(r.total_pv)}` : '';
-                    return [
-                      ` Return: ${fmtp(c.raw)}`,
-                      gainLoss ? ` ₹ Change: ${gainLoss}` : '',
-                      pv, cf
-                    ].filter(Boolean);
-                  }
-                }
-              }
-            },
-            scales: {
-              x: { grid: { color: gridColor } },
-              y: { grid: { color: gridColor }, suggestedMin: retMinAcc, suggestedMax: retMaxAcc, ticks: { callback: v => v + '%' } }
-            }
-          }
-        });
+      const i = selectedAccountIdx;
+      const acc = DATA.accounts[i];
+      const a = acc.analytics || {};
+      const hasRows = acc.rows && acc.rows.length > 0;
 
-        buildTrancheTable(acc, `tblTranche${i}`);
-        buildAccountTable(i, acc.rows);
-      });
+      const metaStrip = hasRows
+        ? `<div class="card" style="margin-bottom:16px;padding:12px 16px;display:flex;gap:18px;flex-wrap:wrap;align-items:center;font-size:12px;">
+            <div><span style="color:var(--muted)">Months:</span> <strong>${a.num_months || acc.rows.length}</strong></div>
+            <div><span style="color:var(--muted)">Range:</span> <strong>${a.start_date} → ${a.end_date}</strong></div>
+            <div><span style="color:var(--muted)">Total PV:</span> <strong>${fmt(a.final_total_pv)}</strong></div>
+            <div><span style="color:var(--muted)">XIRR:</span> <strong class="${cls(a.xirr_pct)}">${fmtp(a.xirr_pct)}</strong></div>
+            <div><span style="color:var(--muted)">NAV:</span> <strong>${fmtNav(a.final_nav)}</strong></div>
+          </div>`
+        : `<div class="card" style="margin-bottom:16px;padding:12px 16px;font-size:12px;color:var(--muted);">
+            <strong>${acc.name}</strong> has no entries yet. Click <strong>+ Add Row</strong> below or <strong>+ Add Entry</strong> in the top bar.
+          </div>`;
+
+      body.innerHTML = `
+        ${metaStrip}
+        <div class="section-title" style="display:flex;justify-content:space-between;align-items:center;">
+          <div style="display:flex;align-items:center;gap:8px">
+            ${acc.name} &mdash; IRR per Investment Tranche
+            <span class="chart-info-tip" style="font-size:12px;color:var(--muted);cursor:help;" title="For each month when you added money, this shows the annualised return on that specific investment up to today — calculated from NAV at time of investment vs NAV now.">&#9432;</span>
+          </div>
+        </div>
+        <div class="chart-card" style="margin-bottom:18px; padding:0; overflow:hidden;">
+          <div class="table-scroll"><table class="tranche-table" id="tblTrancheLedger"></table></div>
+        </div>
+        <div class="section-title" style="display:flex;justify-content:space-between;align-items:center;">
+          <div style="display:flex;align-items:center;gap:8px">${acc.name} &mdash; Monthly Data (Editable) <span></span></div>
+        </div>
+        <div class="table-wrap">
+          <div class="table-scroll"><table id="tblAcc${i}"></table></div>
+          <div class="editor-actions">
+            <button class="btn" onclick="addEditRow(${i})">+ Add Row</button>
+            <button class="btn btn-accent" onclick="saveEdits(${i})">&#128190; Save</button>
+            <span class="save-status" id="saveStatus${i}"></span>
+          </div>
+        </div>
+      `;
+
+      buildTrancheTable(acc, 'tblTrancheLedger');
+      buildAccountTable(i, acc.rows);
     }
 
     function buildAccountTable(i, rows) {
@@ -4498,8 +5074,8 @@
         { k: 'invested', label: 'Current Invested Value', tip: true }, { k: 'pv', label: 'PV', tip: true },
         { k: 'total_invested', label: 'Total Cashflow', tip: true }, { k: 'total_pv', label: 'Total PV', tip: true },
         { k: 'gain_unrealised', label: 'Gain Unreal.', tip: true }, { k: 'gain_realised', label: 'Gain Real.', tip: true },
-        { k: 'gain_total', label: 'Gain Total', tip: true }, { k: 'returns_pct', label: 'Returns %', tip: true },
-        { k: 'monthly_xirr_pct', label: 'Monthly XIRR', tip: true }, { k: 'nav', label: 'NAV', tip: true },
+        { k: 'gain_total', label: 'Gain Total', tip: true }, { k: 'returns_pct', label: 'Cumulative Return %', tip: true },
+        { k: 'monthly_xirr', label: 'Running XIRR (Ann.)', tip: true }, { k: 'nav', label: 'NAV', tip: true },
       ];
       const hdr = cols.map(c => `<th>${c.tip ? tip(c.k, c.label) : c.label}</th>`).join('') + `<th></th>`;
 
@@ -4530,12 +5106,12 @@
     function addEditRow(i) {
       const tbody = document.getElementById(`editTbody${i}`);
       const ri = tbody.rows.length;
-      // If we have previous rows, auto-fill the date with something close (next month)
-      let prevDateStr = "";
-      if (ri > 0) {
-        let lastRow = DATA.accounts[i].rows[ri - 1];
+      let prevDateStr = new Date().toISOString().split('T')[0];
+      const existingRows = DATA.accounts[i].rows || [];
+      if (existingRows.length > 0) {
+        const lastRow = existingRows[existingRows.length - 1];
         if (lastRow && lastRow.date) {
-          let d = new Date(lastRow.date);
+          const d = new Date(lastRow.date);
           d.setMonth(d.getMonth() + 1);
           prevDateStr = d.toISOString().split('T')[0];
         }
@@ -4589,35 +5165,21 @@
 
     async function saveEdits(i) {
       const statusEl = document.getElementById(`saveStatus${i}`);
-      statusEl.textContent = 'Saving…';
+      if (statusEl) statusEl.textContent = 'Saving…';
       const rawRows = getEditedRawRows(i);
-      const derived = recalcRows(rawRows);
-      DATA.accounts[i].rows = derived;
+      DATA.accounts[i].rows = rawRows;
       DATA.generated_at = new Date().toLocaleString('en-IN');
+      recalcAll();
 
-      const rows = derived;
-      if (rows.length) {
-        const last = rows[rows.length - 1], returns = rows.map(r => r.returns_pct);
-        DATA.accounts[i].analytics.final_total_invested = last.total_invested;
-        DATA.accounts[i].analytics.final_total_pv = last.total_pv;
-        DATA.accounts[i].analytics.final_gain_total = last.gain_total;
-        DATA.accounts[i].analytics.final_returns_pct = last.returns_pct;
-        DATA.accounts[i].analytics.final_nav = last.nav;
-        DATA.accounts[i].analytics.num_months = rows.length;
-        const bIdx = returns.indexOf(Math.max(...returns)), wIdx = returns.indexOf(Math.min(...returns));
-        DATA.accounts[i].analytics.best_month = { date: rows[bIdx].date, returns_pct: returns[bIdx], gain_total: rows[bIdx].gain_total };
-        DATA.accounts[i].analytics.worst_month = { date: rows[wIdx].date, returns_pct: returns[wIdx], gain_total: rows[wIdx].gain_total };
+      const activeTab = document.querySelector('.tab-btn.active')?.dataset.tab || 'accounts';
+      init();
+      switchTab(activeTab);
+      const updatedStatus = document.getElementById(`saveStatus${i}`);
+      if (updatedStatus) {
+        updatedStatus.textContent = '✓ Saved Locally';
+        updatedStatus.style.color = 'var(--green)';
+        setTimeout(() => { updatedStatus.textContent = ''; }, 3500);
       }
-
-      saveToCache();
-      setTimeout(() => {
-        statusEl.textContent = '✓ Saved Locally'; statusEl.style.color = 'var(--green)';
-        const activeTab = document.querySelector('.tab-btn.active').dataset.tab;
-        init(); switchTab(activeTab);
-      }, 300);
-
-      setTimeout(() => { statusEl.textContent = ''; }, 4000);
-      renderOverview();
     }
 
     // ═══════════════════════════════════════════════════════════════
@@ -4704,6 +5266,7 @@
       if (el) el.style.display = '';
       document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
       if (name === 'taxes') buildTaxTab();
+      if (name === 'accounts') buildAccountsPage();
     }
 
     // ═══════════════════════════════════════════════════════════════
