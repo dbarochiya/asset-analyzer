@@ -20,3 +20,4 @@ node_modules/
 # Local-only developer project hub (never published or merged across branches)
 PROJECT.md
 tracker.html
+AGENTS.md
