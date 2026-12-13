@@ -1319,7 +1319,7 @@
     }
 
     .settings-input {
-      width: 64px;
+      width: 74px;
       background: var(--bg3);
       border: 1px solid var(--border);
       border-radius: 6px;
@@ -1327,7 +1327,7 @@
       font-family: inherit;
       font-size: 12px;
       font-weight: 600;
-      padding: 4px 8px;
+      padding: 4px 6px;
       text-align: right;
       transition: border-color .2s;
     }
@@ -1556,29 +1556,28 @@
       <button class="tab-btn" data-tab="insights" onclick="switchTab('insights')">💡 Insights</button>
     </div>
 
+    <!-- GLOBAL PARAMETERS BAR -->
+    <div class="settings-bar" id="settingsBar">
+      <span class="settings-bar-label">⚙ Parameters</span>
+      <div class="settings-group">
+        <span class="settings-bar-label" style="text-transform:none;letter-spacing:0">Safe Return Rate</span>
+        <input type="number" id="inputRFR" class="settings-input" value="7" min="0" max="100" step="0.5"
+          title="Risk-free / safe return rate (e.g. FD rate). Used for Sharpe ratio and Tax Opportunity Cost.">
+        <span class="settings-unit">%</span>
+      </div>
+      <div class="settings-divider"></div>
+      <div class="settings-group">
+        <span class="settings-bar-label" style="text-transform:none;letter-spacing:0">Inflation Rate</span>
+        <input type="number" id="inputInflation" class="settings-input" value="0" min="0" max="50" step="0.5"
+          title="Annual inflation rate. Used to compute real (inflation-adjusted) XIRR and CAGR.">
+        <span class="settings-unit">%</span>
+      </div>
+      <span style="font-size:10px;color:var(--muted);margin-left:auto">Changes apply instantly to KPIs, Sharpe ratio &amp; Taxes</span>
+    </div>
+
     <!-- OVERVIEW -->
     <div id="content-overview">
       <div class="account-toggles" id="accToggles"></div>
-
-      <!-- SETTINGS BAR -->
-      <div class="settings-bar" id="settingsBar">
-        <span class="settings-bar-label">⚙ Parameters</span>
-        <div class="settings-group">
-          <span class="settings-bar-label" style="text-transform:none;letter-spacing:0">Safe Return Rate</span>
-          <input type="number" id="inputRFR" class="settings-input" value="0" min="0" max="100" step="0.5"
-            title="Risk-free / safe return rate (e.g. FD rate). Used for Sharpe ratio and real return calculations.">
-          <span class="settings-unit">%</span>
-        </div>
-        <div class="settings-divider"></div>
-        <div class="settings-group">
-          <span class="settings-bar-label" style="text-transform:none;letter-spacing:0">Inflation Rate</span>
-          <input type="number" id="inputInflation" class="settings-input" value="0" min="0" max="50" step="0.5"
-            title="Annual inflation rate. Used to compute real (inflation-adjusted) XIRR and CAGR.">
-          <span class="settings-unit">%</span>
-        </div>
-        <span style="font-size:10px;color:var(--muted);margin-left:auto">Changes apply instantly to KPIs &amp; Sharpe
-          ratio</span>
-      </div>
 
       <div class="kpi-grid" id="kpiGrid"></div>
 
@@ -1980,8 +1979,7 @@
       }
 
       // Sharpe Ratio = (XIRR - risk_free_rate) / NAV_annualised_volatility
-      // risk_free_rate comes from user setting settingsRFR (default 0 → falls back to 7 for a sensible default)
-      const rfr = (typeof settingsRFR !== 'undefined' && settingsRFR > 0) ? settingsRFR : 7;
+      const rfr = (typeof settingsRFR === 'number' && Number.isFinite(settingsRFR)) ? settingsRFR : 7;
       let sharpe_ratio = null;
       if (Number.isFinite(xirr_pct) && Number.isFinite(navVolAnnualised) && navVolAnnualised > 0) {
         sharpe_ratio = Math.round((xirr_pct - rfr) / navVolAnnualised * 100) / 100;
@@ -2140,13 +2138,19 @@
     let activeAccounts = new Set();
 
     // ── Global user-configurable parameters ──
-    let settingsRFR = 0;        // Safe / risk-free return rate (%)
+    let settingsRFR = 7;        // Safe / risk-free return rate (%)
     let settingsInflation = 0;  // Annual inflation rate (%)
     let taxData = {};           // { "2020": 50000, "2021": 12000, ... }
 
     function loadSettings() {
       const s = localStorage.getItem('portfolio_settings');
-      if (s) { try { const p = JSON.parse(s); settingsRFR = p.rfr || 0; settingsInflation = p.inflation || 0; } catch (e) { } }
+      if (s) {
+        try {
+          const p = JSON.parse(s);
+          if (typeof p.rfr === 'number' && Number.isFinite(p.rfr)) settingsRFR = p.rfr;
+          if (typeof p.inflation === 'number' && Number.isFinite(p.inflation)) settingsInflation = p.inflation;
+        } catch (e) { }
+      }
       const t = localStorage.getItem('portfolio_tax_data');
       if (t) { try { taxData = JSON.parse(t); } catch (e) { } }
       document.getElementById('inputRFR').value = settingsRFR;
@@ -2156,11 +2160,19 @@
       localStorage.setItem('portfolio_settings', JSON.stringify({ rfr: settingsRFR, inflation: settingsInflation }));
     }
     function onSettingChange() {
-      settingsRFR = parseFloat(document.getElementById('inputRFR').value) || 0;
-      settingsInflation = parseFloat(document.getElementById('inputInflation').value) || 0;
+      const rfrVal = parseFloat(document.getElementById('inputRFR').value);
+      const inflVal = parseFloat(document.getElementById('inputInflation').value);
+      settingsRFR = Number.isFinite(rfrVal) ? rfrVal : 0;
+      settingsInflation = Number.isFinite(inflVal) ? inflVal : 0;
       persistSettings();
-      // Rerun analytics (Sharpe uses settingsRFR) then redraw KPIs & tax tab
-      if (DATA) { recalcAll(); const active = DATA.accounts.filter(a => activeAccounts.has(a.name)); buildKPIs(active); buildTaxTab(); }
+      // Rerun analytics (Sharpe uses settingsRFR) then redraw KPIs, Account Summary & Taxes tab
+      if (DATA) {
+        recalcAll();
+        const active = DATA.accounts.filter(a => activeAccounts.has(a.name));
+        buildKPIs(active);
+        buildCompare(active);
+        buildTaxTab();
+      }
     }
     document.getElementById('inputRFR').addEventListener('change', onSettingChange);
     document.getElementById('inputInflation').addEventListener('change', onSettingChange);
@@ -2215,6 +2227,16 @@
           try {
             DATA = JSON.parse(ev.target.result);
             if (!DATA.accounts) throw new Error("Invalid structure: missing 'accounts' array");
+            if (DATA.settings && typeof DATA.settings === 'object') {
+              if (typeof DATA.settings.rfr === 'number' && Number.isFinite(DATA.settings.rfr)) settingsRFR = DATA.settings.rfr;
+              if (typeof DATA.settings.inflation === 'number' && Number.isFinite(DATA.settings.inflation)) settingsInflation = DATA.settings.inflation;
+              persistSettings();
+            }
+            if (DATA.taxes && typeof DATA.taxes === 'object') {
+              taxData = DATA.taxes;
+              localStorage.setItem('portfolio_tax_data', JSON.stringify(taxData));
+            }
+            loadSettings();
             recalcAll();
             document.getElementById('importOverlay').style.display = 'none';
             init();
@@ -2293,7 +2315,12 @@
 
     function downloadJSON() {
       if (!DATA) return;
-      const file = new Blob([JSON.stringify(DATA, null, 2)], { type: 'application/json' });
+      const snapshot = {
+        ...DATA,
+        settings: { rfr: settingsRFR, inflation: settingsInflation },
+        taxes: taxData
+      };
+      const file = new Blob([JSON.stringify(snapshot, null, 2)], { type: 'application/json' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(file);
       a.download = `portfolio_analyzer_${new Date().toISOString().slice(0, 10)}.json`;
@@ -3068,7 +3095,7 @@
       if (tbody) {
         tbody.innerHTML = '';
         // Pre-populate with years from portfolio if no taxData yet
-        const listedYears = Object.keys(taxData).map(Number);
+        const listedYears = Object.keys(taxData).map(Number).sort((a, b) => a - b);
         const active = DATA.accounts.filter(a => activeAccounts.has(a.name));
         const portfolioYears = [...new Set(
           active.flatMap(a => a.rows.map(r => parseInt(r.date.slice(0, 4))))
@@ -3154,7 +3181,7 @@
       // ── Opportunity Cost section ──
       const rfr = settingsRFR || 0;
       const lastDate = new Date(aggregated[aggregated.length - 1].date);
-      const ocRows = Object.keys(taxData).map(yr => {
+      const ocRows = Object.keys(taxData).sort((a, b) => Number(a) - Number(b)).map(yr => {
         const amount = taxData[yr] || 0;
         if (!amount) return null;
         const taxDate = new Date(`${yr}-04-01`); // Approx tax payment (end of FY)
@@ -3167,8 +3194,10 @@
       const totalTaxNominal = ocRows.reduce((s, r) => s + r.amount, 0);
       const ocEl = document.getElementById('taxOpportunityCost');
       if (ocEl) {
-        if (rfr <= 0 || ocRows.length === 0) {
-          ocEl.innerHTML = `<div style="color:var(--muted);font-size:12px;padding:12px 4px">Set a Safe Return Rate in the settings bar above to see opportunity cost — what your taxes would have grown to if invested instead.</div>`;
+        if (rfr <= 0) {
+          ocEl.innerHTML = `<div style="color:var(--muted);font-size:12px;padding:12px 4px">Set a Safe Return Rate above 0% in the Parameters bar to see opportunity cost — what your taxes would have grown to if invested instead.</div>`;
+        } else if (ocRows.length === 0) {
+          ocEl.innerHTML = `<div style="color:var(--muted);font-size:12px;padding:12px 4px">Enter annual tax amounts on the left and click Save to see what those taxes would have grown to at ${rfr}%.</div>`;
         } else {
           const rows = ocRows.map(r => `
             <div style="display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid var(--border);font-size:12px">
@@ -3200,15 +3229,15 @@
           labels: allYears.map(String),
           datasets: [
             {
-              label: 'Portfolio Gain (that year)', data: gainVals,
+              label: 'Portfolio Gain (that year)', data: gainVals, order: 2,
               backgroundColor: gainVals.map(v => v >= 0 ? 'rgba(33,208,122,0.70)' : 'rgba(255,79,94,0.65)'),
               borderColor: gainVals.map(v => v >= 0 ? '#21d07a' : '#ff4f5e'),
               borderWidth: 1, borderRadius: 4
             },
             {
-              label: 'Taxes Paid', data: taxVals, type: 'line',
+              label: 'Taxes Paid', data: taxVals, type: 'line', order: 1,
               borderColor: '#ff4f5e', backgroundColor: 'rgba(255,79,94,0.15)',
-              borderWidth: 2, pointRadius: 5, pointHoverRadius: 7, fill: false, tension: 0.3
+              borderWidth: 2.5, pointRadius: 5, pointHoverRadius: 7, fill: false, tension: 0.2
             }
           ]
         },
@@ -3227,26 +3256,19 @@
       });
 
       // ── Post-Tax NAV chart ──
-      // Simulate: subtract taxes at year-end proportionally from NAV
-      let ptNavUnits = null, ptNavPrev = 100, ptPvPrev = null;
+      // Compound cumulative tax drag proportionally across years so drag persists after year-end
+      let taxFactor = 1;
       const navLabels = aggregated.map(r => r.date.slice(0, 7));
       const nominalNav = aggregated.map(r => r.nav || 100);
-      const postTaxNavSeries = aggregated.map((r, idx) => {
+      const postTaxNavSeries = aggregated.map(r => {
         const pv = r.total_pv || 0;
-        const cf = r.cashflow || 0;
+        const nav = r.nav || 100;
         const yr = parseInt(r.date.slice(0, 4));
-        // Init
-        if (ptNavUnits === null) { ptNavUnits = pv / 100; return 100; }
-        if (ptNavPrev > 0) ptNavUnits += cf / ptNavPrev;
-        let nav = ptNavUnits > 0 ? pv / ptNavUnits : 100;
-        // Year-end tax drag: subtract tax as if it reduces portfolio value
         const isYearEnd = lastByYear[yr] && lastByYear[yr].date === r.date;
-        if (isYearEnd && taxData[yr] > 0 && ptNavUnits > 0) {
-          const taxDrag = taxData[yr] / ptNavUnits; // how many nav units the tax removes
-          nav = Math.max(0, nav - taxDrag);
+        if (isYearEnd && taxData[yr] > 0 && pv > 0) {
+          taxFactor *= Math.max(0, 1 - taxData[yr] / pv);
         }
-        ptNavPrev = nav;
-        return Math.round(nav * 100) / 100;
+        return Math.round(nav * taxFactor * 100) / 100;
       });
 
       chartInstances['chartPostTaxNAV'] = new Chart(document.getElementById('chartPostTaxNAV'), {
@@ -3257,12 +3279,12 @@
             {
               label: 'Nominal NAV', data: nominalNav,
               borderColor: PALETTE[0], backgroundColor: 'transparent',
-              fill: false, tension: 0.4, pointRadius: 3, borderDash: [4, 3]
+              fill: false, tension: 0.25, cubicInterpolationMode: 'monotone', pointRadius: 3, borderDash: [4, 3]
             },
             {
               label: 'Post-Tax NAV', data: postTaxNavSeries,
               borderColor: '#ff4f5e', backgroundColor: 'rgba(255,79,94,0.08)',
-              fill: true, tension: 0.4, pointRadius: 3
+              fill: true, tension: 0.25, cubicInterpolationMode: 'monotone', pointRadius: 3
             }
           ]
         },
@@ -3822,7 +3844,7 @@
       <div class="stat-row"><span class="stat-label">Avg Monthly Return</span><span class="stat-val ${cls(a.avg_monthly_return_pct)}">${fmtp(a.avg_monthly_return_pct)}</span></div>
       <div class="stat-row"><span class="stat-label">Portfolio Vol (ann.)</span><span class="stat-val">${fmtp(a.volatility_pct)}</span></div>
       <div class="stat-row"><span class="stat-label">NAV Vol (ann.)</span><span class="stat-val">${fmtp(a.nav_volatility_pct)}</span></div>
-      <div class="stat-row"><span class="stat-label" title="(XIRR - 7% risk-free) ÷ NAV Volatility. &gt;2=Excellent, &gt;1=Good, &gt;0=OK, &lt;0=Underperforming vs risk. Compare across your accounts." style="cursor:help;border-bottom:1px dotted var(--muted)">Sharpe Ratio</span><span class="stat-val">${sharpeBadge(a.sharpe_ratio)}</span></div>
+      <div class="stat-row"><span class="stat-label" title="(XIRR - ${settingsRFR}% risk-free) ÷ NAV Volatility. &gt;2=Excellent, &gt;1=Good, &gt;0=OK, &lt;0=Underperforming vs risk. Compare across your accounts." style="cursor:help;border-bottom:1px dotted var(--muted)">Sharpe Ratio</span><span class="stat-val">${sharpeBadge(a.sharpe_ratio)}</span></div>
     </div>`;
       }).join('');
     }
@@ -4681,6 +4703,7 @@
       const el = document.getElementById(`content-${name}`);
       if (el) el.style.display = '';
       document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
+      if (name === 'taxes') buildTaxTab();
     }
 
     // ═══════════════════════════════════════════════════════════════
