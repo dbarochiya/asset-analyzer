@@ -1,0 +1,776 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Asset Analyzer — Project Tracker</title>
+  <meta name="description" content="Living project tracker, decisions log, and session memory for Asset Analyzer." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+    rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0a0e1a;
+      --bg2: #0f1428;
+      --bg3: #141932;
+      --border: rgba(255, 255, 255, .08);
+      --glass: rgba(255, 255, 255, .04);
+      --glass-h: rgba(255, 255, 255, .07);
+      --text: #e8eaf6;
+      --muted: #8891b0;
+      --accent: #6c63ff;
+      --accent2: #00d4aa;
+      --accent3: #ff6584;
+      --accent4: #ffa94d;
+      --green: #21d07a;
+      --red: #ff4f5e;
+      --radius: 14px;
+      --radius-sm: 10px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.5;
+    }
+
+    a {
+      color: var(--accent2);
+      text-decoration: none;
+    }
+
+    a:hover {
+      text-decoration: underline;
+    }
+
+    code {
+      background: rgba(108, 99, 255, .14);
+      color: #c7c3ff;
+      padding: 1px 6px;
+      border-radius: 5px;
+      font-size: 11px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    .nav {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(10, 14, 26, .9);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+      padding: 0 24px;
+      height: 58px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .nav-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 16px;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .source-pill {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 20px;
+      background: rgba(0, 212, 170, .1);
+      border: 1px solid rgba(0, 212, 170, .25);
+      color: var(--accent2);
+    }
+
+    .source-pill.fallback {
+      background: rgba(255, 169, 77, .12);
+      border-color: rgba(255, 169, 77, .3);
+      color: var(--accent4);
+    }
+
+    .btn {
+      background: var(--glass);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all .15s;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      text-decoration: none;
+    }
+
+    .btn:hover {
+      background: var(--glass-h);
+      border-color: rgba(255, 255, 255, .18);
+      text-decoration: none;
+    }
+
+    .btn-accent {
+      background: linear-gradient(135deg, var(--accent), #5248e5);
+      border-color: transparent;
+      color: #fff;
+    }
+
+    .container {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 20px 24px 60px;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .kpi-card {
+      background: var(--glass);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+    }
+
+    .kpi-label {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: .07em;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .kpi-val {
+      font-size: 26px;
+      font-weight: 800;
+      margin-top: 4px;
+    }
+
+    .kpi-sub {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .card {
+      background: var(--glass);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      margin-bottom: 16px;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .card-title {
+      font-size: 14px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .badge-count {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 12px;
+      background: rgba(108, 99, 255, .15);
+      color: #b7b3ff;
+    }
+
+    .snapshot-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 10px;
+    }
+
+    .snapshot-item {
+      background: rgba(255, 255, 255, .025);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .snapshot-item strong {
+      color: var(--text);
+    }
+
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .filter-pill {
+      background: rgba(255, 255, 255, .03);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 5px 11px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all .15s;
+    }
+
+    .filter-pill:hover {
+      color: var(--text);
+      background: var(--glass-h);
+    }
+
+    .filter-pill.active {
+      background: rgba(108, 99, 255, .2);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .search-input {
+      margin-left: auto;
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 12px;
+      padding: 6px 10px;
+      min-width: 220px;
+    }
+
+    .search-input:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    .table-scroll {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+
+    th {
+      text-align: left;
+      padding: 8px 10px;
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: .06em;
+      color: var(--muted);
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    tr:hover td {
+      background: rgba(255, 255, 255, .02);
+    }
+
+    .status-pill {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 12px;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: .04em;
+      white-space: nowrap;
+    }
+
+    .st-done {
+      background: rgba(33, 208, 122, .15);
+      color: var(--green);
+    }
+
+    .st-progress {
+      background: rgba(108, 99, 255, .2);
+      color: #b7b3ff;
+    }
+
+    .st-todo {
+      background: rgba(255, 79, 94, .16);
+      color: var(--red);
+    }
+
+    .st-parked {
+      background: rgba(255, 169, 77, .16);
+      color: var(--accent4);
+    }
+
+    .st-backlog {
+      background: rgba(136, 145, 176, .16);
+      color: var(--muted);
+    }
+
+    .type-tag {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-size: 10px;
+      font-weight: 600;
+      background: rgba(255, 255, 255, .06);
+      color: var(--text);
+    }
+
+    .sessions-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 12px;
+    }
+
+    .session-group-title {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: .07em;
+      color: var(--accent2);
+      font-weight: 700;
+      margin: 12px 0 8px;
+    }
+
+    .session-card {
+      background: rgba(255, 255, 255, .025);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      font-size: 12px;
+    }
+
+    .session-card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+      flex-wrap: wrap;
+    }
+
+    .raw-box {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 14px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px;
+      white-space: pre-wrap;
+      max-height: 420px;
+      overflow: auto;
+      color: #cbd2eb;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: var(--bg3);
+      border: 1px solid var(--accent2);
+      color: var(--text);
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 600;
+      display: none;
+      z-index: 100;
+    }
+  </style>
+</head>
+
+<body>
+  <nav class="nav">
+    <div class="nav-left">Asset Analyzer · Project Tracker</div>
+    <div class="nav-right">
+      <span class="source-pill" id="sourcePill">Loading TASKS.md…</span>
+      <button class="btn" onclick="copyAIContext()">📋 Copy AI Context</button>
+      <button class="btn" onclick="toggleRaw()">📄 Raw TASKS.md</button>
+      <a class="btn btn-accent" href="index.html">← Back to App</a>
+    </div>
+  </nav>
+
+  <div class="container">
+    <div class="card" id="rawCard" style="display:none;">
+      <div class="card-header">
+        <div class="card-title">Raw Source: TASKS.md</div>
+        <button class="btn" onclick="toggleRaw()">Close</button>
+      </div>
+      <div class="raw-box" id="rawTasksBox"></div>
+    </div>
+
+    <div class="kpi-grid" id="kpiGrid"></div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">Project Snapshot</div>
+      </div>
+      <div class="snapshot-list" id="snapshotGrid"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">Tasks, Bugs &amp; Parked Items <span class="badge-count" id="taskCount">0</span></div>
+      </div>
+      <div class="controls">
+        <div id="statusFilters" style="display:flex;gap:6px;flex-wrap:wrap;"></div>
+        <input class="search-input" id="searchInput" type="search" placeholder="Search ID, title, session, notes…"
+          oninput="renderTasks()" />
+      </div>
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Type</th>
+              <th>Title</th>
+              <th>Status</th>
+              <th>Source</th>
+              <th>Notes / Pointer</th>
+            </tr>
+          </thead>
+          <tbody id="tasksBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">Live Feature Completion Status <span class="badge-count" id="featureCount">0</span></div>
+      </div>
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>Area</th>
+              <th>Status</th>
+              <th>Notes</th>
+            </tr>
+          </thead>
+          <tbody id="featuresBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">Architecture &amp; Product Decisions <span class="badge-count" id="decisionCount">0</span></div>
+      </div>
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Decision</th>
+              <th>Rationale</th>
+            </tr>
+          </thead>
+          <tbody id="decisionsBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">Session &amp; Commit History</div>
+      </div>
+      <div id="sessionsContainer"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const FALLBACK_TASKS_MD = `# Asset Analyzer — Project Tracker & Decision Log
+
+## 1. Current Project Snapshot
+
+- **Repository:** \`https://github.com/dbarochiya/asset-analyzer.git\`
+- **Live Site (GitHub Pages):** \`https://dbarochiya.github.io/asset-analyzer/\` (deployed from \`main\`)
+- **Active Branch (\`main\`):** Includes Global Parameters Bar, \`Taxes\` tab, Google Analytics fix, and \`tracker.html\`
+- **Parked Branches (Local Only):** \`feat/google-drive-sync\` (\`543cc50\`)
+
+## 2. Active Task & Bug Board
+
+| ID | Type | Title | Status | Source | Notes / Pointer |
+|---|---|---|---|---|---|
+| \`BUG-01\` | Bug | Fix Google Analytics script URL (\`G-XXXXXXXXXX\` → \`G-81P5BT7JY8\`) | \`DONE\` | \`a8a47baf\` | Fixed in \`index.html\` |
+| \`TASK-01\` | Task | Build dedicated Project Tracking Page (HTML + Markdown) | \`DONE\` | \`121005cb\` | \`TASKS.md\` + \`tracker.html\` |
+| \`TASK-02\` | Task | Clean up unused \`.tranche-card*\` CSS rules | \`TODO\` | \`2a306b61\` | Leftover from \`497905f\` |
+| \`PARK-01\` | Feature | Seamless Google Drive Sync (\`DriveSync\`) | \`PARKED\` | \`1c195ce4\` | On branch \`feat/google-drive-sync\` (\`543cc50\`) |
+| \`IDEA-01\` | Feature | Installable PWA (offline desktop/mobile support) | \`BACKLOG\` | \`3c4c93e8\` | Manifest + Service Worker |`;
+
+    let RAW_MD = '';
+    let PARSED = null;
+    let activeStatusFilter = 'ALL';
+
+    function esc(s) {
+      return String(s || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function fmtInline(s) {
+      let out = esc(s);
+      out = out.replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2">$1</a>');
+      out = out.replace(/`([^`]+)`/g, '<code>$1</code>');
+      out = out.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+      out = out.replace(/\*([^*]+)\*/g, '<em>$1</em>');
+      return out;
+    }
+
+    function stripTicks(s) {
+      return String(s || '').replace(/`/g, '').trim();
+    }
+
+    function parseTable(sectionText) {
+      const lines = sectionText.split('\n').map(l => l.trim()).filter(l => l.startsWith('|'));
+      if (lines.length < 3) return [];
+      const headers = lines[0].split('|').slice(1, -1).map(h => h.trim());
+      return lines.slice(2).map(row => {
+        const cols = row.split('|').slice(1, -1).map(c => c.trim());
+        const obj = {};
+        headers.forEach((h, i) => { obj[h] = cols[i] || ''; });
+        return obj;
+      });
+    }
+
+    function parseSections(md) {
+      const sections = {};
+      const parts = md.split(/^##\s+/m);
+      parts.slice(1).forEach(part => {
+        const nl = part.indexOf('\n');
+        const title = (nl === -1 ? part : part.slice(0, nl)).trim();
+        const body = nl === -1 ? '' : part.slice(nl + 1);
+        sections[title] = body;
+      });
+
+      const snapLines = (sections['1. Current Project Snapshot'] || '')
+        .split('\n')
+        .map(l => l.trim())
+        .filter(l => l.startsWith('- '));
+
+      const tasks = parseTable(sections['2. Active Task & Bug Board'] || '');
+      const features = parseTable(sections['3. Feature Completion Status (on `main` @ `83d9c65`)']
+        || Object.entries(sections).find(([k]) => k.startsWith('3. Feature Completion Status'))?.[1]
+        || '');
+      const decisions = parseTable(sections['4. Key Architecture & Product Decisions'] || '');
+      const sessionsRaw = sections['5. Session & Commit History'] || '';
+
+      const sessionGroups = [];
+      let curGroup = null;
+      sessionsRaw.split('\n').forEach(line => {
+        const t = line.trim();
+        if (t.startsWith('### ')) {
+          curGroup = { heading: t.slice(4), items: [] };
+          sessionGroups.push(curGroup);
+        } else if (t.startsWith('- ') && curGroup) {
+          curGroup.items.push(t.slice(2));
+        }
+      });
+
+      return { snapLines, tasks, features, decisions, sessionGroups };
+    }
+
+    function statusClass(rawStatus) {
+      const s = stripTicks(rawStatus).toUpperCase();
+      if (s.includes('DONE') || s.includes('LIVE')) return 'st-done';
+      if (s.includes('PROGRESS')) return 'st-progress';
+      if (s.includes('TODO') || s.includes('PARTIAL')) return 'st-todo';
+      if (s.includes('PARKED')) return 'st-parked';
+      return 'st-backlog';
+    }
+
+    function renderAll() {
+      const { snapLines, tasks, features, decisions, sessionGroups } = PARSED;
+
+      // KPIs
+      const counts = { TODO: 0, 'IN PROGRESS': 0, PARKED: 0, BACKLOG: 0, DONE: 0 };
+      tasks.forEach(t => {
+        const st = stripTicks(t['Status']).toUpperCase();
+        if (counts[st] !== undefined) counts[st]++;
+      });
+      const liveFeatures = features.filter(f => (f['Status'] || '').includes('Live')).length;
+
+      document.getElementById('kpiGrid').innerHTML = [
+        { label: 'Open / Todo', val: counts.TODO + counts['IN PROGRESS'], sub: `${counts.TODO} todo · ${counts['IN PROGRESS']} active`, color: 'var(--red)' },
+        { label: 'Parked', val: counts.PARKED, sub: 'on feature branches', color: 'var(--accent4)' },
+        { label: 'Ideas Backlog', val: counts.BACKLOG, sub: 'planned enhancements', color: 'var(--muted)' },
+        { label: 'Completed Tasks', val: counts.DONE, sub: 'closed bugs & tasks', color: 'var(--green)' },
+        { label: 'Live Modules', val: `${liveFeatures}/${features.length}`, sub: `${decisions.length} recorded decisions`, color: 'var(--accent2)' },
+      ].map(k => `
+        <div class="kpi-card">
+          <div class="kpi-label">${k.label}</div>
+          <div class="kpi-val" style="color:${k.color}">${k.val}</div>
+          <div class="kpi-sub">${k.sub}</div>
+        </div>
+      `).join('');
+
+      // Snapshot
+      document.getElementById('snapshotGrid').innerHTML = snapLines
+        .map(l => `<div class="snapshot-item">${fmtInline(l.slice(2))}</div>`)
+        .join('');
+
+      // Status filter pills
+      const statuses = ['ALL', 'TODO', 'IN PROGRESS', 'PARKED', 'BACKLOG', 'DONE'];
+      document.getElementById('statusFilters').innerHTML = statuses.map(s => {
+        const n = s === 'ALL' ? tasks.length : (counts[s] || 0);
+        return `<button class="filter-pill ${activeStatusFilter === s ? 'active' : ''}" onclick="setFilter('${s}')">${s} (${n})</button>`;
+      }).join('');
+
+      renderTasks();
+
+      // Features
+      document.getElementById('featureCount').textContent = features.length;
+      document.getElementById('featuresBody').innerHTML = features.map(f => `
+        <tr>
+          <td><strong>${fmtInline(f['Area'])}</strong></td>
+          <td><span class="status-pill ${statusClass(f['Status'])}">${esc(stripTicks(f['Status']))}</span></td>
+          <td>${fmtInline(f['Notes'])}</td>
+        </tr>
+      `).join('');
+
+      // Decisions
+      document.getElementById('decisionCount').textContent = decisions.length;
+      document.getElementById('decisionsBody').innerHTML = decisions.map(d => `
+        <tr>
+          <td style="white-space:nowrap">${fmtInline(d['Date'])}</td>
+          <td><strong>${fmtInline(d['Decision'])}</strong></td>
+          <td style="color:var(--muted)">${fmtInline(d['Rationale'])}</td>
+        </tr>
+      `).join('');
+
+      // Sessions
+      document.getElementById('sessionsContainer').innerHTML = sessionGroups.map(g => `
+        <div class="session-group-title">${fmtInline(g.heading)}</div>
+        <div class="sessions-grid">
+          ${g.items.map(item => `<div class="session-card">${fmtInline(item)}</div>`).join('')}
+        </div>
+      `).join('');
+
+      document.getElementById('rawTasksBox').textContent = RAW_MD;
+    }
+
+    function setFilter(s) {
+      activeStatusFilter = s;
+      renderAll();
+    }
+
+    function renderTasks() {
+      const q = (document.getElementById('searchInput').value || '').toLowerCase();
+      const filtered = PARSED.tasks.filter(t => {
+        const st = stripTicks(t['Status']).toUpperCase();
+        if (activeStatusFilter !== 'ALL' && st !== activeStatusFilter) return false;
+        if (!q) return true;
+        return Object.values(t).some(v => v.toLowerCase().includes(q));
+      });
+      document.getElementById('taskCount').textContent = filtered.length;
+      document.getElementById('tasksBody').innerHTML = filtered.length ? filtered.map(t => `
+        <tr>
+          <td style="white-space:nowrap">${fmtInline(t['ID'])}</td>
+          <td><span class="type-tag">${esc(stripTicks(t['Type']))}</span></td>
+          <td><strong>${fmtInline(t['Title'])}</strong></td>
+          <td><span class="status-pill ${statusClass(t['Status'])}">${esc(stripTicks(t['Status']))}</span></td>
+          <td style="white-space:nowrap">${fmtInline(t['Source'])}</td>
+          <td style="color:var(--muted)">${fmtInline(t['Notes / Pointer'])}</td>
+        </tr>
+      `).join('') : `<tr><td colspan="6" style="color:var(--muted);text-align:center;padding:18px;">No matching tasks found.</td></tr>`;
+    }
+
+    function toggleRaw() {
+      const card = document.getElementById('rawCard');
+      card.style.display = card.style.display === 'none' ? '' : 'none';
+      if (card.style.display !== 'none') card.scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.style.display = 'block';
+      setTimeout(() => { el.style.display = 'none'; }, 2400);
+    }
+
+    async function copyAIContext() {
+      const openTasks = PARSED.tasks
+        .filter(t => stripTicks(t['Status']).toUpperCase() !== 'DONE')
+        .map(t => `- [${stripTicks(t['Status'])}] ${stripTicks(t['ID'])} (${stripTicks(t['Type'])}): ${stripTicks(t['Title'])} — ${stripTicks(t['Notes / Pointer'])}`)
+        .join('\n');
+      const brief = `Asset Analyzer Project Briefing (from TASKS.md)\n\nOpen / Parked / Backlog:\n${openTasks}\n\nSee TASKS.md & IDEAS.md for full decision log and session history.`;
+      try {
+        await navigator.clipboard.writeText(brief);
+        showToast('✓ Copied AI context summary to clipboard');
+      } catch (e) {
+        showToast('Clipboard blocked — view Raw TASKS.md below');
+      }
+    }
+
+    async function boot() {
+      const pill = document.getElementById('sourcePill');
+      try {
+        const r = await fetch('TASKS.md?t=' + Date.now());
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        RAW_MD = await r.text();
+        pill.textContent = '● Live: TASKS.md';
+      } catch (e) {
+        RAW_MD = FALLBACK_TASKS_MD;
+        pill.textContent = 'Offline Snapshot';
+        pill.classList.add('fallback');
+      }
+      PARSED = parseSections(RAW_MD);
+      renderAll();
+    }
+
+    boot();
+  </script>
+</body>
+
+</html>

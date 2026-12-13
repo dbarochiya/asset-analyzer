@@ -6,7 +6,6 @@
 
 ## Bugs & Cleanup
 
-- **[BUG] Google Analytics `gtag.js` script URL mismatch** (`index.html` line 11): `gtag('config', 'G-81P5BT7JY8')` uses the real Measurement ID, but `<script async src="https://www.googletagmanager.com/gtag/js?id=G-XXXXXXXXXX">` still has the placeholder `G-XXXXXXXXXX`.
 - **[CLEANUP] Unused `.tranche-card*` CSS** (`index.html`): Leftover styles from commit `497905f` when the Tranche Cards design pivoted to the Tranche Heatmap (`tranche-heatmap`).
 
 ---
@@ -24,7 +23,6 @@
 ## Ideas & Future Features
 
 ### High Priority / Core Experience
-- **Project Tracking Page (HTML + Markdown)**: Build a dedicated project tracking page (`tracker.html` / UI) synced with [TASKS.md](TASKS.md) capturing all decisions, task statuses, bugs, and per-session history so AI & human collaborators never lose context.
 - **Installable PWA (Progressive Web App)**: Add web app manifest + service worker so Asset Analyzer works installably and offline on desktop & mobile (from session `3c4c93e8`).
 - **Global Masked / Demo View**: Toggle to hide/mask all monetary values across the UI so screenshots and demos can be shared safely.
 - **Rolling 12-Month XIRR**: Moving 12-month window XIRR to show recent performance rather than cumulative lifetime XIRR.
@@ -51,3 +49,5 @@
 - ~~Placement / visualization of tranche data~~ → Shipped as Tranche Heatmap (`497905f`) & per-account Timing IRR tables.
 - ~~Correlation correctness audit~~ → Verified Pearson *r* on periodic monthly returns (`buildCorrelationMatrix`).
 - ~~Inflation-Adjusted Returns~~ → Shipped in Global Parameters Bar (`83d9c65`).
+- ~~Google Analytics `gtag.js` placeholder script URL~~ → Fixed `G-XXXXXXXXXX` → `G-81P5BT7JY8` in `index.html`.
+- ~~Project Tracking Page~~ → Shipped [TASKS.md](TASKS.md) + [tracker.html](tracker.html) live-reading `TASKS.md`.
