@@ -12,12 +12,14 @@ const path = require('path');
 const PORT    = 8787;
 const ROOT    = __dirname;
 const DATA_FILE = path.join(ROOT, 'data.json');
+const PROJECT_FILE = path.join(ROOT, 'PROJECT.md');
 
 const MIME = {
-  '.html': 'text/html',
-  '.js':   'application/javascript',
-  '.css':  'text/css',
-  '.json': 'application/json',
+  '.html': 'text/html; charset=utf-8',
+  '.js':   'application/javascript; charset=utf-8',
+  '.css':  'text/css; charset=utf-8',
+  '.json': 'application/json; charset=utf-8',
+  '.md':   'text/markdown; charset=utf-8',
   '.png':  'image/png',
   '.ico':  'image/x-icon',
 };
@@ -41,6 +43,28 @@ const server = http.createServer((req, res) => {
         res.writeHead(200, { 'Content-Type': 'application/json' });
         res.end(JSON.stringify({ ok: true }));
         console.log(`[${new Date().toISOString()}] data.json saved (${body.length} bytes)`);
+      } catch (e) {
+        res.writeHead(400, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ ok: false, error: e.message }));
+      }
+    });
+    return;
+  }
+
+  // ── POST /api/project ───────────────────────────────────────────────────
+  if (req.method === 'POST' && req.url === '/api/project') {
+    let body = '';
+    req.on('data', chunk => { body += chunk; });
+    req.on('end', () => {
+      try {
+        const parsed = JSON.parse(body);
+        if (!parsed || typeof parsed.markdown !== 'string' || !parsed.markdown.trim()) {
+          throw new Error('Missing non-empty "markdown" string');
+        }
+        fs.writeFileSync(PROJECT_FILE, parsed.markdown, 'utf8');
+        res.writeHead(200, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ ok: true }));
+        console.log(`[${new Date().toISOString()}] PROJECT.md saved (${parsed.markdown.length} chars)`);
       } catch (e) {
         res.writeHead(400, { 'Content-Type': 'application/json' });
         res.end(JSON.stringify({ ok: false, error: e.message }));
