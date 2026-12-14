@@ -1400,13 +1400,8 @@
       }
 
       .entry-date-bar {
-        flex-direction: column;
-        align-items: stretch !important;
-        gap: 8px !important;
-      }
-
-      .entry-date-bar > div:first-child {
-        justify-content: space-between;
+        gap: 6px 8px !important;
+        padding: 8px 10px !important;
       }
 
       #addEntryModal .table-scroll {
@@ -1426,18 +1421,27 @@
       #addEntryModal .entry-table tbody {
         display: flex;
         flex-direction: column;
-        gap: 10px;
+        gap: 8px;
       }
 
       #addEntryModal .entry-table tr {
-        position: relative;
         display: grid;
         grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-        gap: 8px 10px;
-        background: rgba(15, 23, 42, .62);
+        gap: 6px 8px;
+        background: rgba(15, 23, 42, .65);
         border: 1px solid var(--border);
         border-radius: 12px;
-        padding: 12px;
+        padding: 10px;
+        transition: border-color .15s, opacity .15s, background .15s;
+      }
+
+      #addEntryModal .entry-table tr.entry-row-ready {
+        border-color: rgba(33, 208, 122, .38);
+        background: rgba(33, 208, 122, .05);
+      }
+
+      #addEntryModal .entry-table tr.entry-row-warn {
+        border-color: rgba(255, 169, 77, .42);
       }
 
       #addEntryModal .entry-table td {
@@ -1448,49 +1452,51 @@
         white-space: normal;
       }
 
-      #addEntryModal .entry-cell-inc {
-        position: absolute;
-        top: 12px;
-        left: 12px;
-        width: 22px;
-        height: 22px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-      }
-
-      #addEntryModal .entry-cell-inc input {
-        width: 17px;
-        height: 17px;
-        accent-color: var(--accent);
-      }
-
       #addEntryModal .entry-cell-acc {
         grid-column: 1 / -1;
-        grid-row: 1;
-        padding-left: 28px !important;
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+      }
+
+      #addEntryModal .entry-acc-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 6px;
+        width: 100%;
+      }
+
+      #addEntryModal .entry-acc-title {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        min-width: 0;
+      }
+
+      #addEntryModal .entry-acc-title input[type="checkbox"] {
+        width: 16px;
+        height: 16px;
+        accent-color: var(--accent);
+        flex-shrink: 0;
+      }
+
+      #addEntryModal .entry-acc-actions {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        flex-shrink: 0;
       }
 
       #addEntryModal .entry-prev-ref {
-        white-space: normal;
-        word-break: break-word;
-        line-height: 1.45;
-        margin-top: 4px;
-        font-size: 10.5px;
-      }
-
-      #addEntryModal .entry-cell-status {
-        grid-column: 1;
-        grid-row: 2;
-        align-self: center;
-        justify-self: start;
-      }
-
-      #addEntryModal .entry-cell-copy {
-        grid-column: 2;
-        grid-row: 2;
-        align-self: center;
-        justify-self: end;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        font-size: 10px;
+        margin-top: 0;
+        padding: 3px 7px;
+        border-radius: 6px;
+        background: rgba(255, 255, 255, .03);
       }
 
       #addEntryModal .entry-cell-input {
@@ -1500,19 +1506,19 @@
       #addEntryModal .entry-cell-input::before {
         content: attr(data-label);
         display: block;
-        font-size: 10px;
+        font-size: 9.5px;
         font-weight: 700;
         text-transform: uppercase;
         letter-spacing: .04em;
         color: var(--muted);
-        margin-bottom: 4px;
+        margin-bottom: 3px;
       }
 
       #addEntryModal .entry-cell-input .form-input {
         width: 100%;
         min-width: 0;
-        font-size: 14px;
-        padding: 8px 10px;
+        font-size: 13.5px;
+        padding: 6px 8px;
       }
     }
 
@@ -2256,8 +2262,33 @@
       flex-shrink: 0;
     }
 
+    .entry-date-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+      padding: 8px 12px;
+      background: var(--glass);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+
+    .entry-summary-pill {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--muted);
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, .1);
+      white-space: nowrap;
+    }
+
     .entry-table .form-input {
-      min-width: 92px;
+      min-width: 84px;
+      padding: 5px 8px;
+      font-size: 12px;
     }
 
     .entry-table {
@@ -2268,7 +2299,7 @@
 
     .entry-table th {
       text-align: left;
-      padding: 8px 8px;
+      padding: 6px 6px;
       font-size: 10px;
       text-transform: uppercase;
       letter-spacing: .05em;
@@ -2278,17 +2309,73 @@
     }
 
     .entry-table td {
-      padding: 8px 8px;
+      padding: 7px 6px;
       border-bottom: 1px solid var(--border);
       vertical-align: middle;
     }
 
-    .entry-row-updated {
-      background: rgba(108, 99, 255, .07);
+    .entry-table tr.entry-row-ready {
+      background: rgba(33, 208, 122, .05);
+    }
+
+    .entry-table tr.entry-row-warn {
+      background: rgba(255, 169, 77, .05);
     }
 
     .entry-row-skipped {
-      opacity: .45;
+      opacity: .46;
+    }
+
+    .entry-acc-head {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+
+    .entry-acc-title {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 700;
+    }
+
+    .entry-acc-title input[type="checkbox"] {
+      width: 14px;
+      height: 14px;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .entry-acc-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      margin-left: auto;
+    }
+
+    .entry-mini-btn {
+      padding: 3px 8px;
+      font-size: 10.5px;
+      font-weight: 600;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--bg3);
+      color: var(--text);
+      cursor: pointer;
+      white-space: nowrap;
+      font-family: inherit;
+      transition: border-color .15s, background .15s, opacity .15s;
+    }
+
+    .entry-mini-btn:hover:not(:disabled) {
+      border-color: var(--accent);
+      background: rgba(108, 99, 255, .14);
+    }
+
+    .entry-mini-btn:disabled {
+      opacity: .4;
+      cursor: not-allowed;
     }
 
     .entry-prev-ref {
@@ -2296,6 +2383,7 @@
       color: var(--muted);
       margin-top: 3px;
       white-space: nowrap;
+      font-variant-numeric: tabular-nums;
     }
 
     .entry-badge {
@@ -2313,13 +2401,23 @@
     }
 
     .eb-existing {
-      background: rgba(255, 169, 77, .16);
+      background: rgba(99, 102, 241, .18);
+      color: #a5b4fc;
+    }
+
+    .eb-warn {
+      background: rgba(255, 169, 77, .18);
       color: var(--accent4);
     }
 
     .eb-updated {
-      background: rgba(33, 208, 122, .16);
+      background: rgba(33, 208, 122, .18);
       color: var(--green);
+    }
+
+    .eb-skipped {
+      background: rgba(148, 163, 184, .12);
+      color: var(--muted);
     }
 
     .entry-input-err {
@@ -2857,38 +2955,36 @@
   <!-- MODAL: SINGLE-WINDOW ADD ENTRY -->
   <div class="modal-backdrop" id="addEntryModal">
     <div class="modal-card wide">
-      <div class="modal-head">
-        <h3>Add Monthly Entry (All Accounts)</h3>
+      <div class="modal-head" style="margin-bottom:10px;">
+        <h3>Add Monthly Entry</h3>
         <button class="modal-close" onclick="closeModal('addEntryModal')">✕</button>
       </div>
-      <div class="entry-date-bar" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px;padding:10px 12px;background:var(--glass);border:1px solid var(--border);border-radius:10px;">
-        <div style="display:flex;align-items:center;gap:10px;">
-          <label for="entryDateInput" style="font-size:12px;font-weight:600;color:var(--muted);">Snapshot Date:</label>
-          <input type="date" id="entryDateInput" class="form-input" style="width:auto;" onchange="renderAddEntryRows()" />
+      <div class="entry-date-bar">
+        <div style="display:flex;align-items:center;gap:8px;">
+          <label for="entryDateInput" style="font-size:11.5px;font-weight:600;color:var(--muted);">Date</label>
+          <input type="date" id="entryDateInput" class="form-input" style="width:auto;padding:5px 8px;" onchange="renderAddEntryRows()" />
         </div>
-        <div style="font-size:11px;color:var(--muted);">
-          Muted <code>Prev</code> figures show last month's snapshot for reference only. Existing <code>YYYY-MM</code> rows update in-place.
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-left:auto;">
+          <span id="entryStatusSummary" class="entry-summary-pill">0 ready</span>
+          <button type="button" class="entry-mini-btn" id="btnCopyAllPrev" onclick="copyAllPrevToEntry()" title="Copy previous month's Free Cash, Invested & PV for all included accounts">↻ Copy All Prev</button>
         </div>
       </div>
       <div class="table-scroll">
         <table class="entry-table">
           <thead>
             <tr>
-              <th>Include</th>
               <th>Account</th>
-              <th>Status</th>
               <th>Cashflow (₹)</th>
               <th>Free Cash (₹)</th>
               <th>Invested (₹)</th>
               <th>PV (₹)</th>
-              <th></th>
             </tr>
           </thead>
           <tbody id="addEntryBody"></tbody>
         </table>
       </div>
-      <div id="addEntryError" style="color:var(--red);font-size:12px;margin-top:10px;display:none;"></div>
-      <div class="modal-footer-actions" style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px;">
+      <div id="addEntryError" style="color:var(--red);font-size:12px;margin-top:8px;display:none;"></div>
+      <div class="modal-footer-actions" style="display:flex;justify-content:flex-end;gap:8px;margin-top:12px;">
         <button class="btn" onclick="closeModal('addEntryModal')">Cancel</button>
         <button class="btn btn-accent" onclick="saveMultiAccountEntry()">💾 Save All Included</button>
       </div>
@@ -4680,96 +4776,203 @@
       switchTab('accounts');
     }
 
+    let _entryPrevRefs = {};
+
+    function getLocalTodayISO() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    function fmtEntryInputVal(v) {
+      if (v === null || v === undefined || v === '' || isNaN(Number(v))) return '';
+      return String(Math.round(Number(v) * 100) / 100);
+    }
+
     function openAddEntryModal() {
       if (!DATA || !DATA.accounts.length) {
         alert('Create at least one account first using "+ Account".');
         openAddAccountModal();
         return;
       }
-      document.getElementById('entryDateInput').value = new Date().toISOString().split('T')[0];
+      document.getElementById('entryDateInput').value = getLocalTodayISO();
       document.getElementById('addEntryError').style.display = 'none';
       renderAddEntryRows();
       document.getElementById('addEntryModal').classList.add('open');
     }
 
     function renderAddEntryRows() {
-      const dateStr = document.getElementById('entryDateInput').value || new Date().toISOString().split('T')[0];
+      const dateStr = document.getElementById('entryDateInput').value || getLocalTodayISO();
       const ym = dateStr.slice(0, 7);
       const tbody = document.getElementById('addEntryBody');
+      _entryPrevRefs = {};
+
       tbody.innerHTML = DATA.accounts.map((acc, i) => {
-        const rows = acc.rows || [];
+        const rows = [...(acc.rows || [])].sort((a, b) => (a.date || '').localeCompare(b.date || ''));
         const existing = rows.find(r => r.date && r.date.slice(0, 7) === ym);
-        const lastRow = rows.length ? rows[rows.length - 1] : null;
-        // For "Last Month (Ref)", show most recent row strictly prior to selected month (or last row if none)
-        const prevRef = [...rows].reverse().find(r => r.date.slice(0, 7) < ym) || (!existing ? lastRow : null);
+        const prevRef = rows.slice().reverse().find(r => r.date && r.date.slice(0, 7) < ym) || null;
+        _entryPrevRefs[i] = prevRef;
+
         const prevText = prevRef
-          ? `Prev (${prevRef.date.slice(0, 7)}): CF ${fmt(prevRef.cashflow)} · FC ${fmt(prevRef.free_cash)} · Inv ${fmt(prevRef.invested)} · PV ${fmt(prevRef.pv)}`
-          : 'No prior entries yet';
+          ? `Prev (${prevRef.date.slice(0, 7)}): CF ${fmtCompact(prevRef.cashflow)} · FC ${fmtCompact(prevRef.free_cash)} · Inv ${fmtCompact(prevRef.invested)} · PV ${fmtCompact(prevRef.pv)}`
+          : 'No prior month snapshot';
+        const prevFullTitle = prevRef
+          ? `Prev (${prevRef.date}): Cashflow ${fmt(prevRef.cashflow)} · Free Cash ${fmt(prevRef.free_cash)} · Invested ${fmt(prevRef.invested)} · PV ${fmt(prevRef.pv)}`
+          : 'No prior entries before this month';
 
-        const statusBadge = existing
-          ? `<span class="entry-badge eb-existing" id="entryBadge${i}">Existing (${existing.date.slice(5)})</span>`
-          : `<span class="entry-badge eb-new" id="entryBadge${i}">New</span>`;
+        const mode = existing ? 'existing' : 'new';
+        const cfVal = existing ? fmtEntryInputVal(existing.cashflow) : '0';
+        const fcVal = existing ? fmtEntryInputVal(existing.free_cash) : '';
+        const invVal = existing ? fmtEntryInputVal(existing.invested) : '';
+        const pvVal = existing ? fmtEntryInputVal(existing.pv) : '';
 
-        const cfVal = existing ? fmtRaw(existing.cashflow) : '0';
-        const fcVal = existing ? fmtRaw(existing.free_cash) : '';
-        const invVal = existing ? fmtRaw(existing.invested) : '';
-        const pvVal = existing ? fmtRaw(existing.pv) : '';
+        const fcPh = prevRef ? fmtEntryInputVal(prevRef.free_cash) : '0';
+        const invPh = prevRef ? fmtEntryInputVal(prevRef.invested) : '0';
+        const pvPh = prevRef ? fmtEntryInputVal(prevRef.pv) : 'Required';
 
-        const fcPh = prevRef ? `Prev: ${fmtRaw(prevRef.free_cash)}` : '0';
-        const invPh = prevRef ? `Prev: ${fmtRaw(prevRef.invested)}` : '0';
-        const pvPh = prevRef ? `Prev: ${fmtRaw(prevRef.pv)}` : 'Required';
-
-        return `<tr id="entryRow${i}" data-existing="${existing ? existing.date : ''}">
-          <td class="entry-cell-inc"><input type="checkbox" id="entryInc${i}" checked onchange="onEntryIncludeToggle(${i})" /></td>
+        return `<tr id="entryRow${i}" data-mode="${mode}" data-existing-date="${existing ? existing.date.slice(5) : ''}" data-init-cf="${cfVal}" data-init-fc="${fcVal}" data-init-inv="${invVal}" data-init-pv="${pvVal}">
           <td class="entry-cell-acc">
-            <div style="font-weight:700;display:flex;align-items:center;gap:6px;">
-              <span class="dot" style="width:8px;height:8px;border-radius:50%;background:${PALETTE[i % PALETTE.length]};display:inline-block"></span>
-              ${acc.name}
+            <div class="entry-acc-head">
+              <label class="entry-acc-title">
+                <input type="checkbox" id="entryInc${i}" checked onchange="onEntryIncludeToggle(${i})" />
+                <span class="dot" style="width:8px;height:8px;border-radius:50%;background:${PALETTE[i % PALETTE.length]};display:inline-block"></span>
+                <span>${acc.name}</span>
+              </label>
+              <span class="entry-badge eb-new" id="entryBadge${i}">New</span>
+              <span class="entry-acc-actions">
+                <button type="button" class="entry-mini-btn" id="btnEntryReset${i}" style="display:none;" onclick="resetEntryRow(${i})" title="Revert changes">↺</button>
+                ${prevRef ? `<button type="button" class="entry-mini-btn" id="btnEntryCopy${i}" onclick="copyPrevToEntry(${i})" title="Copy Free Cash, Invested & PV from ${prevRef.date.slice(0, 7)}">↻ Prev</button>` : ''}
+              </span>
             </div>
-            <div class="entry-prev-ref">${prevText}</div>
+            <div class="entry-prev-ref" title="${prevFullTitle}">${prevText}</div>
           </td>
-          <td class="entry-cell-status">${statusBadge}</td>
-          <td class="entry-cell-input" data-label="Cashflow (₹)"><input type="number" class="form-input" id="entryCF${i}" value="${cfVal}" oninput="markEntryUpdated(${i})" /></td>
-          <td class="entry-cell-input" data-label="Free Cash (₹)"><input type="number" class="form-input" id="entryFC${i}" value="${fcVal}" placeholder="${fcPh}" oninput="markEntryUpdated(${i})" /></td>
-          <td class="entry-cell-input" data-label="Invested (₹)"><input type="number" class="form-input" id="entryInv${i}" value="${invVal}" placeholder="${invPh}" oninput="markEntryUpdated(${i})" /></td>
-          <td class="entry-cell-input" data-label="PV (₹)"><input type="number" class="form-input" id="entryPV${i}" value="${pvVal}" placeholder="${pvPh}" oninput="markEntryUpdated(${i})" /></td>
-          <td class="entry-cell-copy">
-            ${prevRef ? `<button type="button" class="btn" style="padding:5px 10px;font-size:11px;white-space:nowrap;" onclick="copyPrevToEntry(${i}, ${prevRef.free_cash || 0}, ${prevRef.invested || 0}, ${prevRef.pv || 0})">↻ Copy Prev</button>` : ''}
-          </td>
+          <td class="entry-cell-input" data-label="Cashflow (₹)"><input type="number" class="form-input" id="entryCF${i}" value="${cfVal}" placeholder="0" oninput="syncEntryRowState(${i})" /></td>
+          <td class="entry-cell-input" data-label="Free Cash (₹)"><input type="number" class="form-input" id="entryFC${i}" value="${fcVal}" placeholder="${fcPh}" oninput="syncEntryRowState(${i})" /></td>
+          <td class="entry-cell-input" data-label="Invested (₹)"><input type="number" class="form-input" id="entryInv${i}" value="${invVal}" placeholder="${invPh}" oninput="syncEntryRowState(${i})" /></td>
+          <td class="entry-cell-input" data-label="PV (₹)"><input type="number" class="form-input" id="entryPV${i}" value="${pvVal}" placeholder="${pvPh}" oninput="syncEntryRowState(${i})" /></td>
         </tr>`;
       }).join('');
+
+      DATA.accounts.forEach((_, i) => syncEntryRowState(i));
     }
 
-    function onEntryIncludeToggle(i) {
-      const inc = document.getElementById(`entryInc${i}`).checked;
+    function updateEntryModalSummary() {
+      const btnCopyAll = document.getElementById('btnCopyAllPrev');
+      const sumEl = document.getElementById('entryStatusSummary');
+      let readyCount = 0, warnCount = 0, skippedCount = 0, copyableCount = 0;
+
+      DATA.accounts.forEach((_, i) => {
+        const inc = document.getElementById(`entryInc${i}`)?.checked;
+        if (!inc) { skippedCount++; return; }
+        if (_entryPrevRefs[i]) copyableCount++;
+        const pvRaw = (document.getElementById(`entryPV${i}`)?.value || '').trim();
+        if (pvRaw !== '' && !isNaN(Number(pvRaw))) readyCount++;
+        else warnCount++;
+      });
+
+      if (btnCopyAll) btnCopyAll.disabled = copyableCount === 0;
+      if (!sumEl) return;
+      const parts = [`${readyCount} ready`];
+      if (warnCount) parts.push(`${warnCount} need PV`);
+      if (skippedCount) parts.push(`${skippedCount} skipped`);
+      sumEl.textContent = parts.join(' · ');
+      sumEl.style.color = readyCount > 0 && warnCount === 0 ? 'var(--green)' : (warnCount > 0 ? 'var(--accent4)' : 'var(--muted)');
+    }
+
+    function syncEntryRowState(i) {
       const tr = document.getElementById(`entryRow${i}`);
-      if (tr) tr.classList.toggle('entry-row-skipped', !inc);
-      ['CF', 'FC', 'Inv', 'PV'].forEach(f => {
+      const badge = document.getElementById(`entryBadge${i}`);
+      const inc = Boolean(document.getElementById(`entryInc${i}`)?.checked);
+      const copyBtn = document.getElementById(`btnEntryCopy${i}`);
+      const resetBtn = document.getElementById(`btnEntryReset${i}`);
+      if (!tr || !badge) return;
+
+      const fields = ['CF', 'FC', 'Inv', 'PV'];
+      fields.forEach(f => {
         const inp = document.getElementById(`entry${f}${i}`);
         if (inp) {
           inp.disabled = !inc;
-          if (!inc) inp.classList.remove('entry-input-err');
+          if (!inc || f === 'PV') inp.classList.remove('entry-input-err');
+        }
+      });
+      if (copyBtn) copyBtn.disabled = !inc;
+
+      const cf = (document.getElementById(`entryCF${i}`)?.value || '').trim();
+      const fc = (document.getElementById(`entryFC${i}`)?.value || '').trim();
+      const inv = (document.getElementById(`entryInv${i}`)?.value || '').trim();
+      const pv = (document.getElementById(`entryPV${i}`)?.value || '').trim();
+      const changed = cf !== (tr.dataset.initCf || '') || fc !== (tr.dataset.initFc || '') || inv !== (tr.dataset.initInv || '') || pv !== (tr.dataset.initPv || '');
+
+      if (resetBtn) resetBtn.style.display = (inc && changed) ? '' : 'none';
+
+      tr.classList.remove('entry-row-skipped', 'entry-row-ready', 'entry-row-warn');
+      if (!inc) {
+        tr.classList.add('entry-row-skipped');
+        badge.className = 'entry-badge eb-skipped';
+        badge.textContent = 'Skipped';
+      } else {
+        const hasPv = pv !== '' && !isNaN(Number(pv));
+        if (tr.dataset.mode === 'existing') {
+          if (!changed) {
+            badge.className = 'entry-badge eb-existing';
+            badge.textContent = `Existing (${tr.dataset.existingDate || '—'})`;
+          } else if (!hasPv) {
+            tr.classList.add('entry-row-warn');
+            badge.className = 'entry-badge eb-warn';
+            badge.textContent = 'Needs PV';
+          } else {
+            tr.classList.add('entry-row-ready');
+            badge.className = 'entry-badge eb-updated';
+            badge.textContent = 'Edited ✓';
+          }
+        } else {
+          if (hasPv) {
+            tr.classList.add('entry-row-ready');
+            badge.className = 'entry-badge eb-updated';
+            badge.textContent = 'Ready ✓';
+          } else if (changed) {
+            tr.classList.add('entry-row-warn');
+            badge.className = 'entry-badge eb-warn';
+            badge.textContent = 'Needs PV';
+          } else {
+            badge.className = 'entry-badge eb-new';
+            badge.textContent = 'New';
+          }
+        }
+      }
+      updateEntryModalSummary();
+    }
+
+    function onEntryIncludeToggle(i) {
+      syncEntryRowState(i);
+    }
+
+    function copyPrevToEntry(i) {
+      const prev = _entryPrevRefs[i];
+      if (!prev) return;
+      const cfEl = document.getElementById(`entryCF${i}`);
+      if (cfEl && cfEl.value.trim() === '') cfEl.value = '0';
+      document.getElementById(`entryFC${i}`).value = fmtEntryInputVal(prev.free_cash ?? 0);
+      document.getElementById(`entryInv${i}`).value = fmtEntryInputVal(prev.invested ?? 0);
+      document.getElementById(`entryPV${i}`).value = fmtEntryInputVal(prev.pv ?? 0);
+      syncEntryRowState(i);
+    }
+
+    function copyAllPrevToEntry() {
+      DATA.accounts.forEach((_, i) => {
+        if (document.getElementById(`entryInc${i}`)?.checked && _entryPrevRefs[i]) {
+          copyPrevToEntry(i);
         }
       });
     }
 
-    function markEntryUpdated(i) {
+    function resetEntryRow(i) {
       const tr = document.getElementById(`entryRow${i}`);
-      const badge = document.getElementById(`entryBadge${i}`);
-      const pvInp = document.getElementById(`entryPV${i}`);
-      if (pvInp) pvInp.classList.remove('entry-input-err');
-      if (tr) tr.classList.add('entry-row-updated');
-      if (badge) {
-        badge.className = 'entry-badge eb-updated';
-        badge.textContent = tr?.dataset.existing ? 'Updated (Existing) ✓' : 'Updated ✓';
-      }
-    }
-
-    function copyPrevToEntry(i, fc, inv, pv) {
-      document.getElementById(`entryFC${i}`).value = fc;
-      document.getElementById(`entryInv${i}`).value = inv;
-      document.getElementById(`entryPV${i}`).value = pv;
-      markEntryUpdated(i);
+      if (!tr) return;
+      document.getElementById(`entryCF${i}`).value = tr.dataset.initCf || '';
+      document.getElementById(`entryFC${i}`).value = tr.dataset.initFc || '';
+      document.getElementById(`entryInv${i}`).value = tr.dataset.initInv || '';
+      document.getElementById(`entryPV${i}`).value = tr.dataset.initPv || '';
+      syncEntryRowState(i);
     }
 
     function saveMultiAccountEntry() {
@@ -4803,7 +5006,7 @@
       });
 
       if (hasErr) {
-        errEl.textContent = 'Enter PV for every included account (or use "↻ Copy Prev" / uncheck Include).';
+        errEl.textContent = 'Enter PV for every included account (or click "↻ Prev" / uncheck the account).';
         errEl.style.display = 'block';
         return;
       }
