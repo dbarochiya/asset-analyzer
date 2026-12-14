@@ -516,8 +516,39 @@
       color: var(--accent);
     }
 
-    canvas {
-      max-height: 320px
+    .chart-title-main {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: nowrap;
+    }
+
+    .chart-guide-line {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .chart-canvas-wrap {
+      position: relative;
+      width: 100%;
+      height: 290px;
+    }
+
+    .chart-canvas-wrap.compact {
+      height: 245px;
+    }
+
+    .chart-canvas-wrap canvas {
+      width: 100% !important;
+      height: 100% !important;
+    }
+
+    .mobile-scroll-hint {
+      display: none;
+      font-size: 10.5px;
+      color: var(--muted);
+      margin-bottom: 6px;
+      opacity: .85;
     }
 
     /* CORRELATION MATRIX */
@@ -1203,6 +1234,13 @@
         display: inline-flex;
       }
 
+      #btnNavMenu {
+        min-width: 36px;
+        min-height: 36px;
+        justify-content: center;
+        padding: 6px 10px;
+      }
+
       .nav-brand {
         font-size: 15.5px;
         gap: 7px;
@@ -1214,19 +1252,23 @@
       }
 
       .nav .btn {
-        padding: 6px 10px;
-        font-size: 11.5px;
+        min-height: 36px;
+        padding: 6px 11px;
+        font-size: 12px;
       }
 
       .tabs {
         display: flex;
         width: 100%;
         max-width: 100%;
+        justify-content: space-between;
+        gap: 2px;
+        padding: 4px;
         overflow-x: auto;
         flex-wrap: nowrap;
         scrollbar-width: none;
         -webkit-overflow-scrolling: touch;
-        margin-bottom: 14px;
+        margin-bottom: 12px;
       }
 
       .tabs::-webkit-scrollbar {
@@ -1235,30 +1277,113 @@
 
       .tab-btn {
         white-space: nowrap;
-        flex-shrink: 0;
-        padding: 6px 13px;
+        flex: 1 1 auto;
+        text-align: center;
+        padding: 7px 8px;
+        font-size: 11.5px;
       }
 
-      .settings-bar {
-        gap: 10px;
+      #settingsBar.settings-bar {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px 10px;
         padding: 10px 12px;
+        align-items: center;
       }
 
-      .settings-hint {
+      #settingsBar > .settings-bar-label:first-child {
+        grid-column: 1 / -1;
+      }
+
+      #settingsBar .settings-divider {
+        display: none;
+      }
+
+      #settingsBar .settings-group {
+        justify-content: space-between;
+        gap: 6px;
+        background: rgba(15, 23, 42, .45);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 6px 8px;
+      }
+
+      #settingsBar .settings-group .settings-bar-label {
+        font-size: 10px;
+        white-space: normal;
+        line-height: 1.25;
+      }
+
+      #settingsBar .settings-input {
+        width: 52px;
+        flex-shrink: 0;
+      }
+
+      #settingsBar .settings-hint {
+        grid-column: 1 / -1;
         width: 100%;
         margin-left: 0 !important;
+        font-size: 10.5px !important;
       }
 
       .overview-controls,
-      .chart-controls-bar,
+      #chartControlsBar.chart-controls-bar,
       .acc-toolbar {
         padding: 10px 12px;
         gap: 10px;
       }
 
+      #chartControlsBar.chart-controls-bar {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .chart-controls-main {
+        min-width: 0 !important;
+        width: 100%;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 8px;
+      }
+
+      .chart-controls-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        width: 100%;
+      }
+
+      .chart-controls-divider {
+        display: none;
+      }
+
+      .chart-controls-indices {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        flex-wrap: wrap;
+        width: 100%;
+      }
+
       .tf-pills {
         max-width: 100%;
         overflow-x: auto;
+      }
+
+      #tfPills {
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        width: 100%;
+      }
+
+      #tfPills .tf-pill {
+        text-align: center;
+        padding: 6px 4px;
+      }
+
+      .mobile-scroll-hint {
+        display: block;
       }
 
       .modal-backdrop {
@@ -1273,6 +1398,122 @@
       .modal-card.wide {
         max-width: 100%;
       }
+
+      .entry-date-bar {
+        flex-direction: column;
+        align-items: stretch !important;
+        gap: 8px !important;
+      }
+
+      .entry-date-bar > div:first-child {
+        justify-content: space-between;
+      }
+
+      #addEntryModal .table-scroll {
+        overflow-x: visible;
+      }
+
+      #addEntryModal .entry-table,
+      #addEntryModal .entry-table tbody {
+        display: block;
+        width: 100%;
+      }
+
+      #addEntryModal .entry-table thead {
+        display: none;
+      }
+
+      #addEntryModal .entry-table tbody {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      #addEntryModal .entry-table tr {
+        position: relative;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        gap: 8px 10px;
+        background: rgba(15, 23, 42, .62);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 12px;
+      }
+
+      #addEntryModal .entry-table td {
+        border: none;
+        padding: 0;
+        height: auto;
+        text-align: left;
+        white-space: normal;
+      }
+
+      #addEntryModal .entry-cell-inc {
+        position: absolute;
+        top: 12px;
+        left: 12px;
+        width: 22px;
+        height: 22px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      #addEntryModal .entry-cell-inc input {
+        width: 17px;
+        height: 17px;
+        accent-color: var(--accent);
+      }
+
+      #addEntryModal .entry-cell-acc {
+        grid-column: 1 / -1;
+        grid-row: 1;
+        padding-left: 28px !important;
+      }
+
+      #addEntryModal .entry-prev-ref {
+        white-space: normal;
+        word-break: break-word;
+        line-height: 1.45;
+        margin-top: 4px;
+        font-size: 10.5px;
+      }
+
+      #addEntryModal .entry-cell-status {
+        grid-column: 1;
+        grid-row: 2;
+        align-self: center;
+        justify-self: start;
+      }
+
+      #addEntryModal .entry-cell-copy {
+        grid-column: 2;
+        grid-row: 2;
+        align-self: center;
+        justify-self: end;
+      }
+
+      #addEntryModal .entry-cell-input {
+        min-width: 0;
+      }
+
+      #addEntryModal .entry-cell-input::before {
+        content: attr(data-label);
+        display: block;
+        font-size: 10px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: .04em;
+        color: var(--muted);
+        margin-bottom: 4px;
+      }
+
+      #addEntryModal .entry-cell-input .form-input {
+        width: 100%;
+        min-width: 0;
+        font-size: 14px;
+        padding: 8px 10px;
+      }
     }
 
     @media(max-width:600px) {
@@ -1285,8 +1526,19 @@
         padding: 12px 11px;
       }
 
+      .card-label {
+        font-size: 9px;
+        letter-spacing: .04em;
+      }
+
       .card-value {
         font-size: 18px;
+      }
+
+      .tab-btn {
+        font-size: 11px;
+        padding: 6px 6px;
+        letter-spacing: -.01em;
       }
 
       .import-card {
@@ -1313,11 +1565,33 @@
       }
 
       .chart-card {
-        padding: 14px 11px;
+        padding: 14px 12px;
       }
 
-      canvas {
-        max-height: 250px;
+      .chart-title {
+        row-gap: 6px;
+        margin-bottom: 10px;
+      }
+
+      .chart-guide-line {
+        width: 100%;
+        font-size: 10.5px;
+      }
+
+      .chart-canvas-wrap {
+        height: 235px;
+      }
+
+      .chart-canvas-wrap.compact {
+        height: 215px;
+      }
+
+      .tranche-footer {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 6px;
+        margin: 0 10px 10px;
+        padding: 10px 12px;
       }
 
       .insights-grid {
@@ -1332,10 +1606,35 @@
         grid-template-columns: repeat(auto-fill, minmax(60px, 1fr));
         padding: 10px;
       }
+
+      .modal-footer-actions {
+        display: grid !important;
+        grid-template-columns: 1fr 1.4fr;
+        width: 100%;
+      }
+
+      .modal-footer-actions .btn {
+        justify-content: center;
+        min-height: 40px;
+      }
+    }
+
+    @media(max-width:460px) {
+      .hide-xs {
+        display: none;
+      }
+
+      .nav-right {
+        gap: 6px !important;
+      }
     }
 
     @media(max-width:360px) {
       .kpi-grid {
+        grid-template-columns: 1fr;
+      }
+
+      #settingsBar.settings-bar {
         grid-template-columns: 1fr;
       }
     }
@@ -1938,6 +2237,29 @@
       border-color: var(--accent);
     }
 
+    .tip-wrap {
+      cursor: help;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      max-width: 100%;
+    }
+
+    .tip-text {
+      border-bottom: 1px dotted var(--muted);
+      padding-bottom: 1px;
+    }
+
+    .tip-ico {
+      font-size: 10px;
+      opacity: .72;
+      flex-shrink: 0;
+    }
+
+    .entry-table .form-input {
+      min-width: 92px;
+    }
+
     .entry-table {
       width: 100%;
       border-collapse: collapse;
@@ -2094,7 +2416,7 @@
     <div class="nav-right" style="gap: 8px;">
       <div class="nav-meta" id="generatedAt">—</div>
       <button class="btn" id="btnInstallApp" style="display:none;border-color:rgba(16,185,129,.45);color:var(--accent2);" onclick="triggerInstallApp()" title="Install Asset Analyzer as an offline app">📲 Install</button>
-      <button class="btn btn-accent" onclick="openAddEntryModal()">+ Add Entry</button>
+      <button class="btn btn-accent" onclick="openAddEntryModal()">+ <span class="hide-xs">Add </span>Entry</button>
       <button class="btn" id="btnShareSnapshot" onclick="openShareSnapshotModal()" title="Generate &amp; share a snapshot image of your current portfolio view">📸 Share</button>
       <button class="btn nav-secondary" style="border-color:var(--border);" onclick="resetApp()">🔄 New Import</button>
       <button class="btn nav-secondary" style="border-color:var(--border);" onclick="downloadJSON()">⬇ Save State (JSON)</button>
@@ -2223,10 +2545,10 @@
       <div id="concentrationSection" style="display:none;margin-bottom:18px;">
         <div class="perf-alloc-grid" id="perfAllocGrid">
           <div class="chart-card" id="allocCard" style="display:none">
-            <div class="chart-title">Portfolio Allocation
+            <div class="chart-title">
+              <span class="chart-title-main">Portfolio Allocation <span class="chart-info-tip"
+                title="Current allocation donut by total portfolio value (holdings + cash).">&#9432;</span></span>
               <div class="badge">by current value</div>
-              <span class="chart-info-tip"
-                title="Current allocation donut by total portfolio value (holdings + cash).">&#9432;</span>
             </div>
             <div class="conc-layout">
               <div class="conc-chart-wrap"><canvas id="chartConcentration"></canvas></div>
@@ -2236,9 +2558,9 @@
           <div class="chart-card" id="perfMatrixCard">
             <div class="chart-title" style="justify-content:space-between">
               <div class="chart-toolbar">
-                Performance Matrix <div class="badge" id="perfMatrixBadge">NAV + XIRR vs Global Indices</div>
-                <span class="chart-info-tip"
-                  title="Unified performance powerhouse: compare time-weighted NAV returns, money-weighted XIRR (with Simulated Benchmark XIRR), or both side-by-side across active accounts and toggled global indices.">&#9432;</span>
+                <span class="chart-title-main">Performance Matrix <span class="chart-info-tip"
+                  title="Unified performance powerhouse: compare time-weighted NAV returns, money-weighted XIRR (with Simulated Benchmark XIRR), or both side-by-side across active accounts and toggled global indices.">&#9432;</span></span>
+                <div class="badge" id="perfMatrixBadge">NAV + XIRR vs Global Indices</div>
               </div>
               <div class="tf-pills" id="perfModePills">
                 <button type="button" class="tf-pill" data-pm="nav" onclick="setPerfMatrixMode('nav')">NAV</button>
@@ -2247,6 +2569,7 @@
               </div>
             </div>
             <div class="chart-toolbar" id="perfBmarkChips" style="margin-top:-4px;margin-bottom:10px;"></div>
+            <div class="mobile-scroll-hint">↔ Swipe table to compare 1M – Inception &amp; vs Portfolio</div>
             <div id="navReturnsGrid"></div>
           </div>
         </div>
@@ -2254,13 +2577,17 @@
 
       <!-- DEDICATED CHART CONTROLS TOOLBAR -->
       <div class="chart-controls-bar" id="chartControlsBar">
-        <div class="chart-toolbar" style="flex:1;min-width:260px;">
-          <span style="font-size:11px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.06em;">Analytics Charts</span>
-          <button type="button" class="chart-toggle-btn" id="btnShowIndividual" onclick="toggleIndividualInCharts()"
-            title="Show individual account curves alongside Combined on Portfolio Value, NAV Progression &amp; XIRR Progression">+ Individual Accounts</button>
-          <span style="width:1px;height:18px;background:var(--border);margin:0 4px;"></span>
-          <span style="font-size:10px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.05em;">Indices</span>
-          <div class="chart-toolbar" id="chartBmarkChips"></div>
+        <div class="chart-toolbar chart-controls-main" style="flex:1;">
+          <div class="chart-controls-top">
+            <span style="font-size:11px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.06em;">Analytics Charts</span>
+            <button type="button" class="chart-toggle-btn" id="btnShowIndividual" onclick="toggleIndividualInCharts()"
+              title="Show individual account curves alongside Combined on Portfolio Value, NAV Progression &amp; XIRR Progression">+ Individual Accounts</button>
+          </div>
+          <span class="chart-controls-divider" style="width:1px;height:18px;background:var(--border);margin:0 4px;"></span>
+          <div class="chart-controls-indices">
+            <span style="font-size:10px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.05em;">Indices</span>
+            <div class="chart-toolbar" id="chartBmarkChips"></div>
+          </div>
         </div>
         <div class="tf-pills" id="tfPills" title="Filter chart history timeframe (rebases NAV Progression to 100 at window start)">
           <button type="button" class="tf-pill" data-tf="3M" onclick="setGlobalTimeframe('3M')">3M</button>
@@ -2274,59 +2601,61 @@
       <div class="chart-card" style="margin-bottom:18px">
         <div class="chart-title" style="justify-content:space-between">
           <div class="chart-toolbar">
-            Portfolio Value Over Time <div class="badge">Total PV</div>
-            <span class="chart-info-tip"
-              title="Shows combined portfolio value over time (opt into '+ Individual Accounts' above to break out per-account curves). Toggle 'Show Invested' to overlay invested cost basis as a dashed line.">&#9432;</span>
+            <span class="chart-title-main">Portfolio Value Over Time <span class="chart-info-tip"
+              title="Shows combined portfolio value over time (opt into '+ Individual Accounts' above to break out per-account curves). Toggle 'Show Invested' to overlay invested cost basis as a dashed line.">&#9432;</span></span>
+            <div class="badge">Total PV</div>
           </div>
           <button class="chart-toggle-btn" id="btnShowInvested" onclick="toggleInvestedLines()">📊 Show
             Invested</button>
         </div>
-        <canvas id="chartPV"></canvas>
+        <div class="chart-canvas-wrap"><canvas id="chartPV"></canvas></div>
       </div>
       <!-- Full Width NAV Progression -->
       <div class="chart-card" style="margin-bottom:18px">
         <div class="chart-title" style="justify-content:space-between">
           <div class="chart-toolbar">
-            NAV Progression <div class="badge" id="navProgBadge">MF-style, base 100 &middot; vs Market Indices</div>
-            <span class="chart-info-tip"
-              title="Mutual-fund style NAV starting at 100. Normalises for cashflow timing (200 = 2x gain, 300 = 3x gain vs start date). Portfolio line above benchmark = stronger asset picks.">&#9432;</span>
+            <span class="chart-title-main">NAV Progression <span class="chart-info-tip"
+              title="Mutual-fund style NAV starting at 100. Normalises for cashflow timing (200 = 2x gain, 300 = 3x gain vs start date). Portfolio line above benchmark = stronger asset picks.">&#9432;</span></span>
+            <div class="badge" id="navProgBadge">MF-style, base 100 &middot; vs Market Indices</div>
           </div>
-          <span style="font-size:11px;color:var(--muted)">Portfolio above index line = stronger asset picks (base 100)</span>
+          <span class="chart-guide-line">Portfolio above index line = stronger asset picks (base 100)</span>
         </div>
-        <canvas id="chartNAV" style="min-height:300px"></canvas>
+        <div class="chart-canvas-wrap"><canvas id="chartNAV"></canvas></div>
       </div>
       <!-- XIRR Progression — FULL WIDTH -->
       <div class="chart-card" style="margin-bottom:18px">
         <div class="chart-title" style="justify-content:space-between">
           <div class="chart-toolbar">
-            XIRR Progression <div class="badge" id="xirrProgBadge">annualised % · vs Benchmarks</div>
+            <span class="chart-title-main">XIRR Progression <span class="chart-info-tip"
+              title="Compares your annualised cashflow-weighted XIRR against what the exact same rupee deposits/dates would have earned in each toggled index. Portfolio line above index line = your timing + portfolio outperformed.">&#9432;</span></span>
+            <div class="badge" id="xirrProgBadge">annualised % · vs Benchmarks</div>
             <div class="tf-pills" id="xirrModePills" style="margin-left:4px">
               <button type="button" class="tf-pill" data-xm="inception" onclick="setXirrChartMode('inception')">Since Inception</button>
               <button type="button" class="tf-pill" data-xm="rolling12" onclick="setXirrChartMode('rolling12')">Rolling 12M</button>
             </div>
-            <span class="chart-info-tip"
-              title="Compares your annualised cashflow-weighted XIRR against what the exact same rupee deposits/dates would have earned in each toggled index. Portfolio line above index line = your timing + portfolio outperformed.">&#9432;</span>
           </div>
-          <span id="xirrGuideText" style="font-size:11px;color:var(--muted)">Portfolio above index line = outperformed on identical cashflows</span>
+          <span id="xirrGuideText" class="chart-guide-line">Portfolio above index line = outperformed on identical cashflows</span>
         </div>
-        <canvas id="chartXIRR" style="min-height:260px"></canvas>
+        <div class="chart-canvas-wrap"><canvas id="chartXIRR"></canvas></div>
       </div>
 
       <!-- Monthly Returns + Gain Composition — SIDE BY SIDE -->
       <div class="chart-grid chart-grid-2">
         <div class="chart-card">
-          <div class="chart-title">Monthly Returns % <div class="badge">aggregate period-over-period</div>
-            <span class="chart-info-tip"
-              title="How much the combined portfolio gained or lost each month. Green = gain, red = loss. Shows aggregate data for all active accounts together.">&#9432;</span>
+          <div class="chart-title">
+            <span class="chart-title-main">Monthly Returns % <span class="chart-info-tip"
+              title="How much the combined portfolio gained or lost each month. Green = gain, red = loss. Shows aggregate data for all active accounts together.">&#9432;</span></span>
+            <div class="badge">aggregate period-over-period</div>
           </div>
-          <canvas id="chartReturns" style="min-height:280px"></canvas>
+          <div class="chart-canvas-wrap compact"><canvas id="chartReturns"></canvas></div>
         </div>
         <div class="chart-card">
-          <div class="chart-title">Gain Composition <div class="badge">Unrealised + Realised stacked</div>
-            <span class="chart-info-tip"
-              title="Each bar shows total gain broken into: Unrealised (still in the investment) and Realised (already pocketed). Shows aggregate data for all active accounts combined. Negative bars = booked losses or early-stage investing.">&#9432;</span>
+          <div class="chart-title">
+            <span class="chart-title-main">Gain Composition <span class="chart-info-tip"
+              title="Each bar shows total gain broken into: Unrealised (still in the investment) and Realised (already pocketed). Shows aggregate data for all active accounts combined. Negative bars = booked losses or early-stage investing.">&#9432;</span></span>
+            <div class="badge">Unrealised + Realised stacked</div>
           </div>
-          <canvas id="chartGains" style="min-height:220px"></canvas>
+          <div class="chart-canvas-wrap compact"><canvas id="chartGains"></canvas></div>
         </div>
       </div>
 
@@ -2335,6 +2664,7 @@
         Account Summary <span class="sh-line"></span><span class="sh-chevron">▼</span>
       </div>
       <div class="section-content" id="sectionCompare">
+        <div class="mobile-scroll-hint">↔ Swipe table to inspect Return %, XIRR, NAV &amp; Sharpe</div>
         <div class="table-wrap" id="compareGrid"></div>
       </div>
 
@@ -2375,6 +2705,7 @@
         <span class="sh-line"></span><span class="sh-chevron">▼</span>
       </div>
       <div class="section-content" id="sectionMonthly">
+        <div class="mobile-scroll-hint">↔ Swipe table to inspect Gains, XIRR, NAV &amp; Returns</div>
         <div class="table-wrap">
           <div class="table-scroll">
             <table id="tblCombined"></table>
@@ -2395,10 +2726,10 @@
 
         <!-- Tax Input Table -->
         <div class="chart-card">
-          <div class="chart-title">Taxes Paid Per Year
+          <div class="chart-title">
+            <span class="chart-title-main">Taxes Paid Per Year <span class="chart-info-tip"
+              title="Enter total income tax paid each year. Used to calculate whether your investment gains are covering your tax burden.">&#9432;</span></span>
             <div class="badge">income tax</div>
-            <span class="chart-info-tip"
-              title="Enter total income tax paid each year. Used to calculate whether your investment gains are covering your tax burden.">&#9432;</span>
           </div>
           <div class="table-scroll">
             <table class="tax-input-table" id="taxInputTable">
@@ -2433,22 +2764,22 @@
 
       <!-- Gains vs Taxes Chart -->
       <div class="chart-card" style="margin-bottom:18px">
-        <div class="chart-title">Annual Gains vs Taxes Paid
+        <div class="chart-title">
+          <span class="chart-title-main">Annual Gains vs Taxes Paid <span class="chart-info-tip"
+            title="Green bars = annual portfolio gain. Red line = taxes paid that year. If green bar > red line, your investments covered that year's tax bill.">&#9432;</span></span>
           <div class="badge">are gains covering taxes?</div>
-          <span class="chart-info-tip"
-            title="Green bars = annual portfolio gain. Red line = taxes paid that year. If green bar > red line, your investments covered that year's tax bill.">&#9432;</span>
         </div>
-        <canvas id="chartTaxVsGain" style="min-height:260px"></canvas>
+        <div class="chart-canvas-wrap compact"><canvas id="chartTaxVsGain"></canvas></div>
       </div>
 
       <!-- Post-Tax NAV chart -->
       <div class="chart-card" style="margin-bottom:18px">
-        <div class="chart-title">Post-Tax NAV Progression
+        <div class="chart-title">
+          <span class="chart-title-main">Post-Tax NAV Progression <span class="chart-info-tip"
+            title="Simulates NAV as if taxes paid each year were subtracted from the portfolio value. Shows the real drag taxes have on compounding.">&#9432;</span></span>
           <div class="badge">cumulative tax drag</div>
-          <span class="chart-info-tip"
-            title="Simulates NAV as if taxes paid each year were subtracted from the portfolio value. Shows the real drag taxes have on compounding.">&#9432;</span>
         </div>
-        <canvas id="chartPostTaxNAV" style="min-height:240px"></canvas>
+        <div class="chart-canvas-wrap compact"><canvas id="chartPostTaxNAV"></canvas></div>
       </div>
 
     </div>
@@ -2530,7 +2861,7 @@
         <h3>Add Monthly Entry (All Accounts)</h3>
         <button class="modal-close" onclick="closeModal('addEntryModal')">✕</button>
       </div>
-      <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px;padding:10px 12px;background:var(--glass);border:1px solid var(--border);border-radius:10px;">
+      <div class="entry-date-bar" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px;padding:10px 12px;background:var(--glass);border:1px solid var(--border);border-radius:10px;">
         <div style="display:flex;align-items:center;gap:10px;">
           <label for="entryDateInput" style="font-size:12px;font-weight:600;color:var(--muted);">Snapshot Date:</label>
           <input type="date" id="entryDateInput" class="form-input" style="width:auto;" onchange="renderAddEntryRows()" />
@@ -2557,7 +2888,7 @@
         </table>
       </div>
       <div id="addEntryError" style="color:var(--red);font-size:12px;margin-top:10px;display:none;"></div>
-      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px;">
+      <div class="modal-footer-actions" style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px;">
         <button class="btn" onclick="closeModal('addEntryModal')">Cancel</button>
         <button class="btn btn-accent" onclick="saveMultiAccountEntry()">💾 Save All Included</button>
       </div>
@@ -2655,7 +2986,7 @@
     document.addEventListener('mouseout', e => { if (e.target.closest('[data-tip]')) tooltipEl.style.display = 'none'; });
 
     function tip(key, label) {
-      return `<span data-tip="${key}" style="cursor:help; border-bottom:1px dotted var(--muted); padding-bottom:1px;">${label} <span style="font-size:10px; opacity:0.7">ⓘ</span></span>`;
+      return `<span data-tip="${key}" class="tip-wrap"><span class="tip-text">${label}</span><span class="tip-ico">ⓘ</span></span>`;
     }
 
     const fmtInput = v => Number(v || 0).toLocaleString('en-IN', { maximumFractionDigits: 0 });
@@ -4143,7 +4474,7 @@
         if (rfr <= 0) {
           ocEl.innerHTML = `<div style="color:var(--muted);font-size:12px;padding:12px 4px">Set a Safe Return Rate above 0% in the Parameters bar to see opportunity cost — what your taxes would have grown to if invested instead.</div>`;
         } else if (ocRows.length === 0) {
-          ocEl.innerHTML = `<div style="color:var(--muted);font-size:12px;padding:12px 4px">Enter annual tax amounts on the left and click Save to see what those taxes would have grown to at ${rfr}%.</div>`;
+          ocEl.innerHTML = `<div style="color:var(--muted);font-size:12px;padding:12px 4px">Enter annual tax amounts in the Taxes Paid Per Year panel and click Save to see what those taxes would have grown to at ${rfr}%.</div>`;
         } else {
           const rows = ocRows.map(r => `
             <div style="display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid var(--border);font-size:12px">
@@ -4389,21 +4720,21 @@
         const pvPh = prevRef ? `Prev: ${fmtRaw(prevRef.pv)}` : 'Required';
 
         return `<tr id="entryRow${i}" data-existing="${existing ? existing.date : ''}">
-          <td><input type="checkbox" id="entryInc${i}" checked onchange="onEntryIncludeToggle(${i})" /></td>
-          <td>
+          <td class="entry-cell-inc"><input type="checkbox" id="entryInc${i}" checked onchange="onEntryIncludeToggle(${i})" /></td>
+          <td class="entry-cell-acc">
             <div style="font-weight:700;display:flex;align-items:center;gap:6px;">
               <span class="dot" style="width:8px;height:8px;border-radius:50%;background:${PALETTE[i % PALETTE.length]};display:inline-block"></span>
               ${acc.name}
             </div>
             <div class="entry-prev-ref">${prevText}</div>
           </td>
-          <td>${statusBadge}</td>
-          <td><input type="number" class="form-input" id="entryCF${i}" value="${cfVal}" oninput="markEntryUpdated(${i})" style="min-width:92px" /></td>
-          <td><input type="number" class="form-input" id="entryFC${i}" value="${fcVal}" placeholder="${fcPh}" oninput="markEntryUpdated(${i})" style="min-width:92px" /></td>
-          <td><input type="number" class="form-input" id="entryInv${i}" value="${invVal}" placeholder="${invPh}" oninput="markEntryUpdated(${i})" style="min-width:96px" /></td>
-          <td><input type="number" class="form-input" id="entryPV${i}" value="${pvVal}" placeholder="${pvPh}" oninput="markEntryUpdated(${i})" style="min-width:96px" /></td>
-          <td>
-            ${prevRef ? `<button type="button" class="btn" style="padding:4px 8px;font-size:10px;white-space:nowrap;" onclick="copyPrevToEntry(${i}, ${prevRef.free_cash || 0}, ${prevRef.invested || 0}, ${prevRef.pv || 0})">↻ Copy Prev</button>` : ''}
+          <td class="entry-cell-status">${statusBadge}</td>
+          <td class="entry-cell-input" data-label="Cashflow (₹)"><input type="number" class="form-input" id="entryCF${i}" value="${cfVal}" oninput="markEntryUpdated(${i})" /></td>
+          <td class="entry-cell-input" data-label="Free Cash (₹)"><input type="number" class="form-input" id="entryFC${i}" value="${fcVal}" placeholder="${fcPh}" oninput="markEntryUpdated(${i})" /></td>
+          <td class="entry-cell-input" data-label="Invested (₹)"><input type="number" class="form-input" id="entryInv${i}" value="${invVal}" placeholder="${invPh}" oninput="markEntryUpdated(${i})" /></td>
+          <td class="entry-cell-input" data-label="PV (₹)"><input type="number" class="form-input" id="entryPV${i}" value="${pvVal}" placeholder="${pvPh}" oninput="markEntryUpdated(${i})" /></td>
+          <td class="entry-cell-copy">
+            ${prevRef ? `<button type="button" class="btn" style="padding:5px 10px;font-size:11px;white-space:nowrap;" onclick="copyPrevToEntry(${i}, ${prevRef.free_cash || 0}, ${prevRef.invested || 0}, ${prevRef.pv || 0})">↻ Copy Prev</button>` : ''}
           </td>
         </tr>`;
       }).join('');
@@ -4796,9 +5127,10 @@
     };
 
     function getLegendConfig(chartId) {
+      const compact = typeof window !== 'undefined' && window.innerWidth <= 640;
       return {
         position: 'top',
-        labels: { usePointStyle: true, boxWidth: 8, padding: 14 },
+        labels: { usePointStyle: true, boxWidth: 8, padding: compact ? 10 : 14, font: { size: compact ? 10.5 : 12 } },
         onClick(e, legendItem, legend) {
           const index = legendItem.datasetIndex;
           const ci = legend.chart;
@@ -4965,7 +5297,7 @@
         }
 
         mountOrUpdateChart('chartPV', 'line', { labels: allDates, datasets: pvDatasets }, {
-          responsive: true, interaction: { mode: 'index', intersect: false },
+          responsive: true, maintainAspectRatio: false, interaction: { mode: 'index', intersect: false },
           plugins: {
             legend: getLegendConfig('chartPV'),
             tooltip: { ...CHART_TOOLTIP, callbacks: { label: c => ` ${c.dataset.label}: ${fmt(c.raw)}` } }
@@ -5060,9 +5392,29 @@
 
       // 3. XIRR Progression (Combined + opt-in individual + Rolling 12M / Inception + Benchmark XIRR overlay)
       if (shouldRender('chartXIRR')) {
-        const effectiveXirrMode = (_xirrChartMode === 'auto')
-          ? (fullAggregated.length >= 15 ? 'rolling12' : 'inception')
-          : _xirrChartMode;
+        const rollingProbe = (() => {
+          for (let idx = 2; idx < fullAggregated.length; idx++) {
+            const v = calcTrailingWindowXIRR(fullAggregated.slice(0, idx + 1), 12, null);
+            if (v !== null && Number.isFinite(v)) return true;
+          }
+          return false;
+        })();
+
+        const rollingBtn = document.querySelector('#xirrModePills .tf-pill[data-xm="rolling12"]');
+        if (rollingBtn) {
+          rollingBtn.disabled = !rollingProbe;
+          rollingBtn.style.opacity = rollingProbe ? '' : '0.45';
+          rollingBtn.style.cursor = rollingProbe ? 'pointer' : 'not-allowed';
+          rollingBtn.title = rollingProbe
+            ? 'Trailing 12-month annualised return over time'
+            : 'Rolling 12M needs 13+ months of history';
+        }
+
+        const effectiveXirrMode = !rollingProbe
+          ? 'inception'
+          : (_xirrChartMode === 'auto'
+            ? (fullAggregated.length >= 15 ? 'rolling12' : 'inception')
+            : _xirrChartMode);
 
         document.querySelectorAll('#xirrModePills .tf-pill').forEach(p => {
           p.classList.toggle('active', p.dataset.xm === effectiveXirrMode);
@@ -5071,7 +5423,7 @@
         if (xirrBadge) {
           xirrBadge.textContent = effectiveXirrMode === 'rolling12'
             ? 'Rolling 12M annualised % · trailing 1Y windows'
-            : 'Since Inception annualised % · cumulative';
+            : (rollingProbe ? 'Since Inception annualised % · cumulative' : 'Since Inception annualised % (Rolling 12M needs 13+ mo)');
         }
         const xirrGuide = document.getElementById('xirrGuideText');
         if (xirrGuide) {
@@ -5384,7 +5736,7 @@
       const selectedBenchmarks = benchmarks.filter(b => _activeMatrixBenchmarks.has(getBenchmarkKey(b.name)));
       if (selectedBenchmarks.length) {
         const colSpan = windows.length + 1 + (showEdgeCol ? 1 : 0);
-        bodyHtml += `<tr class="benchmark-divider"><td colspan="${colSpan}">Global Benchmarks (Simulated XIRR uses active portfolio cashflows)</td></tr>`;
+        bodyHtml += `<tr class="benchmark-divider"><td colspan="${colSpan}">Global Benchmarks (Simulated XIRR)</td></tr>`;
         selectedBenchmarks.forEach(b => {
           const key = getBenchmarkKey(b.name);
           const bCol = BENCHMARK_COLORS[key] || '#94a3b8';
@@ -5853,12 +6205,19 @@
           <span class="${a.final_gain_total >= 0 ? 'positive' : 'negative'}">${fmt(a.final_gain_total)}</span>
           <span style="font-size:9px;font-weight:400;color:var(--muted);margin-left:6px">= XIRR ${fmtp(a.xirr_pct)}</span>
         </td>
-      </tr>
-      <tr><td colspan="7" style="font-size:10px;color:var(--muted);padding:6px 10px;font-style:italic;">
-        ⓘ Timing IRR = portfolio NAV growth rate since that buy date. Without trade-level data, per-tranche ₹ gain cannot be computed precisely.
-      </td></tr>`;
+      </tr>`;
 
       tbl.innerHTML = hdr + '<tbody>' + rows + footerRow + '</tbody>';
+      const card = tbl.closest('.chart-card');
+      if (card) {
+        let noteEl = card.querySelector('.tranche-ledger-note');
+        if (!noteEl) {
+          noteEl = document.createElement('div');
+          noteEl.className = 'tax-section-note tranche-ledger-note';
+          noteEl.textContent = 'ⓘ Timing IRR = portfolio NAV growth rate since that buy date. Without trade-level data, per-tranche ₹ gain cannot be computed precisely.';
+          card.appendChild(noteEl);
+        }
+      }
     }
 
 
@@ -6024,12 +6383,14 @@
             <span class="chart-info-tip" style="font-size:12px;color:var(--muted);cursor:help;" title="For each month when you added money, this shows the annualised return on that specific investment up to today — calculated from NAV at time of investment vs NAV now.">&#9432;</span>
           </div>
         </div>
+        <div class="mobile-scroll-hint">↔ Swipe table horizontally to inspect NAV &amp; Timing IRR</div>
         <div class="chart-card" style="margin-bottom:18px; padding:0; overflow:hidden;">
           <div class="table-scroll"><table class="tranche-table" id="tblTrancheLedger"></table></div>
         </div>
         <div class="section-title" style="display:flex;justify-content:space-between;align-items:center;">
           <div style="display:flex;align-items:center;gap:8px">${acc.name} &mdash; Monthly Data (Editable) <span></span></div>
         </div>
+        <div class="mobile-scroll-hint">↔ Swipe table horizontally to edit all columns &amp; PV</div>
         <div class="table-wrap">
           <div class="table-scroll"><table id="tblAcc${i}"></table></div>
           <div class="editor-actions">
