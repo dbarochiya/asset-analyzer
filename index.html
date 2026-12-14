@@ -3,10 +3,18 @@
 
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Asset Analyzer</title>
   <meta name="description"
     content="Investment portfolio analyzer — multi-account, MF-style NAV, XIRR, edit & export." />
+  <meta name="theme-color" content="#070b14" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Asset Analyzer" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
   <!-- Google tag (gtag.js) -->
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-81P5BT7JY8"></script>
   <script>
@@ -49,6 +57,12 @@
       box-sizing: border-box;
       margin: 0;
       padding: 0
+    }
+
+    html,
+    body {
+      max-width: 100%;
+      overflow-x: hidden;
     }
 
     body {
@@ -440,7 +454,15 @@
     .chart-grid {
       display: grid;
       gap: 14px;
-      margin-bottom: 16px
+      margin-bottom: 16px;
+      max-width: 100%;
+    }
+
+    .chart-grid > *,
+    .perf-alloc-grid > *,
+    .section-content {
+      min-width: 0;
+      max-width: 100%;
     }
 
     .chart-grid-2 {
@@ -453,6 +475,8 @@
       border-radius: var(--radius);
       padding: 16px 16px;
       box-shadow: inset 0 1px 0 rgba(255, 255, 255, .04);
+      min-width: 0;
+      max-width: 100%;
     }
 
     .chart-title {
@@ -891,11 +915,15 @@
       border: 1px solid var(--border);
       border-radius: var(--radius);
       margin-bottom: 16px;
-      overflow: visible;
+      overflow: hidden;
+      max-width: 100%;
     }
 
     .table-scroll {
+      width: 100%;
+      max-width: 100%;
       overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
       border-radius: var(--radius);
     }
 
@@ -1044,30 +1072,271 @@
       border-top: 1px solid var(--border)
     }
 
+    /* MOBILE NAV OVERFLOW & SHARE MODAL */
+    .nav-menu-wrap {
+      position: relative;
+      display: none;
+    }
+
+    .nav-dropdown {
+      position: absolute;
+      right: 0;
+      top: calc(100% + 8px);
+      min-width: 210px;
+      background: var(--bg2);
+      border: 1px solid var(--border-strong);
+      border-radius: 12px;
+      padding: 8px;
+      display: none;
+      flex-direction: column;
+      gap: 4px;
+      box-shadow: 0 20px 44px rgba(0, 0, 0, .65);
+      z-index: 250;
+    }
+
+    .nav-dropdown.open {
+      display: flex;
+    }
+
+    .nav-dropdown-meta {
+      font-size: 10.5px;
+      color: var(--muted);
+      padding: 6px 10px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 4px;
+    }
+
+    .nav-dropdown-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      width: 100%;
+      padding: 9px 10px;
+      border-radius: 8px;
+      border: none;
+      background: transparent;
+      color: var(--text);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: left;
+      font-family: inherit;
+    }
+
+    .nav-dropdown-item:hover {
+      background: rgba(99, 102, 241, .16);
+    }
+
+    .snapshot-preview-wrap {
+      background: #050811;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      margin: 12px 0;
+      text-align: center;
+    }
+
+    .snapshot-canvas {
+      width: 100%;
+      height: auto;
+      border-radius: 8px;
+      display: block;
+    }
+
+    .snapshot-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 8px 12px;
+      background: var(--glass);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 12px;
+    }
+
+    .import-card {
+      text-align: center;
+      max-width: 600px;
+      width: 92%;
+      padding: 36px;
+      background: rgba(15, 20, 40, 0.88);
+      backdrop-filter: blur(16px);
+      border-radius: 24px;
+      border: 1px solid var(--border);
+      box-shadow: 0 40px 80px rgba(0, 0, 0, 0.8);
+    }
+
+    .import-options-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      width: 100%;
+      margin-bottom: 16px;
+      text-align: left;
+    }
+
     /* RESPONSIVE */
     @media(max-width:900px) {
-
       .chart-grid-2,
       .compare-grid {
         grid-template-columns: 1fr
       }
 
       .container {
-        padding: 18px 14px
+        padding: 14px 12px 24px;
       }
 
       .nav {
-        padding: 0 14px
+        padding: 0 12px;
+      }
+    }
+
+    @media(max-width:768px) {
+      .nav-meta,
+      .nav-secondary {
+        display: none !important;
+      }
+
+      .nav-menu-wrap {
+        display: inline-flex;
+      }
+
+      .nav-brand {
+        font-size: 15.5px;
+        gap: 7px;
+      }
+
+      .nav-brand svg {
+        width: 22px;
+        height: 22px;
+      }
+
+      .nav .btn {
+        padding: 6px 10px;
+        font-size: 11.5px;
+      }
+
+      .tabs {
+        display: flex;
+        width: 100%;
+        max-width: 100%;
+        overflow-x: auto;
+        flex-wrap: nowrap;
+        scrollbar-width: none;
+        -webkit-overflow-scrolling: touch;
+        margin-bottom: 14px;
+      }
+
+      .tabs::-webkit-scrollbar {
+        display: none;
+      }
+
+      .tab-btn {
+        white-space: nowrap;
+        flex-shrink: 0;
+        padding: 6px 13px;
+      }
+
+      .settings-bar {
+        gap: 10px;
+        padding: 10px 12px;
+      }
+
+      .settings-hint {
+        width: 100%;
+        margin-left: 0 !important;
+      }
+
+      .overview-controls,
+      .chart-controls-bar,
+      .acc-toolbar {
+        padding: 10px 12px;
+        gap: 10px;
+      }
+
+      .tf-pills {
+        max-width: 100%;
+        overflow-x: auto;
+      }
+
+      .modal-backdrop {
+        padding: 8px;
+      }
+
+      .modal-card {
+        padding: 16px 14px;
+        max-height: 92dvh;
+      }
+
+      .modal-card.wide {
+        max-width: 100%;
       }
     }
 
     @media(max-width:600px) {
       .kpi-grid {
-        grid-template-columns: 1fr 1fr
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+      }
+
+      .card {
+        padding: 12px 11px;
       }
 
       .card-value {
-        font-size: 18px
+        font-size: 18px;
+      }
+
+      .import-card {
+        padding: 22px 16px;
+        border-radius: 18px;
+      }
+
+      .import-options-grid {
+        grid-template-columns: 1fr;
+        gap: 10px;
+      }
+
+      .conc-layout {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 14px;
+      }
+
+      .conc-chart-wrap {
+        flex: none;
+        width: 180px;
+        height: 180px;
+        margin: 0 auto;
+      }
+
+      .chart-card {
+        padding: 14px 11px;
+      }
+
+      canvas {
+        max-height: 250px;
+      }
+
+      .insights-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .form-grid-2 {
+        grid-template-columns: 1fr;
+      }
+
+      .tranche-heatmap {
+        grid-template-columns: repeat(auto-fill, minmax(60px, 1fr));
+        padding: 10px;
+      }
+    }
+
+    @media(max-width:360px) {
+      .kpi-grid {
+        grid-template-columns: 1fr;
       }
     }
 
@@ -1822,31 +2091,41 @@
       </svg>
       Asset Analyzer
     </div>
-    <div class="nav-right" style="gap: 10px;">
+    <div class="nav-right" style="gap: 8px;">
       <div class="nav-meta" id="generatedAt">—</div>
+      <button class="btn" id="btnInstallApp" style="display:none;border-color:rgba(16,185,129,.45);color:var(--accent2);" onclick="triggerInstallApp()" title="Install Asset Analyzer as an offline app">📲 Install</button>
       <button class="btn btn-accent" onclick="openAddEntryModal()">+ Add Entry</button>
-      <button class="btn" style="border-color:var(--border);" onclick="resetApp()">🔄 New Import</button>
-      <button class="btn" style="border-color:var(--border);" onclick="downloadJSON()">⬇ Save State (JSON)</button>
-      <button class="btn" style="border-color:var(--border);" onclick="exportExcel()">⬇ Export Excel</button>
+      <button class="btn" id="btnShareSnapshot" onclick="openShareSnapshotModal()" title="Generate &amp; share a snapshot image of your current portfolio view">📸 Share</button>
+      <button class="btn nav-secondary" style="border-color:var(--border);" onclick="resetApp()">🔄 New Import</button>
+      <button class="btn nav-secondary" style="border-color:var(--border);" onclick="downloadJSON()">⬇ Save State (JSON)</button>
+      <button class="btn nav-secondary" style="border-color:var(--border);" onclick="exportExcel()">⬇ Export Excel</button>
+      <div class="nav-menu-wrap" id="navMenuWrap">
+        <button type="button" class="btn" id="btnNavMenu" aria-label="More actions" onclick="toggleNavMenu(event)">☰</button>
+        <div class="nav-dropdown" id="navDropdown">
+          <div class="nav-dropdown-meta" id="generatedAtMobile">Updated: —</div>
+          <button type="button" class="nav-dropdown-item" id="menuInstallApp" style="display:none;color:var(--accent2);" onclick="closeNavMenu();triggerInstallApp()">📲 Install App</button>
+          <button type="button" class="nav-dropdown-item" onclick="closeNavMenu();resetApp()">🔄 New Import</button>
+          <button type="button" class="nav-dropdown-item" onclick="closeNavMenu();downloadJSON()">⬇ Save State (JSON)</button>
+          <button type="button" class="nav-dropdown-item" onclick="closeNavMenu();exportExcel()">⬇ Export Excel</button>
+        </div>
+      </div>
     </div>
   </nav>
 
   <!-- IMPORT OVERLAY -->
   <div id="importOverlay"
-    style="position:fixed; inset:0; background:var(--bg); z-index:999999; display:flex; flex-direction:column; align-items:center; justify-content:center; gap: 20px;">
-    <div
-      style="text-align:center; max-width:600px; width: 90%; padding: 40px; background: rgba(15,20,40,0.85); backdrop-filter: blur(16px); border-radius: 24px; border: 1px solid var(--border); box-shadow: 0 40px 80px rgba(0,0,0,0.8);">
+    style="position:fixed; inset:0; background:var(--bg); z-index:999999; display:flex; flex-direction:column; align-items:center; justify-content:center; gap: 16px; overflow-y:auto; padding: 20px 0;">
+    <div class="import-card">
       <h1
-        style="background: linear-gradient(135deg, var(--accent), var(--accent2)); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 8px; font-size: 36px; font-weight: 800; letter-spacing: -0.5px;">
+        style="background: linear-gradient(135deg, var(--accent), var(--accent2)); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 8px; font-size: clamp(26px, 6vw, 36px); font-weight: 800; letter-spacing: -0.5px;">
         Asset Analyzer</h1>
 
       <div
-        style="display: flex; align-items: center; justify-content: center; gap: 8px; margin-bottom: 32px; font-size: 13px; font-weight: 600; color: var(--accent2); background: rgba(0, 212, 170, 0.1); padding: 8px 16px; border-radius: 30px; border: 1px solid rgba(0, 212, 170, 0.2); width: fit-content; margin-left: auto; margin-right: auto;">
+        style="display: flex; align-items: center; justify-content: center; gap: 8px; margin-bottom: 24px; font-size: 12.5px; font-weight: 600; color: var(--accent2); background: rgba(0, 212, 170, 0.1); padding: 8px 14px; border-radius: 30px; border: 1px solid rgba(0, 212, 170, 0.2); width: fit-content; max-width: 100%; margin-left: auto; margin-right: auto;">
         <span>🔒</span> 100% Local Usage. No Server. No Data Store.
       </div>
 
-      <div
-        style="display:grid; grid-template-columns: 1fr 1fr; gap: 16px; width: 100%; margin-bottom: 16px; text-align: left;">
+      <div class="import-options-grid">
 
         <!-- Option 1: Dummy Data -->
         <button class="btn" onclick="useSampleData()"
@@ -1896,7 +2175,7 @@
     </div>
 
     <div
-      style="position: absolute; bottom: 20px; text-align: center; width: 100%; font-size: 12px; color: var(--muted);">
+      style="text-align: center; width: 100%; font-size: 12px; color: var(--muted); padding-bottom: 8px;">
       Asset Analyzer · made by - <a href="https://github.com/dbarochiya" target="_blank"
         style="color:var(--accent);text-decoration:none;">dbarochiya</a>
     </div>
@@ -1928,7 +2207,7 @@
           title="Annual inflation rate. Used to compute real (inflation-adjusted) XIRR and CAGR.">
         <span class="settings-unit">%</span>
       </div>
-      <span style="font-size:10px;color:var(--muted);margin-left:auto">Changes apply instantly to KPIs, Sharpe ratio &amp; Taxes</span>
+      <span class="settings-hint" style="font-size:10px;color:var(--muted);margin-left:auto">Changes apply instantly to KPIs, Sharpe ratio &amp; Taxes</span>
     </div>
 
     <!-- OVERVIEW -->
@@ -2281,6 +2560,34 @@
       <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px;">
         <button class="btn" onclick="closeModal('addEntryModal')">Cancel</button>
         <button class="btn btn-accent" onclick="saveMultiAccountEntry()">💾 Save All Included</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: SHARE CURRENT SNAPSHOT -->
+  <div class="modal-backdrop" id="shareSnapshotModal">
+    <div class="modal-card wide">
+      <div class="modal-head">
+        <h3>📸 Share Current Snapshot</h3>
+        <button class="modal-close" onclick="closeModal('shareSnapshotModal')">✕</button>
+      </div>
+      <div class="snapshot-toolbar">
+        <label style="display:inline-flex;align-items:center;gap:8px;cursor:pointer;font-weight:600;color:var(--text);">
+          <input type="checkbox" id="shareMaskToggle" onchange="renderSnapshotPreview()" />
+          <span>🔒 Mask ₹ Values (% &amp; Ratios Only)</span>
+        </label>
+        <span id="shareScopeLabel" style="font-size:11px;color:var(--muted);"></span>
+      </div>
+      <div class="snapshot-preview-wrap">
+        <canvas id="snapshotCanvas" class="snapshot-canvas" width="1600" height="1040"></canvas>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+        <span id="shareActionStatus" style="font-size:11.5px;color:var(--accent2);"></span>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-left:auto;">
+          <button type="button" class="btn" id="btnNativeShare" style="display:none;" onclick="shareSnapshotNative()">📤 Share</button>
+          <button type="button" class="btn" onclick="copySnapshotToClipboard()">📋 Copy Image</button>
+          <button type="button" class="btn btn-accent" onclick="downloadSnapshotPNG()">⬇ Download PNG</button>
+        </div>
       </div>
     </div>
   </div>
@@ -3684,6 +3991,8 @@
 
     function init() {
       document.getElementById('generatedAt').textContent = 'Updated: ' + DATA.generated_at;
+      const mobGen = document.getElementById('generatedAtMobile');
+      if (mobGen) mobGen.textContent = 'Updated: ' + DATA.generated_at;
       if (selectedAccountIdx >= DATA.accounts.length) selectedAccountIdx = Math.max(0, DATA.accounts.length - 1);
       buildToggles();
       renderOverview();
@@ -5934,6 +6243,487 @@
       document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
       if (name === 'taxes') buildTaxTab();
       if (name === 'accounts') buildAccountsPage();
+    }
+
+    // ═══════════════════════════════════════════════════════════════
+    //  MOBILE NAV OVERFLOW, PWA INSTALL & SHARE SNAPSHOT (IDEA-01/23/24)
+    // ═══════════════════════════════════════════════════════════════
+    function toggleNavMenu(e) {
+      if (e) e.stopPropagation();
+      const dd = document.getElementById('navDropdown');
+      if (dd) dd.classList.toggle('open');
+    }
+    function closeNavMenu() {
+      const dd = document.getElementById('navDropdown');
+      if (dd) dd.classList.remove('open');
+    }
+    document.addEventListener('click', e => {
+      const wrap = document.getElementById('navMenuWrap');
+      if (wrap && !wrap.contains(e.target)) closeNavMenu();
+    });
+
+    let _deferredInstallPrompt = null;
+    window.addEventListener('beforeinstallprompt', e => {
+      e.preventDefault();
+      _deferredInstallPrompt = e;
+      const b1 = document.getElementById('btnInstallApp');
+      const b2 = document.getElementById('menuInstallApp');
+      if (b1) b1.style.display = '';
+      if (b2) b2.style.display = '';
+    });
+    window.addEventListener('appinstalled', () => {
+      _deferredInstallPrompt = null;
+      const b1 = document.getElementById('btnInstallApp');
+      const b2 = document.getElementById('menuInstallApp');
+      if (b1) b1.style.display = 'none';
+      if (b2) b2.style.display = 'none';
+    });
+    async function triggerInstallApp() {
+      if (!_deferredInstallPrompt) return;
+      _deferredInstallPrompt.prompt();
+      try { await _deferredInstallPrompt.userChoice; } catch (_) {}
+      _deferredInstallPrompt = null;
+    }
+
+    if ('serviceWorker' in navigator && (location.protocol === 'http:' || location.protocol === 'https:')) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+
+    function openShareSnapshotModal() {
+      if (!DATA || !DATA.accounts || !DATA.accounts.length) {
+        alert('Load or add portfolio data first to generate a snapshot.');
+        return;
+      }
+      const btnNative = document.getElementById('btnNativeShare');
+      if (btnNative) btnNative.style.display = (navigator.share && navigator.canShare) ? '' : 'none';
+      const status = document.getElementById('shareActionStatus');
+      if (status) status.textContent = '';
+      renderSnapshotPreview();
+      const modal = document.getElementById('shareSnapshotModal');
+      if (modal) modal.classList.add('open');
+    }
+
+    function snapshotRoundRect(ctx, x, y, w, h, r) {
+      const rad = Math.min(r, w / 2, h / 2);
+      ctx.beginPath();
+      ctx.moveTo(x + rad, y);
+      ctx.arcTo(x + w, y, x + w, y + h, rad);
+      ctx.arcTo(x + w, y + h, x, y + h, rad);
+      ctx.arcTo(x, y + h, x, y, rad);
+      ctx.arcTo(x, y, x + w, y, rad);
+      ctx.closePath();
+    }
+
+    function renderSnapshotPreview() {
+      const canvas = document.getElementById('snapshotCanvas');
+      if (!canvas || !DATA) return;
+      const ctx = canvas.getContext('2d');
+      const W = 1600, H = 1040;
+      canvas.width = W;
+      canvas.height = H;
+
+      const masked = Boolean(document.getElementById('shareMaskToggle')?.checked);
+      const activeSel = DATA.accounts.filter(a => activeAccounts.has(a.name));
+      const active = activeSel.filter(a => a.rows && a.rows.length > 0);
+      if (!active.length) return;
+
+      const fullAgg = active.length === 1 ? active[0].rows : calcCombinedRows(active);
+      const cutoffMo = getTimeframeStartDate(fullAgg, _globalTimeframe);
+      const filteredAgg = cutoffMo ? fullAgg.filter(r => r.date.slice(0, 7) >= cutoffMo) : fullAgg;
+      const chartRows = filteredAgg.length >= 2 ? filteredAgg : fullAgg;
+
+      const scopeText = active.length === 1
+        ? active[0].name
+        : (active.length === DATA.accounts.filter(a => a.rows && a.rows.length > 0).length
+          ? `All Accounts (${active.length})`
+          : `${active.length} Selected (${active.map(a => a.name).join(' + ')})`);
+      const scopeEl = document.getElementById('shareScopeLabel');
+      if (scopeEl) scopeEl.textContent = `${scopeText} · ${_globalTimeframe}`;
+
+      const last = fullAgg[fullAgg.length - 1];
+      const startDate = fullAgg[0].date;
+      const endDate = last.date;
+      const yearsSpan = Math.max(0.01, (new Date(endDate) - new Date(startDate)) / (365.25 * 86400000));
+      const totPV = last.total_pv || 0;
+      const totInv = last.total_invested || 0;
+      const totGain = last.gain_total || 0;
+      const totRetPct = totInv ? (totGain / totInv) * 100 : 0;
+      const portXirr = active.length === 1 ? active[0].analytics?.xirr_pct : last.monthly_xirr_pct;
+      const finalNav = last.nav || 100;
+      const cagrPct = (Math.pow(finalNav / 100, 1 / yearsSpan) - 1) * 100;
+      const maskMoney = val => masked ? '₹ ••••••' : fmt(val);
+
+      // Background
+      ctx.fillStyle = '#070b14';
+      ctx.fillRect(0, 0, W, H);
+      const bgGlow = ctx.createRadialGradient(W * 0.5, 0, 40, W * 0.5, 0, 780);
+      bgGlow.addColorStop(0, 'rgba(99, 102, 241, 0.22)');
+      bgGlow.addColorStop(1, 'rgba(7, 11, 20, 0)');
+      ctx.fillStyle = bgGlow;
+      ctx.fillRect(0, 0, W, H);
+
+      // Outer border
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.16)';
+      ctx.lineWidth = 2;
+      snapshotRoundRect(ctx, 24, 24, W - 48, H - 48, 28);
+      ctx.stroke();
+
+      // Brand header + polyline
+      ctx.save();
+      ctx.strokeStyle = '#10b981';
+      ctx.lineWidth = 5;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.beginPath();
+      ctx.moveTo(64, 96); ctx.lineTo(78, 78); ctx.lineTo(88, 88); ctx.lineTo(104, 70); ctx.lineTo(116, 80);
+      ctx.stroke();
+      ctx.fillStyle = '#10b981';
+      ctx.beginPath(); ctx.arc(116, 80, 6, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+
+      ctx.fillStyle = '#f1f5f9';
+      ctx.font = '800 32px Inter, -apple-system, sans-serif';
+      ctx.fillText('Asset Analyzer', 136, 94);
+
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '500 18px Inter, -apple-system, sans-serif';
+      ctx.fillText(`${startDate.slice(0, 7)}  →  ${endDate.slice(0, 7)}   ·   Timeframe: ${_globalTimeframe}`, 136, 124);
+
+      // Scope pill top right
+      ctx.font = '700 18px Inter, -apple-system, sans-serif';
+      const pillTxt = scopeText.length > 42 ? scopeText.slice(0, 39) + '…' : scopeText;
+      const pillW = Math.min(540, ctx.measureText(pillTxt).width + 44);
+      ctx.fillStyle = 'rgba(99, 102, 241, 0.18)';
+      snapshotRoundRect(ctx, W - 64 - pillW, 62, pillW, 46, 23);
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(99, 102, 241, 0.45)';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+      ctx.fillStyle = '#c7d2fe';
+      ctx.textAlign = 'center';
+      ctx.fillText(pillTxt, W - 64 - pillW / 2, 92);
+      ctx.textAlign = 'left';
+
+      // KPI Strip (5 cards)
+      const kpis = [
+        { label: 'PORTFOLIO VALUE', val: maskMoney(totPV), sub: masked ? 'Values masked' : `Assets ${fmt(totPV - (last.free_cash || 0))}`, col: '#f1f5f9' },
+        { label: 'NET INVESTED', val: maskMoney(totInv), sub: `${fullAgg.length} tracked months`, col: '#cbd5e1' },
+        { label: 'TOTAL GAIN', val: masked ? fmtp(totRetPct) : maskMoney(totGain), sub: masked ? 'Absolute return' : `Simple return ${fmtp(totRetPct)}`, col: totGain >= 0 ? '#22c55e' : '#ef4444' },
+        { label: 'PORTFOLIO XIRR', val: portXirr != null ? fmtp(portXirr) : 'N/A', sub: 'Annualised MWR', col: (portXirr || 0) >= 0 ? '#22c55e' : '#ef4444' },
+        { label: 'PERFORMANCE (NAV)', val: fmtNav(finalNav), sub: `CAGR ${fmtp(cagrPct)}`, col: '#818cf8' }
+      ];
+      const kpiW = (W - 128 - 64) / 5;
+      kpis.forEach((k, i) => {
+        const kx = 64 + i * (kpiW + 16), ky = 160;
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+        snapshotRoundRect(ctx, kx, ky, kpiW, 134, 18);
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.14)';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = '700 14px Inter, -apple-system, sans-serif';
+        ctx.fillText(k.label, kx + 20, ky + 34);
+        ctx.fillStyle = k.col;
+        ctx.font = '800 32px Inter, -apple-system, sans-serif';
+        ctx.fillText(k.val, kx + 20, ky + 78);
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = '500 15px Inter, -apple-system, sans-serif';
+        ctx.fillText(k.sub, kx + 20, ky + 110);
+      });
+
+      // Lower Panels: Left Allocation (480px) | Right Growth Curve (960px)
+      const panelY = 324, panelH = 560, leftW = 490, rightX = 64 + leftW + 22, rightW = W - 64 - rightX;
+
+      // Left Panel
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+      snapshotRoundRect(ctx, 64, panelY, leftW, panelH, 20);
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.14)';
+      ctx.stroke();
+      ctx.fillStyle = '#f1f5f9';
+      ctx.font = '700 22px Inter, -apple-system, sans-serif';
+      ctx.fillText(active.length >= 2 ? 'Portfolio Allocation' : 'Account Snapshot', 92, panelY + 46);
+
+      if (active.length >= 2) {
+        const cx = 64 + leftW / 2, cy = panelY + 210, outerR = 122, innerR = 78;
+        const pvs = active.map(a => a.analytics?.final_total_pv || 0);
+        const total = Math.max(1, pvs.reduce((s, v) => s + v, 0));
+        let ang = -Math.PI / 2;
+        active.forEach((acc, i) => {
+          const frac = pvs[i] / total;
+          const slice = frac * Math.PI * 2;
+          const col = PALETTE[DATA.accounts.indexOf(acc) % PALETTE.length];
+          ctx.beginPath();
+          ctx.moveTo(cx, cy);
+          ctx.arc(cx, cy, outerR, ang, ang + slice);
+          ctx.closePath();
+          ctx.fillStyle = col;
+          ctx.fill();
+          ang += slice;
+        });
+        ctx.beginPath(); ctx.arc(cx, cy, innerR, 0, Math.PI * 2);
+        ctx.fillStyle = '#0f172a'; ctx.fill();
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = '600 15px Inter, -apple-system, sans-serif';
+        ctx.fillText(`${active.length} Accounts`, cx, cy - 4);
+        ctx.fillStyle = '#f1f5f9';
+        ctx.font = '800 22px Inter, -apple-system, sans-serif';
+        ctx.fillText(masked ? '100%' : fmtCompact(total), cx, cy + 24);
+        ctx.textAlign = 'left';
+
+        active.slice(0, 5).forEach((acc, i) => {
+          const ly = panelY + 372 + i * 34;
+          const col = PALETTE[DATA.accounts.indexOf(acc) % PALETTE.length];
+          const pct = ((pvs[i] / total) * 100).toFixed(1) + '%';
+          ctx.fillStyle = col;
+          snapshotRoundRect(ctx, 92, ly - 13, 14, 14, 4);
+          ctx.fill();
+          ctx.fillStyle = '#e2e8f0';
+          ctx.font = '600 17px Inter, -apple-system, sans-serif';
+          ctx.fillText(acc.name.slice(0, 18), 118, ly);
+          ctx.textAlign = 'right';
+          ctx.fillStyle = '#f1f5f9';
+          ctx.fillText(masked ? pct : `${pct} · ${fmtCompact(pvs[i])}`, 64 + leftW - 28, ly);
+          ctx.textAlign = 'left';
+        });
+      } else {
+        const a = active[0].analytics || {};
+        const stats = [
+          ['Best Month', a.best_month ? `${a.best_month.date.slice(0, 7)} (${fmtp(a.best_month.monthly_return_pct)})` : '—'],
+          ['Worst Month', a.worst_month ? `${a.worst_month.date.slice(0, 7)} (${fmtp(a.worst_month.monthly_return_pct)})` : '—'],
+          ['Max Drawdown', a.max_drawdown_pct != null ? `-${a.max_drawdown_pct}%` : '—'],
+          ['NAV Vol (ann.)', a.nav_volatility_pct != null ? fmtp(a.nav_volatility_pct) : '—'],
+          ['Sharpe Ratio', a.sharpe_ratio != null ? a.sharpe_ratio.toFixed(2) : 'N/A'],
+          ['Free Cash', maskMoney(last.free_cash || 0)]
+        ];
+        stats.forEach(([lbl, val], i) => {
+          const sy = panelY + 110 + i * 68;
+          ctx.fillStyle = 'rgba(30, 41, 59, 0.5)';
+          snapshotRoundRect(ctx, 92, sy - 26, leftW - 56, 52, 12);
+          ctx.fill();
+          ctx.fillStyle = '#94a3b8';
+          ctx.font = '600 17px Inter, -apple-system, sans-serif';
+          ctx.fillText(lbl, 112, sy + 6);
+          ctx.textAlign = 'right';
+          ctx.fillStyle = '#f1f5f9';
+          ctx.font = '700 18px Inter, -apple-system, sans-serif';
+          ctx.fillText(val, 64 + leftW - 46, sy + 6);
+          ctx.textAlign = 'left';
+        });
+      }
+
+      // Right Panel: Account Value Curve (unmasked) or Base-100 NAV Comparison (masked)
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+      snapshotRoundRect(ctx, rightX, panelY, rightW, panelH, 20);
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.14)';
+      ctx.stroke();
+
+      const chartTitleText = masked
+        ? `NAV Progression (Base 100 · ${_globalTimeframe})`
+        : `Portfolio Value Progression (${_globalTimeframe})`;
+      ctx.fillStyle = '#f1f5f9';
+      ctx.font = '700 22px Inter, -apple-system, sans-serif';
+      ctx.fillText(chartTitleText, rightX + 30, panelY + 46);
+
+      const gx = rightX + 92, gy = panelY + 94, gw = rightW - 126, gh = panelH - 160;
+      const seriesList = [];
+      if (!masked) {
+        seriesList.push({
+          label: active.length === 1 ? active[0].name : 'Combined PV',
+          color: '#6366f1',
+          fill: true,
+          vals: chartRows.map(r => r.total_pv || 0)
+        });
+        seriesList.push({
+          label: 'Invested',
+          color: '#10b981',
+          dashed: true,
+          vals: chartRows.map(r => r.invested || 0)
+        });
+      } else {
+        const baseNav = chartRows[0].nav || 100;
+        seriesList.push({
+          label: active.length === 1 ? active[0].name : 'Combined NAV',
+          color: '#f8fafc',
+          fill: true,
+          vals: chartRows.map(r => ((r.nav || 100) / baseNav) * 100)
+        });
+        const activeBenchmarks = buildBenchmarkSeries(fullAgg);
+        activeBenchmarks.filter(b => _activeChartBenchmarks.has(getBenchmarkKey(b.name))).slice(0, 2).forEach(b => {
+          const bKey = getBenchmarkKey(b.name);
+          const b0 = b.nav_progression[chartRows[0].date] || 100;
+          seriesList.push({
+            label: b.name,
+            color: BENCHMARK_COLORS[bKey] || '#f59e0b',
+            dashed: true,
+            vals: chartRows.map(r => b.nav_progression[r.date] != null ? (b.nav_progression[r.date] / b0) * 100 : null)
+          });
+        });
+      }
+
+      const flatVals = seriesList.flatMap(s => s.vals.filter(v => v != null && Number.isFinite(v)));
+      const minV = flatVals.length ? Math.min(...flatVals) * 0.96 : 0;
+      const maxV = flatVals.length ? Math.max(...flatVals) * 1.04 : 100;
+      const spanV = Math.max(1, maxV - minV);
+
+      // Horizontal grid & Y labels
+      ctx.font = '500 14px Inter, -apple-system, sans-serif';
+      for (let step = 0; step <= 4; step++) {
+        const y = gy + gh - (gh * step) / 4;
+        const valAtStep = minV + (spanV * step) / 4;
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.1)';
+        ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(gx, y); ctx.lineTo(gx + gw, y); ctx.stroke();
+        ctx.fillStyle = '#94a3b8';
+        ctx.textAlign = 'right';
+        ctx.fillText(masked ? valAtStep.toFixed(0) : fmtCompact(valAtStep), gx - 12, y + 5);
+      }
+      ctx.textAlign = 'left';
+
+      // Draw series curves
+      const nPts = Math.max(2, chartRows.length);
+      seriesList.forEach(s => {
+        ctx.save();
+        ctx.strokeStyle = s.color;
+        ctx.lineWidth = s.dashed ? 2.5 : 4;
+        if (s.dashed) ctx.setLineDash([8, 6]);
+        ctx.beginPath();
+        let started = false;
+        let firstX = gx, lastX = gx;
+        s.vals.forEach((v, i) => {
+          if (v == null || !Number.isFinite(v)) return;
+          const px = gx + (i / (nPts - 1)) * gw;
+          const py = gy + gh - ((v - minV) / spanV) * gh;
+          if (!started) { ctx.moveTo(px, py); firstX = px; started = true; }
+          else ctx.lineTo(px, py);
+          lastX = px;
+        });
+        ctx.stroke();
+        if (s.fill && started) {
+          ctx.lineTo(lastX, gy + gh);
+          ctx.lineTo(firstX, gy + gh);
+          ctx.closePath();
+          const grad = ctx.createLinearGradient(0, gy, 0, gy + gh);
+          grad.addColorStop(0, 'rgba(99, 102, 241, 0.25)');
+          grad.addColorStop(1, 'rgba(99, 102, 241, 0.0)');
+          ctx.fillStyle = grad;
+          ctx.fill();
+        }
+        ctx.restore();
+      });
+
+      // Legend & X-axis labels
+      let legX = rightX + rightW - 30;
+      ctx.textAlign = 'right';
+      ctx.font = '600 15px Inter, -apple-system, sans-serif';
+      seriesList.slice().reverse().forEach(s => {
+        ctx.fillStyle = '#cbd5e1';
+        ctx.fillText(s.label, legX, panelY + 46);
+        const tw = ctx.measureText(s.label).width;
+        ctx.fillStyle = s.color;
+        ctx.beginPath(); ctx.arc(legX - tw - 12, panelY + 41, 5, 0, Math.PI * 2); ctx.fill();
+        legX -= tw + 36;
+      });
+      ctx.textAlign = 'left';
+
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '500 14px Inter, -apple-system, sans-serif';
+      ctx.fillText(chartRows[0].date.slice(0, 7), gx, gy + gh + 28);
+      if (chartRows.length > 2) {
+        ctx.textAlign = 'center';
+        ctx.fillText(chartRows[Math.floor(chartRows.length / 2)].date.slice(0, 7), gx + gw / 2, gy + gh + 28);
+      }
+      ctx.textAlign = 'right';
+      ctx.fillText(chartRows[chartRows.length - 1].date.slice(0, 7), gx + gw, gy + gh + 28);
+      ctx.textAlign = 'left';
+
+      // Bottom Cashflow Verdict Bar
+      const footY = 910;
+      ctx.fillStyle = 'rgba(99, 102, 241, 0.1)';
+      snapshotRoundRect(ctx, 64, footY, W - 128, 72, 16);
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(99, 102, 241, 0.25)';
+      ctx.stroke();
+
+      const benchmarksAll = buildBenchmarkSeries(fullAgg);
+      const verdictParts = benchmarksAll
+        .filter(b => getBenchmarkKey(b.name) === 'Nifty 50' || getBenchmarkKey(b.name) === 'Fixed Deposit')
+        .map(b => {
+          const { bmarkXirr, portXirr: pX } = calcBenchmarkXIRR(fullAgg, b);
+          if (bmarkXirr == null || pX == null) return null;
+          const d = pX - bmarkXirr;
+          const shortName = getBenchmarkKey(b.name) === 'Fixed Deposit'
+            ? b.name.replace('Fixed Deposit', 'FD')
+            : b.name;
+          return `${d >= 0 ? 'beating' : 'trailing'} ${shortName} (${(d >= 0 ? '+' : '') + d.toFixed(1)}%)`;
+        }).filter(Boolean);
+
+      const verdictLine = verdictParts.length
+        ? `Cashflow Verdict: XIRR ${portXirr != null ? fmtp(portXirr) : 'N/A'} — ${verdictParts.join(' · ')} (matching cashflows)`
+        : `Portfolio Snapshot generated for ${scopeText}`;
+      ctx.fillStyle = '#e2e8f0';
+      ctx.font = '600 17px Inter, -apple-system, sans-serif';
+      ctx.fillText(verdictLine, 88, footY + 42, W - 490);
+
+      ctx.textAlign = 'right';
+      ctx.fillStyle = '#818cf8';
+      ctx.font = '600 16px Inter, -apple-system, sans-serif';
+      ctx.fillText('dbarochiya.github.io/asset-analyzer', W - 88, footY + 42);
+      ctx.textAlign = 'left';
+    }
+
+    function _getSnapshotFileName() {
+      return `asset_analyzer_snapshot_${new Date().toISOString().slice(0, 10)}.png`;
+    }
+
+    function downloadSnapshotPNG() {
+      const canvas = document.getElementById('snapshotCanvas');
+      if (!canvas) return;
+      const a = document.createElement('a');
+      a.href = canvas.toDataURL('image/png');
+      a.download = _getSnapshotFileName();
+      a.click();
+      const s = document.getElementById('shareActionStatus');
+      if (s) s.textContent = '✓ Downloaded PNG';
+    }
+
+    function copySnapshotToClipboard() {
+      const canvas = document.getElementById('snapshotCanvas');
+      const s = document.getElementById('shareActionStatus');
+      if (!canvas || !navigator.clipboard || typeof ClipboardItem === 'undefined') {
+        if (s) s.textContent = 'Clipboard image copy unavailable — use Download PNG.';
+        return;
+      }
+      canvas.toBlob(async blob => {
+        if (!blob) return;
+        try {
+          await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+          if (s) s.textContent = '✓ Image copied to clipboard';
+        } catch (_) {
+          if (s) s.textContent = 'Clipboard blocked — use Download PNG.';
+        }
+      }, 'image/png');
+    }
+
+    function shareSnapshotNative() {
+      const canvas = document.getElementById('snapshotCanvas');
+      const s = document.getElementById('shareActionStatus');
+      if (!canvas || !navigator.share) return;
+      canvas.toBlob(async blob => {
+        if (!blob) return;
+        try {
+          const file = new File([blob], _getSnapshotFileName(), { type: 'image/png' });
+          await navigator.share({ title: 'Asset Analyzer Portfolio Snapshot', files: [file] });
+          if (s) s.textContent = '✓ Shared';
+        } catch (err) {
+          if (err && err.name !== 'AbortError' && s) s.textContent = 'Share canceled or unavailable — use Download PNG.';
+        }
+      }, 'image/png');
     }
 
     // ═══════════════════════════════════════════════════════════════
