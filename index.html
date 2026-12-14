@@ -1975,10 +1975,13 @@
 
       <!-- DEDICATED CHART CONTROLS TOOLBAR -->
       <div class="chart-controls-bar" id="chartControlsBar">
-        <div class="chart-toolbar">
+        <div class="chart-toolbar" style="flex:1;min-width:260px;">
           <span style="font-size:11px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.06em;">Analytics Charts</span>
           <button type="button" class="chart-toggle-btn" id="btnShowIndividual" onclick="toggleIndividualInCharts()"
             title="Show individual account curves alongside Combined on Portfolio Value, NAV Progression &amp; XIRR Progression">+ Individual Accounts</button>
+          <span style="width:1px;height:18px;background:var(--border);margin:0 4px;"></span>
+          <span style="font-size:10px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.05em;">Indices</span>
+          <div class="chart-toolbar" id="chartBmarkChips"></div>
         </div>
         <div class="tf-pills" id="tfPills" title="Filter chart history timeframe (rebases NAV Progression to 100 at window start)">
           <button type="button" class="tf-pill" data-tf="3M" onclick="setGlobalTimeframe('3M')">3M</button>
@@ -2007,9 +2010,9 @@
           <div class="chart-toolbar">
             NAV Progression <div class="badge" id="navProgBadge">MF-style, base 100 &middot; vs Market Indices</div>
             <span class="chart-info-tip"
-              title="Mutual-fund style NAV starting at 100. Normalises for cashflow timing (200 = 2x gain, 300 = 3x gain vs start date). Toggle benchmark chips to compare against Nifty/Midcap/Smallcap/Nasdaq/Gold/FD.">&#9432;</span>
+              title="Mutual-fund style NAV starting at 100. Normalises for cashflow timing (200 = 2x gain, 300 = 3x gain vs start date). Portfolio line above benchmark = stronger asset picks.">&#9432;</span>
           </div>
-          <div class="chart-toolbar" id="navBmarkChips"></div>
+          <span style="font-size:11px;color:var(--muted)">Portfolio above index line = stronger asset picks (base 100)</span>
         </div>
         <canvas id="chartNAV" style="min-height:300px"></canvas>
       </div>
@@ -2023,9 +2026,9 @@
               <button type="button" class="tf-pill" data-xm="rolling12" onclick="setXirrChartMode('rolling12')">Rolling 12M</button>
             </div>
             <span class="chart-info-tip"
-              title="Money-weighted annualised return progression accounting for actual cashflows. Switch between Rolling 12M (trailing 1-year timing) and Since Inception, and toggle benchmark chips to see simulated index XIRR with your exact cashflows.">&#9432;</span>
+              title="Compares your annualised cashflow-weighted XIRR against what the exact same rupee deposits/dates would have earned in each toggled index. Portfolio line above index line = your timing + portfolio outperformed.">&#9432;</span>
           </div>
-          <div class="chart-toolbar" id="xirrBmarkChips"></div>
+          <span id="xirrGuideText" style="font-size:11px;color:var(--muted)">Portfolio above index line = outperformed on identical cashflows</span>
         </div>
         <canvas id="chartXIRR" style="min-height:260px"></canvas>
       </div>
@@ -4508,11 +4511,23 @@
       return Boolean(_hiddenChartDatasets[chartId] && _hiddenChartDatasets[chartId].has(label));
     }
 
-    function updateOverviewCharts() {
+    function mountOrUpdateChart(id, type, data, options, instant = false) {
+      const existing = chartInstances[id];
+      if (existing && instant) {
+        existing.data = data;
+        existing.options = options;
+        existing.update('none');
+        return;
+      }
+      if (existing) { existing.destroy(); delete chartInstances[id]; }
+      chartInstances[id] = new Chart(document.getElementById(id), { type, data, options });
+    }
+
+    function updateOverviewCharts(onlyIds = null, instant = true) {
       if (!DATA) return;
       const active = DATA.accounts.filter(a => activeAccounts.has(a.name) && a.rows && a.rows.length > 0);
-      destroyCharts(['chartPV', 'chartNAV', 'chartXIRR', 'chartReturns', 'chartGains']);
-      buildCharts(active);
+      if (!instant) destroyCharts(onlyIds || ['chartPV', 'chartNAV', 'chartXIRR', 'chartReturns', 'chartGains']);
+      buildCharts(active, onlyIds, instant);
     }
 
     function getTimeframeStartDate(rows, tf) {
@@ -4529,25 +4544,25 @@
       document.querySelectorAll('#tfPills .tf-pill').forEach(p => {
         p.classList.toggle('active', p.dataset.tf === tf);
       });
-      updateOverviewCharts();
+      updateOverviewCharts(['chartPV', 'chartNAV', 'chartXIRR', 'chartReturns', 'chartGains'], true);
     }
 
     function toggleIndividualInCharts() {
       _showIndividualInCharts = !_showIndividualInCharts;
       const btn = document.getElementById('btnShowIndividual');
       if (btn) btn.classList.toggle('active', _showIndividualInCharts);
-      updateOverviewCharts();
+      updateOverviewCharts(['chartPV', 'chartNAV', 'chartXIRR'], true);
     }
 
     function setXirrChartMode(mode) {
       _xirrChartMode = mode;
-      updateOverviewCharts();
+      updateOverviewCharts(['chartXIRR'], true);
     }
 
     function toggleChartBenchmark(key) {
       if (_activeChartBenchmarks.has(key)) _activeChartBenchmarks.delete(key);
       else _activeChartBenchmarks.add(key);
-      updateOverviewCharts();
+      updateOverviewCharts(['chartNAV', 'chartXIRR'], true);
     }
 
     function renderBenchmarkChipsHtml(benchmarks, activeSet, handlerName) {
@@ -4559,8 +4574,9 @@
       }).join('');
     }
 
-    function buildCharts(active) {
+    function buildCharts(active, onlyIds = null, instant = false) {
       if (!active || !active.length) return;
+      const shouldRender = id => !onlyIds || onlyIds.includes(id);
       const fullAggregated = (active.length === 1) ? active[0].rows : calcCombinedRows(active);
       if (!fullAggregated.length) return;
       const cutoffMo = getTimeframeStartDate(fullAggregated, _globalTimeframe);
@@ -4578,84 +4594,79 @@
       const btnInv = document.getElementById('btnShowInvested');
       if (btnInv) btnInv.classList.toggle('active', _investedVisible);
 
-      // 1. PV Over Time (Combined by default; individual lines opt-in)
-      const pvDatasets = [];
-      if (active.length === 1) {
-        const acc = active[0];
-        const m = {}; acc.rows.forEach(r => { m[r.date.slice(0, 7)] = r.total_pv; });
-        const invMap = {}; acc.rows.forEach(r => { invMap[r.date.slice(0, 7)] = r.invested; });
-        const globalIdx = DATA.accounts.indexOf(acc);
-        const col = PALETTE[globalIdx % PALETTE.length];
-        pvDatasets.push({
-          label: acc.name, data: allDates.map(d => m[d] ?? null),
-          borderColor: col, backgroundColor: pa(globalIdx % PALETTE.length, .14),
-          fill: true, tension: .35, borderWidth: 2.2, pointRadius: 2.5, pointHoverRadius: 5, spanGaps: true,
-          hidden: isDatasetHidden('chartPV', acc.name)
-        });
-        pvDatasets.push({
-          label: acc.name + ' Invested', data: allDates.map(d => invMap[d] ?? null),
-          borderColor: col, backgroundColor: 'transparent',
-          fill: false, tension: .35, borderDash: [3, 4], borderWidth: 1.5, pointRadius: 1.5, spanGaps: true,
-          hidden: !_investedVisible, _isInvestedLine: true
-        });
-      } else {
-        pvDatasets.push({
-          label: 'Combined', data: aggregated.map(r => r.total_pv),
-          borderColor: '#f8fafc', backgroundColor: 'rgba(99, 102, 241, .14)',
-          fill: !_showIndividualInCharts, tension: .35, borderDash: _showIndividualInCharts ? [5, 4] : [],
-          borderWidth: 2.4, pointRadius: 2.5, pointHoverRadius: 5, spanGaps: true,
-          hidden: isDatasetHidden('chartPV', 'Combined')
-        });
-        pvDatasets.push({
-          label: 'Combined Invested', data: aggregated.map(r => r.invested),
-          borderColor: '#94a3b8', backgroundColor: 'transparent',
-          fill: false, tension: .35, borderDash: [3, 4], borderWidth: 1.6, pointRadius: 1.5, spanGaps: true,
-          hidden: !_investedVisible, _isInvestedLine: true
-        });
-        if (_showIndividualInCharts) {
-          active.forEach(acc => {
-            const m = {}; acc.rows.forEach(r => { m[r.date.slice(0, 7)] = r.total_pv; });
-            const invMap = {}; acc.rows.forEach(r => { invMap[r.date.slice(0, 7)] = r.invested; });
-            const globalIdx = DATA.accounts.indexOf(acc);
-            const col = PALETTE[globalIdx % PALETTE.length];
-            pvDatasets.push({
-              label: acc.name, data: allDates.map(d => m[d] ?? null),
-              borderColor: col, backgroundColor: pa(globalIdx % PALETTE.length, .08),
-              fill: false, tension: .35, borderWidth: 2, pointRadius: 2, pointHoverRadius: 4, spanGaps: true,
-              hidden: isDatasetHidden('chartPV', acc.name)
-            });
-            pvDatasets.push({
-              label: acc.name + ' Invested', data: allDates.map(d => invMap[d] ?? null),
-              borderColor: col, backgroundColor: 'transparent',
-              fill: false, tension: .35, borderDash: [3, 4], borderWidth: 1.3, pointRadius: 1, spanGaps: true,
-              hidden: !_investedVisible, _isInvestedLine: true
-            });
-          });
-        }
-      }
+      const activeBenchmarks = buildBenchmarkSeries(fullAggregated);
+      const chartChipsEl = document.getElementById('chartBmarkChips');
+      if (chartChipsEl) chartChipsEl.innerHTML = renderBenchmarkChipsHtml(activeBenchmarks, _activeChartBenchmarks, 'toggleChartBenchmark');
 
-      chartInstances['chartPV'] = new Chart(document.getElementById('chartPV'), {
-        type: 'line',
-        data: { labels: allDates, datasets: pvDatasets },
-        options: {
+      // 1. PV Over Time (Combined by default; individual lines opt-in)
+      if (shouldRender('chartPV')) {
+        const pvDatasets = [];
+        if (active.length === 1) {
+          const acc = active[0];
+          const m = {}; acc.rows.forEach(r => { m[r.date.slice(0, 7)] = r.total_pv; });
+          const invMap = {}; acc.rows.forEach(r => { invMap[r.date.slice(0, 7)] = r.invested; });
+          const globalIdx = DATA.accounts.indexOf(acc);
+          const col = PALETTE[globalIdx % PALETTE.length];
+          pvDatasets.push({
+            label: acc.name, data: allDates.map(d => m[d] ?? null),
+            borderColor: col, backgroundColor: pa(globalIdx % PALETTE.length, .14),
+            fill: true, tension: .35, borderWidth: 2.2, pointRadius: 2.5, pointHoverRadius: 5, spanGaps: true,
+            hidden: isDatasetHidden('chartPV', acc.name)
+          });
+          pvDatasets.push({
+            label: acc.name + ' Invested', data: allDates.map(d => invMap[d] ?? null),
+            borderColor: col, backgroundColor: 'transparent',
+            fill: false, tension: .35, borderDash: [3, 4], borderWidth: 1.5, pointRadius: 1.5, spanGaps: true,
+            hidden: !_investedVisible, _isInvestedLine: true
+          });
+        } else {
+          pvDatasets.push({
+            label: 'Combined', data: aggregated.map(r => r.total_pv),
+            borderColor: '#f8fafc', backgroundColor: 'rgba(99, 102, 241, .14)',
+            fill: !_showIndividualInCharts, tension: .35, borderDash: _showIndividualInCharts ? [5, 4] : [],
+            borderWidth: 2.4, pointRadius: 2.5, pointHoverRadius: 5, spanGaps: true,
+            hidden: isDatasetHidden('chartPV', 'Combined')
+          });
+          pvDatasets.push({
+            label: 'Combined Invested', data: aggregated.map(r => r.invested),
+            borderColor: '#94a3b8', backgroundColor: 'transparent',
+            fill: false, tension: .35, borderDash: [3, 4], borderWidth: 1.6, pointRadius: 1.5, spanGaps: true,
+            hidden: !_investedVisible, _isInvestedLine: true
+          });
+          if (_showIndividualInCharts) {
+            active.forEach(acc => {
+              const m = {}; acc.rows.forEach(r => { m[r.date.slice(0, 7)] = r.total_pv; });
+              const invMap = {}; acc.rows.forEach(r => { invMap[r.date.slice(0, 7)] = r.invested; });
+              const globalIdx = DATA.accounts.indexOf(acc);
+              const col = PALETTE[globalIdx % PALETTE.length];
+              pvDatasets.push({
+                label: acc.name, data: allDates.map(d => m[d] ?? null),
+                borderColor: col, backgroundColor: pa(globalIdx % PALETTE.length, .08),
+                fill: false, tension: .35, borderWidth: 2, pointRadius: 2, pointHoverRadius: 4, spanGaps: true,
+                hidden: isDatasetHidden('chartPV', acc.name)
+              });
+              pvDatasets.push({
+                label: acc.name + ' Invested', data: allDates.map(d => invMap[d] ?? null),
+                borderColor: col, backgroundColor: 'transparent',
+                fill: false, tension: .35, borderDash: [3, 4], borderWidth: 1.3, pointRadius: 1, spanGaps: true,
+                hidden: !_investedVisible, _isInvestedLine: true
+              });
+            });
+          }
+        }
+
+        mountOrUpdateChart('chartPV', 'line', { labels: allDates, datasets: pvDatasets }, {
           responsive: true, interaction: { mode: 'index', intersect: false },
           plugins: {
             legend: getLegendConfig('chartPV'),
             tooltip: { ...CHART_TOOLTIP, callbacks: { label: c => ` ${c.dataset.label}: ${fmt(c.raw)}` } }
           },
           scales: { ...baseScales, y: { ...baseScales.y, ticks: { color: '#94a3b8', callback: v => fmtCompact(v) } } }
-        }
-      });
+        }, instant);
+      }
 
       // 2. NAV Progression (Combined by default; individual lines opt-in; rebased on timeframe)
       const isRebased = Boolean(cutoffMo && aggregated.length !== fullAggregated.length);
-      const navBadge = document.getElementById('navProgBadge');
-      if (navBadge) {
-        navBadge.textContent = isRebased
-          ? `MF-style, rebased = 100 (${_globalTimeframe}) · vs Market Indices`
-          : 'MF-style, base 100 · vs Market Indices';
-      }
-
       const rebaseSeries = mapObj => {
         if (!isRebased) return mapObj;
         let base = null;
@@ -4668,65 +4679,66 @@
         return out;
       };
 
-      const navDatasets = [];
-      if (active.length === 1) {
-        const acc = active[0];
-        const rawMap = {}; acc.rows.forEach(r => { rawMap[r.date.slice(0, 7)] = r.nav; });
-        const m = rebaseSeries(rawMap);
-        const globalIdx = DATA.accounts.indexOf(acc);
-        navDatasets.push({
-          label: acc.name, data: allDates.map(d => m[d] ?? null),
-          borderColor: PALETTE[globalIdx % PALETTE.length], backgroundColor: pa(globalIdx % PALETTE.length, .08),
-          fill: false, tension: .35, borderWidth: 2.4, pointRadius: 2.5, pointHoverRadius: 5, spanGaps: true,
-          hidden: isDatasetHidden('chartNAV', acc.name)
-        });
-      } else {
-        const combRaw = {}; fullAggregated.forEach(r => { combRaw[r.date.slice(0, 7)] = r.nav; });
-        const combRebased = rebaseSeries(combRaw);
-        navDatasets.push({
-          label: 'Combined', data: allDates.map(d => combRebased[d] ?? null),
-          borderColor: '#f8fafc', backgroundColor: 'rgba(255,255,255,.05)',
-          fill: false, tension: .35, borderDash: showIndividuals ? [5, 4] : [], borderWidth: 2.4, pointRadius: 2, pointHoverRadius: 5, spanGaps: true,
-          hidden: isDatasetHidden('chartNAV', 'Combined')
-        });
-        if (_showIndividualInCharts) {
-          active.forEach(acc => {
-            const rawMap = {}; acc.rows.forEach(r => { rawMap[r.date.slice(0, 7)] = r.nav; });
-            const m = rebaseSeries(rawMap);
-            const globalIdx = DATA.accounts.indexOf(acc);
-            navDatasets.push({
-              label: acc.name, data: allDates.map(d => m[d] ?? null),
-              borderColor: PALETTE[globalIdx % PALETTE.length], backgroundColor: pa(globalIdx % PALETTE.length, .08),
-              fill: false, tension: .35, borderWidth: 1.9, pointRadius: 1.8, pointHoverRadius: 4, spanGaps: true,
-              hidden: isDatasetHidden('chartNAV', acc.name)
-            });
-          });
+      if (shouldRender('chartNAV')) {
+        const navBadge = document.getElementById('navProgBadge');
+        if (navBadge) {
+          navBadge.textContent = isRebased
+            ? `MF-style, rebased = 100 (${_globalTimeframe}) · vs Market Indices`
+            : 'MF-style, base 100 · vs Market Indices';
         }
-      }
 
-      const activeBenchmarks = buildBenchmarkSeries(fullAggregated);
-      const navChipsEl = document.getElementById('navBmarkChips');
-      if (navChipsEl) navChipsEl.innerHTML = renderBenchmarkChipsHtml(activeBenchmarks, _activeChartBenchmarks, 'toggleChartBenchmark');
+        const navDatasets = [];
+        if (active.length === 1) {
+          const acc = active[0];
+          const rawMap = {}; acc.rows.forEach(r => { rawMap[r.date.slice(0, 7)] = r.nav; });
+          const m = rebaseSeries(rawMap);
+          const globalIdx = DATA.accounts.indexOf(acc);
+          navDatasets.push({
+            label: acc.name, data: allDates.map(d => m[d] ?? null),
+            borderColor: PALETTE[globalIdx % PALETTE.length], backgroundColor: pa(globalIdx % PALETTE.length, .08),
+            fill: false, tension: .35, borderWidth: 2.4, pointRadius: 2.5, pointHoverRadius: 5, spanGaps: true,
+            hidden: isDatasetHidden('chartNAV', acc.name)
+          });
+        } else {
+          const combRaw = {}; fullAggregated.forEach(r => { combRaw[r.date.slice(0, 7)] = r.nav; });
+          const combRebased = rebaseSeries(combRaw);
+          navDatasets.push({
+            label: 'Combined', data: allDates.map(d => combRebased[d] ?? null),
+            borderColor: '#f8fafc', backgroundColor: 'rgba(255,255,255,.05)',
+            fill: false, tension: .35, borderDash: showIndividuals ? [5, 4] : [], borderWidth: 2.4, pointRadius: 2, pointHoverRadius: 5, spanGaps: true,
+            hidden: isDatasetHidden('chartNAV', 'Combined')
+          });
+          if (_showIndividualInCharts) {
+            active.forEach(acc => {
+              const rawMap = {}; acc.rows.forEach(r => { rawMap[r.date.slice(0, 7)] = r.nav; });
+              const m = rebaseSeries(rawMap);
+              const globalIdx = DATA.accounts.indexOf(acc);
+              navDatasets.push({
+                label: acc.name, data: allDates.map(d => m[d] ?? null),
+                borderColor: PALETTE[globalIdx % PALETTE.length], backgroundColor: pa(globalIdx % PALETTE.length, .08),
+                fill: false, tension: .35, borderWidth: 1.9, pointRadius: 1.8, pointHoverRadius: 4, spanGaps: true,
+                hidden: isDatasetHidden('chartNAV', acc.name)
+              });
+            });
+          }
+        }
 
-      activeBenchmarks.forEach(b => {
-        const key = getBenchmarkKey(b.name);
-        if (!_activeChartBenchmarks.has(key) || !b.nav_progression) return;
-        const bRaw = {};
-        Object.keys(b.nav_progression).forEach(k => { bRaw[k.slice(0, 7)] = b.nav_progression[k]; });
-        const bRebased = rebaseSeries(bRaw);
-        navDatasets.push({
-          label: b.name,
-          data: allDates.map(d => d >= startDateMo ? (bRebased[d] ?? null) : null),
-          borderColor: BENCHMARK_COLORS[key] || 'rgba(148,163,184,0.75)',
-          fill: false, tension: 0.3, borderDash: [4, 3], borderWidth: 1.8, pointRadius: 0, pointHoverRadius: 4, spanGaps: true,
-          hidden: isDatasetHidden('chartNAV', b.name)
+        activeBenchmarks.forEach(b => {
+          const key = getBenchmarkKey(b.name);
+          if (!_activeChartBenchmarks.has(key) || !b.nav_progression) return;
+          const bRaw = {};
+          Object.keys(b.nav_progression).forEach(k => { bRaw[k.slice(0, 7)] = b.nav_progression[k]; });
+          const bRebased = rebaseSeries(bRaw);
+          navDatasets.push({
+            label: b.name,
+            data: allDates.map(d => d >= startDateMo ? (bRebased[d] ?? null) : null),
+            borderColor: BENCHMARK_COLORS[key] || 'rgba(148,163,184,0.75)',
+            fill: false, tension: 0.3, borderDash: [4, 3], borderWidth: 1.8, pointRadius: 0, pointHoverRadius: 4, spanGaps: true,
+            hidden: isDatasetHidden('chartNAV', b.name)
+          });
         });
-      });
 
-      chartInstances['chartNAV'] = new Chart(document.getElementById('chartNAV'), {
-        type: 'line',
-        data: { labels: allDates, datasets: navDatasets },
-        options: {
+        mountOrUpdateChart('chartNAV', 'line', { labels: allDates, datasets: navDatasets }, {
           responsive: true, maintainAspectRatio: false,
           interaction: { mode: 'index', intersect: false },
           plugins: {
@@ -4734,94 +4746,95 @@
             tooltip: { ...CHART_TOOLTIP, callbacks: { label: c => ` ${c.dataset.label}: ${fmtNav(c.raw)}` } }
           },
           scales: { ...baseScales, y: { ...baseScales.y, ticks: { color: '#94a3b8', callback: v => v.toFixed(1) } } }
-        }
-      });
+        }, instant);
+      }
 
       // 3. XIRR Progression (Combined + opt-in individual + Rolling 12M / Inception + Benchmark XIRR overlay)
-      const effectiveXirrMode = (_xirrChartMode === 'auto')
-        ? (fullAggregated.length >= 15 ? 'rolling12' : 'inception')
-        : _xirrChartMode;
+      if (shouldRender('chartXIRR')) {
+        const effectiveXirrMode = (_xirrChartMode === 'auto')
+          ? (fullAggregated.length >= 15 ? 'rolling12' : 'inception')
+          : _xirrChartMode;
 
-      document.querySelectorAll('#xirrModePills .tf-pill').forEach(p => {
-        p.classList.toggle('active', p.dataset.xm === effectiveXirrMode);
-      });
-      const xirrBadge = document.getElementById('xirrProgBadge');
-      if (xirrBadge) {
-        xirrBadge.textContent = effectiveXirrMode === 'rolling12'
-          ? 'Rolling 12M annualised % · vs Benchmarks'
-          : 'Since Inception annualised % · vs Benchmarks';
-      }
+        document.querySelectorAll('#xirrModePills .tf-pill').forEach(p => {
+          p.classList.toggle('active', p.dataset.xm === effectiveXirrMode);
+        });
+        const xirrBadge = document.getElementById('xirrProgBadge');
+        if (xirrBadge) {
+          xirrBadge.textContent = effectiveXirrMode === 'rolling12'
+            ? 'Rolling 12M annualised % · trailing 1Y windows'
+            : 'Since Inception annualised % · cumulative';
+        }
+        const xirrGuide = document.getElementById('xirrGuideText');
+        if (xirrGuide) {
+          xirrGuide.textContent = effectiveXirrMode === 'rolling12'
+            ? 'At any month: trailing 1-year return vs identical cashflows in index'
+            : 'Cumulative return since Day 1 vs identical cashflows in index';
+        }
 
-      const xirrChipsEl = document.getElementById('xirrBmarkChips');
-      if (xirrChipsEl) xirrChipsEl.innerHTML = renderBenchmarkChipsHtml(activeBenchmarks, _activeChartBenchmarks, 'toggleChartBenchmark');
+        const buildXirrSeriesMap = (rows, bNavMap = null) => {
+          const out = {};
+          if (!rows || rows.length < 2) return out;
+          if (effectiveXirrMode === 'rolling12') {
+            rows.forEach((r, idx) => {
+              if (idx < 2) return;
+              const val = calcTrailingWindowXIRR(rows.slice(0, idx + 1), 12, bNavMap);
+              if (val !== null && Number.isFinite(val)) out[r.date.slice(0, 7)] = Math.round(val * 100) / 100;
+            });
+          } else {
+            const warmup = rows.length >= 8 ? 5 : 2;
+            rows.forEach((r, idx) => {
+              if (idx < warmup) return;
+              const val = bNavMap
+                ? calcTrailingWindowXIRR(rows.slice(0, idx + 1), null, bNavMap)
+                : r.monthly_xirr_pct;
+              if (val !== null && Number.isFinite(val)) out[r.date.slice(0, 7)] = Math.round(val * 100) / 100;
+            });
+          }
+          return out;
+        };
 
-      const buildXirrSeriesMap = (rows, bNavMap = null) => {
-        const out = {};
-        if (!rows || rows.length < 2) return out;
-        if (effectiveXirrMode === 'rolling12') {
-          rows.forEach((r, idx) => {
-            if (idx < 2) return;
-            const val = calcTrailingWindowXIRR(rows.slice(0, idx + 1), 12, bNavMap);
-            if (val !== null && Number.isFinite(val)) out[r.date.slice(0, 7)] = Math.round(val * 100) / 100;
+        const xirrDatasets = [];
+        const allXirrNumeric = [];
+        const pushXirrDataset = (label, mapObj, color, dashed = false, width = 2.2) => {
+          const dataArr = allDates.map(d => {
+            const v = mapObj[d];
+            if (v != null && Number.isFinite(v)) allXirrNumeric.push(v);
+            return v ?? null;
           });
+          xirrDatasets.push({
+            label, data: dataArr,
+            borderColor: color, backgroundColor: 'transparent',
+            fill: false, tension: .32, borderDash: dashed ? [4, 3] : [],
+            borderWidth: width, pointRadius: dashed ? 0 : 2, pointHoverRadius: 4.5, spanGaps: true,
+            hidden: isDatasetHidden('chartXIRR', label)
+          });
+        };
+
+        if (active.length === 1) {
+          const acc = active[0];
+          const globalIdx = DATA.accounts.indexOf(acc);
+          pushXirrDataset(acc.name, buildXirrSeriesMap(acc.rows), PALETTE[globalIdx % PALETTE.length], false, 2.4);
         } else {
-          const warmup = rows.length >= 8 ? 5 : 2;
-          rows.forEach((r, idx) => {
-            if (idx < warmup) return;
-            const val = bNavMap
-              ? calcTrailingWindowXIRR(rows.slice(0, idx + 1), null, bNavMap)
-              : r.monthly_xirr_pct;
-            if (val !== null && Number.isFinite(val)) out[r.date.slice(0, 7)] = Math.round(val * 100) / 100;
-          });
+          pushXirrDataset('Combined', buildXirrSeriesMap(fullAggregated), '#f8fafc', showIndividuals, 2.4);
+          if (_showIndividualInCharts) {
+            active.forEach(acc => {
+              const globalIdx = DATA.accounts.indexOf(acc);
+              pushXirrDataset(acc.name, buildXirrSeriesMap(acc.rows), PALETTE[globalIdx % PALETTE.length], false, 1.9);
+            });
+          }
         }
-        return out;
-      };
 
-      const xirrDatasets = [];
-      const allXirrNumeric = [];
-      const pushXirrDataset = (label, mapObj, color, dashed = false, width = 2.2) => {
-        const dataArr = allDates.map(d => {
-          const v = mapObj[d];
-          if (v != null && Number.isFinite(v)) allXirrNumeric.push(v);
-          return v ?? null;
+        activeBenchmarks.forEach(b => {
+          const key = getBenchmarkKey(b.name);
+          if (!_activeChartBenchmarks.has(key) || !b.nav_progression) return;
+          pushXirrDataset(b.name, buildXirrSeriesMap(fullAggregated, b.nav_progression), BENCHMARK_COLORS[key] || '#94a3b8', true, 1.8);
         });
-        xirrDatasets.push({
-          label, data: dataArr,
-          borderColor: color, backgroundColor: 'transparent',
-          fill: false, tension: .32, borderDash: dashed ? [4, 3] : [],
-          borderWidth: width, pointRadius: dashed ? 0 : 2, pointHoverRadius: 4.5, spanGaps: true,
-          hidden: isDatasetHidden('chartXIRR', label)
-        });
-      };
 
-      if (active.length === 1) {
-        const acc = active[0];
-        const globalIdx = DATA.accounts.indexOf(acc);
-        pushXirrDataset(acc.name, buildXirrSeriesMap(acc.rows), PALETTE[globalIdx % PALETTE.length], false, 2.4);
-      } else {
-        pushXirrDataset('Combined', buildXirrSeriesMap(fullAggregated), '#f8fafc', showIndividuals, 2.4);
-        if (_showIndividualInCharts) {
-          active.forEach(acc => {
-            const globalIdx = DATA.accounts.indexOf(acc);
-            pushXirrDataset(acc.name, buildXirrSeriesMap(acc.rows), PALETTE[globalIdx % PALETTE.length], false, 1.9);
-          });
-        }
-      }
+        const saneXirr = allXirrNumeric.filter(v => v >= -85 && v <= 150);
+        const xirrMax = saneXirr.length ? Math.min(150, Math.ceil(Math.max(...saneXirr, 15) + 5)) : 30;
+        const xirrMin = saneXirr.length ? Math.max(-85, Math.floor(Math.min(...saneXirr, 0) - 5)) : -15;
 
-      activeBenchmarks.forEach(b => {
-        const key = getBenchmarkKey(b.name);
-        if (!_activeChartBenchmarks.has(key) || !b.nav_progression) return;
-        pushXirrDataset(b.name, buildXirrSeriesMap(fullAggregated, b.nav_progression), BENCHMARK_COLORS[key] || '#94a3b8', true, 1.8);
-      });
-
-      const saneXirr = allXirrNumeric.filter(v => v >= -85 && v <= 150);
-      const xirrMax = saneXirr.length ? Math.min(150, Math.ceil(Math.max(...saneXirr, 15) + 5)) : 30;
-      const xirrMin = saneXirr.length ? Math.max(-85, Math.floor(Math.min(...saneXirr, 0) - 5)) : -15;
-
-      chartInstances['chartXIRR'] = new Chart(document.getElementById('chartXIRR'), {
-        type: 'line',
-        data: { labels: allDates, datasets: xirrDatasets },
-        options: {
+        mountOrUpdateChart('chartXIRR', 'line', { labels: allDates, datasets: xirrDatasets }, {
           responsive: true, maintainAspectRatio: false,
           interaction: { mode: 'index', intersect: false },
           plugins: {
@@ -4829,24 +4842,22 @@
             tooltip: { ...CHART_TOOLTIP, callbacks: { label: c => ` ${c.dataset.label}: ${fmtp(c.raw)}` } }
           },
           scales: { ...baseScales, y: { ...baseScales.y, suggestedMin: xirrMin, suggestedMax: xirrMax, ticks: { color: '#94a3b8', callback: v => v + '%' } } }
-        }
-      });
+        }, instant);
+      }
 
       // 4. Monthly Returns % — AGGREGATE data (combined portfolio)
-      const aggRetData = aggregated.map(r => r.monthly_return_pct ?? null);
-      const aggRetColors = aggRetData.map(v => v == null ? 'transparent' : v >= 0 ? 'rgba(34,197,94,0.75)' : 'rgba(239,68,68,0.68)');
-      const aggRetBorder = aggRetData.map(v => v == null ? 'transparent' : v >= 0 ? '#22c55e' : '#ef4444');
-      const retVals = aggRetData.filter(v => v != null && Math.abs(v) < 90);
-      const retMax = retVals.length ? Math.min(40, Math.max(...retVals, 5)) : 20;
-      const retMin = retVals.length ? Math.max(-40, Math.min(...retVals, -5)) : -20;
+      if (shouldRender('chartReturns')) {
+        const aggRetData = aggregated.map(r => r.monthly_return_pct ?? null);
+        const aggRetColors = aggRetData.map(v => v == null ? 'transparent' : v >= 0 ? 'rgba(34,197,94,0.75)' : 'rgba(239,68,68,0.68)');
+        const aggRetBorder = aggRetData.map(v => v == null ? 'transparent' : v >= 0 ? '#22c55e' : '#ef4444');
+        const retVals = aggRetData.filter(v => v != null && Math.abs(v) < 90);
+        const retMax = retVals.length ? Math.min(40, Math.max(...retVals, 5)) : 20;
+        const retMin = retVals.length ? Math.max(-40, Math.min(...retVals, -5)) : -20;
 
-      chartInstances['chartReturns'] = new Chart(document.getElementById('chartReturns'), {
-        type: 'bar',
-        data: {
+        mountOrUpdateChart('chartReturns', 'bar', {
           labels: allDates,
           datasets: [{ label: 'Monthly Return % (Combined)', data: aggRetData, backgroundColor: aggRetColors, borderColor: aggRetBorder, borderWidth: 1, borderRadius: 4, hidden: isDatasetHidden('chartReturns', 'Monthly Return % (Combined)') }]
-        },
-        options: {
+        }, {
           responsive: true, maintainAspectRatio: false,
           interaction: { mode: 'index', intersect: false },
           plugins: {
@@ -4854,20 +4865,18 @@
             tooltip: { ...CHART_TOOLTIP, callbacks: { label: c => ` Combined: ${fmtp(c.raw)}` } }
           },
           scales: { ...baseScales, y: { ...baseScales.y, suggestedMin: retMin, suggestedMax: retMax, ticks: { color: '#94a3b8', callback: v => v + '%' } } }
-        }
-      });
+        }, instant);
+      }
 
       // 5. Gain Composition — AGGREGATE stacked bar
-      chartInstances['chartGains'] = new Chart(document.getElementById('chartGains'), {
-        type: 'bar',
-        data: {
+      if (shouldRender('chartGains')) {
+        mountOrUpdateChart('chartGains', 'bar', {
           labels: allDates,
           datasets: [
             { label: 'Combined Unrealised', data: aggregated.map(r => r.gain_unrealised), backgroundColor: 'rgba(99,102,241,0.78)', borderColor: '#6366f1', borderWidth: 1, borderRadius: 3, stack: 'combined', spanGaps: true, hidden: isDatasetHidden('chartGains', 'Combined Unrealised') },
             { label: 'Combined Realised', data: aggregated.map(r => r.gain_realised), backgroundColor: 'rgba(16,185,129,0.55)', borderColor: '#10b981', borderWidth: 1, borderRadius: 3, stack: 'combined', spanGaps: true, hidden: isDatasetHidden('chartGains', 'Combined Realised') }
           ]
-        },
-        options: {
+        }, {
           responsive: true, maintainAspectRatio: false,
           interaction: { mode: 'index', intersect: false },
           plugins: {
@@ -4875,8 +4884,8 @@
             tooltip: { ...CHART_TOOLTIP, callbacks: { label: c => ` ${c.dataset.label}: ${fmt(c.raw)}` } }
           },
           scales: { ...baseScales, x: { ...baseScales.x, stacked: true }, y: { ...baseScales.y, stacked: true, ticks: { color: '#94a3b8', callback: v => fmtCompact(v) } } }
-        }
-      });
+        }, instant);
+      }
     }
 
     // ═══════════════════════════════════════════════════════════════
@@ -5090,6 +5099,26 @@
         ? `Index closes synced ${BENCHMARK_UPDATED_AT.slice(0, 10)}.`
         : 'Using bundled closes through 2026-12.';
 
+      // Build plain-English Benchmark Verdict comparing Inception XIRR vs Nifty 50 & FD
+      let verdictHtml = '';
+      if (portInceptionXirr !== null) {
+        const keyComparisons = benchmarks
+          .filter(b => getBenchmarkKey(b.name) === 'Nifty 50' || getBenchmarkKey(b.name) === 'Fixed Deposit')
+          .map(b => {
+            const { bmarkXirr, portXirr } = calcBenchmarkXIRR(combinedRows, b);
+            if (bmarkXirr === null || portXirr === null) return null;
+            const diff = portXirr - bmarkXirr;
+            const clsName = diff >= 0 ? 'positive' : 'negative';
+            const verb = diff >= 0 ? 'beating' : 'trailing';
+            return `${verb} <strong>${b.name}</strong> by <span class="${clsName}">${(diff >= 0 ? '+' : '') + diff.toFixed(1)}%</span>`;
+          }).filter(Boolean);
+        if (keyComparisons.length) {
+          verdictHtml = `<div style="margin-top:8px;padding:7px 10px;border-radius:8px;background:rgba(99,102,241,.07);border:1px solid rgba(99,102,241,.16);font-size:11px;color:var(--text);">
+            💡 <strong>Cashflow Verdict:</strong> Your portfolio XIRR (<strong>${(portInceptionXirr >= 0 ? '+' : '') + portInceptionXirr.toFixed(1)}%</strong>) is ${keyComparisons.join(' and ')} on identical rupee cashflows.
+          </div>`;
+        }
+      }
+
       grid.innerHTML = `
         <div class="table-scroll">
           <table class="nav-compare-table">
@@ -5103,6 +5132,7 @@
             <tbody>${bodyHtml}</tbody>
           </table>
         </div>
+        ${verdictHtml}
         <div style="font-size:10px;color:var(--muted);margin-top:8px;">
           ⓘ Top line shows time-weighted NAV returns; XIRR reflects cashflow-weighted annualised returns (shown for 6M+ &amp; Inception windows). ${freshnessNote}
         </div>
