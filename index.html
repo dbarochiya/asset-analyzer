@@ -6434,8 +6434,8 @@
         ctx.fillText(k.sub, kx + 20, ky + 110);
       });
 
-      // Lower Panels: Left Allocation (480px) | Right Growth Curve (960px)
-      const panelY = 324, panelH = 560, leftW = 490, rightX = 64 + leftW + 22, rightW = W - 64 - rightX;
+      // Lower Panels: Left Allocation (490px) | Right Growth Curve
+      const panelY = 314, panelH = 546, leftW = 490, rightX = 64 + leftW + 22, rightW = W - 64 - rightX;
 
       // Left Panel
       ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
@@ -6501,7 +6501,7 @@
           ['Free Cash', maskMoney(last.free_cash || 0)]
         ];
         stats.forEach(([lbl, val], i) => {
-          const sy = panelY + 110 + i * 68;
+          const sy = panelY + 106 + i * 66;
           ctx.fillStyle = 'rgba(30, 41, 59, 0.5)';
           snapshotRoundRect(ctx, 92, sy - 26, leftW - 56, 52, 12);
           ctx.fill();
@@ -6642,10 +6642,10 @@
       ctx.fillText(chartRows[chartRows.length - 1].date.slice(0, 7), gx + gw, gy + gh + 28);
       ctx.textAlign = 'left';
 
-      // Bottom Cashflow Verdict Bar
-      const footY = 910;
+      // Bottom Cashflow Verdict Bar (full-width so it never collides with tool link)
+      const footY = 880;
       ctx.fillStyle = 'rgba(99, 102, 241, 0.1)';
-      snapshotRoundRect(ctx, 64, footY, W - 128, 72, 16);
+      snapshotRoundRect(ctx, 64, footY, W - 128, 56, 14);
       ctx.fill();
       ctx.strokeStyle = 'rgba(99, 102, 241, 0.25)';
       ctx.stroke();
@@ -6664,16 +6664,21 @@
         }).filter(Boolean);
 
       const verdictLine = verdictParts.length
-        ? `Cashflow Verdict: XIRR ${portXirr != null ? fmtp(portXirr) : 'N/A'} — ${verdictParts.join(' · ')} (matching cashflows)`
+        ? `Cashflow Verdict: Portfolio XIRR ${portXirr != null ? fmtp(portXirr) : 'N/A'} — ${verdictParts.join(' · ')} on identical rupee cashflows`
         : `Portfolio Snapshot generated for ${scopeText}`;
       ctx.fillStyle = '#e2e8f0';
       ctx.font = '600 17px Inter, -apple-system, sans-serif';
-      ctx.fillText(verdictLine, 88, footY + 42, W - 490);
+      ctx.fillText(verdictLine, 88, footY + 34, W - 176);
+
+      // Dedicated Bottom Tool Attribution & Usage Strip (completely separate from Verdict Bar)
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '500 15.5px Inter, -apple-system, sans-serif';
+      ctx.fillText('100% browser-local & private (zero server upload) · Import Excel/JSON to track multi-account XIRR, NAV & Taxes', 64, 978);
 
       ctx.textAlign = 'right';
       ctx.fillStyle = '#818cf8';
-      ctx.font = '600 16px Inter, -apple-system, sans-serif';
-      ctx.fillText('dbarochiya.github.io/asset-analyzer', W - 88, footY + 42);
+      ctx.font = '700 16px Inter, -apple-system, sans-serif';
+      ctx.fillText('Open free tool: dbarochiya.github.io/asset-analyzer', W - 64, 978);
       ctx.textAlign = 'left';
     }
 
