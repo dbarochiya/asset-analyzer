@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'asset-analyzer-v1';
+const CACHE_VERSION = 'asset-analyzer-v2';
 const CORE_SHELL = [
   './',
   './index.html',
@@ -52,12 +52,27 @@ self.addEventListener('fetch', event => {
     return;
   }
 
-  // Network-first for HTML & benchmarks.json so fresh releases and weekly closes arrive immediately
+  // Stale-while-revalidate for benchmarks.json so loads never stall on slow mobile networks
+  if (url.pathname.endsWith('/benchmarks.json')) {
+    event.respondWith(
+      caches.open(CACHE_VERSION).then(cache =>
+        cache.match(req).then(cached => {
+          const networkFetch = fetch(req).then(res => {
+            if (res && res.status === 200) cache.put(req, res.clone());
+            return res;
+          }).catch(() => cached);
+          return cached || networkFetch;
+        })
+      )
+    );
+    return;
+  }
+
+  // Network-first for HTML so fresh releases arrive immediately when online
   const isNetworkFirst =
     req.mode === 'navigate' ||
     url.pathname.endsWith('/') ||
-    url.pathname.endsWith('/index.html') ||
-    url.pathname.endsWith('/benchmarks.json');
+    url.pathname.endsWith('/index.html');
 
   if (isNetworkFirst) {
     event.respondWith(
