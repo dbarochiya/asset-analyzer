@@ -8097,18 +8097,206 @@
       });
     }
 
-    function openShareSnapshotModal() {
+    let _activeShareTab = 'png';
+
+    function populateShareScopeSelect() {
+      const sel = document.getElementById('shareScopeSelect');
+      if (!sel || !DATA) return;
+      const prevVal = sel.value || '__current__';
+      const invWithRows = getInvestAccounts(DATA.accounts).filter(a => a.rows && a.rows.length > 0);
+      sel.innerHTML = `<option value="__current__">Active Overview Selection</option>` +
+        `<option value="__all__">All Investment Accounts (${invWithRows.length})</option>` +
+        invWithRows.map(a => `<option value="acc:${a.name.replace(/"/g, '&quot;')}">${a.name} (Solo)</option>`).join('');
+      if ([...sel.options].some(o => o.value === prevVal)) sel.value = prevVal;
+      else sel.value = '__current__';
+    }
+
+    function getShareScopedAccounts() {
+      const selVal = document.getElementById('shareScopeSelect')?.value || '__current__';
+      const invWithRows = getInvestAccounts(DATA.accounts).filter(a => a.rows && a.rows.length > 0);
+      if (selVal === '__all__') return invWithRows;
+      if (selVal.startsWith('acc:')) {
+        const name = selVal.slice(4);
+        const match = invWithRows.find(a => a.name === name);
+        return match ? [match] : invWithRows;
+      }
+      const cur = invWithRows.filter(a => activeAccounts.has(a.name));
+      return cur.length ? cur : invWithRows;
+    }
+
+    function setShareTab(tab) {
+      _activeShareTab = tab || 'png';
+      document.querySelectorAll('#shareTabs .share-tab-btn').forEach(b => b.classList.toggle('active', b.dataset.stab === _activeShareTab));
+      ['png', 'text', 'pdf', 'backup'].forEach(t => {
+        const pane = document.getElementById(`sharePane-${t}`);
+        if (pane) pane.style.display = (t === _activeShareTab) ? '' : 'none';
+      });
+      const tb = document.getElementById('shareCommonToolbar');
+      if (tb) tb.style.display = (_activeShareTab === 'backup') ? 'none' : '';
+      refreshActiveShareTab();
+    }
+
+    function refreshActiveShareTab() {
+      if (_activeShareTab === 'png') renderSnapshotPreview();
+      else if (_activeShareTab === 'text') renderSummaryText();
+      else if (_activeShareTab === 'pdf') renderSnapshotPreview(); // keep chart preview fresh for print view
+      else if (_activeShareTab === 'backup') renderBackupHistoryUI();
+    }
+
+    function buildSummaryTextContent() {
+      const masked = Boolean(document.getElementById('shareMaskToggle')?.checked);
+      const maskMoney = v => masked ? '₹••••' : fmt(v);
+      const active = getShareScopedAccounts();
+      if (!active.length) return 'No investment data loaded yet.';
+      const fullAgg = active.length === 1 ? active[0].rows : calcCombinedRows(active);
+      const last = fullAgg[fullAgg.length - 1];
+      const yrs = Math.max(0.01, (new Date(last.date) - new Date(fullAgg[0].date)) / (365.25 * 86400000));
+      const xirr = active.length === 1 ? active[0].analytics?.xirr_pct : last.monthly_xirr_pct;
+      const cagr = (Math.pow((last.nav || 100) / 100, 1 / yrs) - 1) * 100;
+      const scopeName = active.length === 1 ? active[0].name : `${active.length} Accounts Combined`;
+      const totPV = last.total_pv || 0;
+
+      const bmarks = buildBenchmarkSeries(fullAgg);
+      const nifty = bmarks.find(b => getBenchmarkKey(b.name) === 'Nifty 50');
+      const fd = bmarks.find(b => getBenchmarkKey(b.name) === 'Fixed Deposit');
+      const nRes = nifty ? calcBenchmarkXIRR(fullAgg, nifty) : null;
+      const fdRes = fd ? calcBenchmarkXIRR(fullAgg, fd) : null;
+
+      const lines = [
+        `📊 Asset Analyzer — ${scopeName}`,
+        `Period: ${fullAgg[0].date.slice(0, 7)} → ${last.date.slice(0, 7)} (${fullAgg.length} mo)`,
+        `• Portfolio Value: ${maskMoney(totPV)}`,
+        `• Net Invested: ${maskMoney(last.total_invested)}`,
+        `• Total Gain: ${maskMoney(last.gain_total)} (${fmtp(last.returns_pct)})`,
+        `• XIRR: ${fmtp(xirr)} | NAV: ${fmtNav(last.nav)} (CAGR ${fmtp(cagr)})`,
+      ];
+      if (nRes && nRes.bmarkXirr !== null && xirr !== null) {
+        lines.push(`• vs Nifty 50 (sim XIRR ${fmtp(nRes.bmarkXirr)}): ${(xirr - nRes.bmarkXirr >= 0 ? '+' : '') + (xirr - nRes.bmarkXirr).toFixed(1)}% alpha`);
+      }
+      if (fdRes && fdRes.bmarkXirr !== null && xirr !== null) {
+        lines.push(`• vs FD ${settingsRFR}% (sim XIRR ${fmtp(fdRes.bmarkXirr)}): ${(xirr - fdRes.bmarkXirr >= 0 ? '+' : '') + (xirr - fdRes.bmarkXirr).toFixed(1)}% alpha`);
+      }
+      if (active.length > 1) {
+        lines.push('', 'Accounts:');
+        active.forEach(a => {
+          const share = totPV > 0 ? ((a.analytics?.final_total_pv || 0) / totPV * 100).toFixed(1) : '0.0';
+          lines.push(`- ${a.name}: ${maskMoney(a.analytics?.final_total_pv)} (${share}%) · XIRR ${fmtp(a.analytics?.xirr_pct)}`);
+        });
+      }
+      const cashAccs = getCashAccounts(DATA.accounts);
+      if (cashAccs.length) {
+        const totCash = cashAccs.reduce((s, c) => s + (c.analytics?.final_total_pv || 0), 0);
+        lines.push(`• External Cash Reserve: ${maskMoney(totCash)} (excl. from NAV)`);
+      }
+      lines.push('', 'Generated privately (100% browser-local) · https://dbarochiya.github.io/asset-analyzer/');
+      return lines.join('\n');
+    }
+
+    function renderSummaryText() {
+      const box = document.getElementById('shareSummaryText');
+      if (box) box.value = buildSummaryTextContent();
+      const scopeEl = document.getElementById('shareScopeLabel');
+      const active = getShareScopedAccounts();
+      if (scopeEl) scopeEl.textContent = `${active.length === 1 ? active[0].name : `${active.length} Accounts`} · Summary`;
+    }
+
+    async function copySummaryText() {
+      const txt = document.getElementById('shareSummaryText')?.value || buildSummaryTextContent();
+      const st = document.getElementById('shareTextStatus');
+      try {
+        await navigator.clipboard.writeText(txt);
+        if (st) st.textContent = '✓ Summary copied to clipboard.';
+      } catch (_) {
+        const box = document.getElementById('shareSummaryText');
+        if (box) { box.select(); document.execCommand('copy'); }
+        if (st) st.textContent = '✓ Summary selected & copied.';
+      }
+    }
+
+    async function shareSummaryTextNative() {
+      const txt = document.getElementById('shareSummaryText')?.value || buildSummaryTextContent();
+      if (navigator.share) {
+        try { await navigator.share({ title: 'Asset Analyzer Summary', text: txt }); } catch (_) {}
+      }
+    }
+
+    function exportPdfReport() {
+      const reportEl = document.getElementById('printReportView');
+      if (!reportEl || !DATA) return;
+      renderSnapshotPreview();
+      const masked = Boolean(document.getElementById('shareMaskToggle')?.checked);
+      const maskMoney = v => masked ? '₹ ••••••' : fmt(v);
+      const active = getShareScopedAccounts();
+      if (!active.length) return;
+      const fullAgg = active.length === 1 ? active[0].rows : calcCombinedRows(active);
+      const last = fullAgg[fullAgg.length - 1];
+      const yrs = Math.max(0.01, (new Date(last.date) - new Date(fullAgg[0].date)) / (365.25 * 86400000));
+      const xirr = active.length === 1 ? active[0].analytics?.xirr_pct : last.monthly_xirr_pct;
+      const cagr = (Math.pow((last.nav || 100) / 100, 1 / yrs) - 1) * 100;
+      const snapDataUrl = document.getElementById('snapshotCanvas')?.toDataURL('image/png') || '';
+
+      const accRowsHtml = active.map(a => {
+        const an = a.analytics || {};
+        return `<tr>
+          <td><strong>${a.name}</strong></td>
+          <td>${maskMoney(an.final_total_invested)}</td>
+          <td>${maskMoney(an.final_total_pv)}</td>
+          <td>${maskMoney(an.final_gain_total)}</td>
+          <td>${fmtp(an.final_returns_pct)}</td>
+          <td>${fmtp(an.xirr_pct)}</td>
+          <td>${fmtNav(an.final_nav)}</td>
+          <td>-${(an.max_drawdown_pct || 0).toFixed(1)}%</td>
+        </tr>`;
+      }).join('');
+
+      const taxYears = Object.keys(taxData || {}).sort();
+      const totTax = taxYears.reduce((s, y) => s + (Number(taxData[y]) || 0), 0);
+      const taxHtml = taxYears.length
+        ? `<h3 style="font-size:12px;margin:12px 0 4px;">Tax Summary (${taxYears.length} year${taxYears.length > 1 ? 's' : ''})</h3>
+           <div style="font-size:11px;color:#334155;">Total Income Tax Recorded: <strong>${maskMoney(totTax)}</strong> · Net Gain After Tax: <strong>${maskMoney((last.gain_total || 0) - totTax)}</strong></div>`
+        : '';
+
+      reportEl.innerHTML = `
+        <h1>Asset Analyzer — Portfolio Report Card</h1>
+        <div class="pr-sub">Generated ${new Date().toLocaleString('en-IN')} · ${active.length === 1 ? active[0].name : `${active.length} Investment Accounts Combined`} · ${fullAgg[0].date.slice(0, 7)} → ${last.date.slice(0, 7)} · Safe Rate ${settingsRFR}% · Inflation ${settingsInflation}%</div>
+        <div class="pr-kpis">
+          <div class="pr-kpi"><div class="k">Portfolio Value</div><div class="v">${maskMoney(last.total_pv)}</div></div>
+          <div class="pr-kpi"><div class="k">Net Invested</div><div class="v">${maskMoney(last.total_invested)}</div></div>
+          <div class="pr-kpi"><div class="k">Total Gain</div><div class="v">${maskMoney(last.gain_total)} (${fmtp(last.returns_pct)})</div></div>
+          <div class="pr-kpi"><div class="k">Portfolio XIRR</div><div class="v">${fmtp(xirr)}</div></div>
+          <div class="pr-kpi"><div class="k">NAV / CAGR</div><div class="v">${fmtNav(last.nav)} (${fmtp(cagr)})</div></div>
+          <div class="pr-kpi"><div class="k">Tracked Months</div><div class="v">${fullAgg.length} mo</div></div>
+        </div>
+        ${snapDataUrl ? `<img class="pr-img" src="${snapDataUrl}" alt="Portfolio visual snapshot" />` : ''}
+        <h3 style="font-size:12px;margin:8px 0 4px;">Account Breakdown</h3>
+        <table>
+          <thead><tr><th>Account</th><th>Net Inv</th><th>Total PV</th><th>Gain</th><th>Return %</th><th>XIRR</th><th>NAV</th><th>Max DD</th></tr></thead>
+          <tbody>${accRowsHtml}</tbody>
+        </table>
+        ${taxHtml}
+        <div class="pr-foot">100% browser-local &amp; private report · Open tool: https://dbarochiya.github.io/asset-analyzer/</div>
+      `;
+      setTimeout(() => window.print(), 120);
+    }
+
+    function openShareSnapshotModal(tab = 'png') {
       if (!DATA || !DATA.accounts || !DATA.accounts.length) {
-        alert('Load or add portfolio data first to generate a snapshot.');
+        alert('Load or add portfolio data first to share or export.');
         return;
       }
       const btnNative = document.getElementById('btnNativeShare');
       if (btnNative) btnNative.style.display = (navigator.share && navigator.canShare) ? '' : 'none';
+      const btnNativeTxt = document.getElementById('btnNativeTextShare');
+      if (btnNativeTxt) btnNativeTxt.style.display = navigator.share ? '' : 'none';
       const status = document.getElementById('shareActionStatus');
       if (status) status.textContent = '';
-      renderSnapshotPreview();
-      const modal = document.getElementById('shareSnapshotModal');
-      if (modal) modal.classList.add('open');
+      const txtStatus = document.getElementById('shareTextStatus');
+      if (txtStatus) txtStatus.textContent = '';
+      const bkStatus = document.getElementById('backupActionStatus');
+      if (bkStatus) bkStatus.textContent = '';
+      populateShareScopeSelect();
+      document.getElementById('shareSnapshotModal').classList.add('open');
+      setShareTab(tab);
     }
 
     function snapshotRoundRect(ctx, x, y, w, h, r) {
@@ -8131,8 +8319,7 @@
       canvas.height = H;
 
       const masked = Boolean(document.getElementById('shareMaskToggle')?.checked);
-      const activeSel = DATA.accounts.filter(a => activeAccounts.has(a.name));
-      const active = activeSel.filter(a => a.rows && a.rows.length > 0);
+      const active = getShareScopedAccounts();
       if (!active.length) return;
 
       const fullAgg = active.length === 1 ? active[0].rows : calcCombinedRows(active);
@@ -8140,9 +8327,10 @@
       const filteredAgg = cutoffMo ? fullAgg.filter(r => r.date.slice(0, 7) >= cutoffMo) : fullAgg;
       const chartRows = filteredAgg.length >= 2 ? filteredAgg : fullAgg;
 
+      const invCount = getInvestAccounts(DATA.accounts).filter(a => a.rows && a.rows.length > 0).length;
       const scopeText = active.length === 1
         ? active[0].name
-        : (active.length === DATA.accounts.filter(a => a.rows && a.rows.length > 0).length
+        : (active.length === invCount
           ? `All Accounts (${active.length})`
           : `${active.length} Selected (${active.map(a => a.name).join(' + ')})`);
       const scopeEl = document.getElementById('shareScopeLabel');
