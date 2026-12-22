@@ -7057,27 +7057,40 @@
             <div class="tranche-cell-type">INVEST</div>
           </div>`;
         } else {
-          return `<div class="tranche-cell redeem-cell" data-tip="Withdrawal: ${fmt(Math.abs(cf))}<br/>NAV at exit: ${fmtNav(nav)}">
+          const exitDeltaPct = (nav > 0) ? ((navNow / nav - 1) * 100) : 0;
+          const rupeeImpact = Math.abs(cf) * Math.abs(exitDeltaPct / 100);
+          const timedWell = exitDeltaPct < 0;
+          const edgeShort = `${exitDeltaPct >= 0 ? '+' : ''}${exitDeltaPct.toFixed(0)}%`;
+          const bg = timedWell ? 'rgba(33,208,122,0.18)' : 'rgba(245,158,11,0.16)';
+          const border = timedWell ? 'rgba(33,208,122,0.42)' : 'rgba(245,158,11,0.4)';
+          const tipHtml = `Withdrawn: ${fmt(Math.abs(cf))}<br/>NAV at exit: ${fmtNav(nav)} → Now: ${fmtNav(navNow)}<br/>Post-exit NAV move: ${fmtp(exitDeltaPct)}<br/>${timedWell ? 'Avoided drop' : 'Missed rally'}: ~${fmt(rupeeImpact)}`;
+
+          return `<div class="tranche-cell redeem-cell" style="background:${bg};border-color:${border};" data-tip="${tipHtml}">
             <div class="tranche-cell-date">${dStr.split('-')[1]} '${dStr.split('-')[0].slice(2)}</div>
-            <div class="tranche-cell-irr">EXIT</div>
+            <div class="tranche-cell-irr" style="font-size:11px;color:${timedWell ? 'var(--green)' : 'var(--accent4)'}">${timedWell ? 'SAVED' : 'MISSED'} ${edgeShort}</div>
             <div class="tranche-cell-amt">${fmt(Math.abs(cf))}</div>
-            <div class="tranche-cell-type">REDEEM</div>
+            <div class="tranche-cell-type">EXIT</div>
           </div>`;
         }
       }).join('');
 
+      const grossInflows = cashflowRows.filter(r => r.cashflow > 0).reduce((s, r) => s + r.cashflow, 0);
+      const totalWithdrawn = cashflowRows.filter(r => r.cashflow < 0).reduce((s, r) => s + Math.abs(r.cashflow), 0);
       const totalInvested = active.reduce((s, a) => s + (a.analytics.final_total_invested || 0), 0);
       const totalPV = active.reduce((s, a) => s + (a.analytics.final_total_pv || 0), 0);
       const totalGain = active.reduce((s, a) => s + (a.analytics.final_gain_total || 0), 0);
+      const simpleRetPct = grossInflows > 0 ? (totalGain / grossInflows * 100) : 0;
 
       container.innerHTML = `
         <div class="tranche-heatmap">${cells}</div>
         <div class="tranche-footer">
           <span>📊 Summary</span>
+          <span>Gross Inflows: <strong>${fmt(grossInflows)}</strong></span>
+          ${totalWithdrawn > 0 ? `<span>Withdrawn: <strong style="color:var(--accent4)">${fmt(totalWithdrawn)}</strong></span>` : ''}
           <span>Net Deployed: <strong>${fmt(totalInvested)}</strong></span>
           <span>Actual Value: <strong class="${cls(totalGain)}">${fmt(totalPV)}</strong></span>
-          <span>Simple Return: <strong class="${cls(totalGain)}">${fmt(totalGain)} (${fmtp(totalInvested > 0 ? (totalPV / totalInvested * 100 - 100) : 0)})</strong></span>
-          <span style="font-size:10px;color:var(--muted)">ⓘ Color intensity = Timing IRR. Hover for details.</span>
+          <span>Net Gain: <strong class="${cls(totalGain)}">${fmt(totalGain)} (${fmtp(simpleRetPct)})</strong></span>
+          <span style="font-size:10px;color:var(--muted)">ⓘ INVEST = Timing IRR · EXIT = Post-exit NAV move (Saved drop vs Missed rally).</span>
         </div>`;
     }
 
@@ -7329,25 +7342,32 @@
             </td>
           </tr>`;
         } else {
-          // Redemption — show as context row; IRR at time of exit
-          const irrAtExit = yearsDiff > 0 && nav > 0 ? (Math.pow(nav / 100, 1 / yearsDiff) - 1) * 100 : 0;
-          return `<tr style="opacity:0.65;background:rgba(255,180,0,.04)">
+          const exitDeltaPct = nav > 0 ? ((navNow / nav - 1) * 100) : 0;
+          const rupeeImpact = Math.abs(cf) * Math.abs(exitDeltaPct / 100);
+          const timedWell = exitDeltaPct < 0;
+          const edgeCls = timedWell ? 'positive' : 'negative';
+          const edgeNote = timedWell
+            ? `Saved drop (${fmtp(exitDeltaPct)} · ~${fmt(rupeeImpact)})`
+            : `Missed rally (${fmtp(exitDeltaPct)} · ~${fmt(rupeeImpact)})`;
+          return `<tr style="background:${timedWell ? 'rgba(33,208,122,.05)' : 'rgba(255,180,0,.05)'}">
             <td>${r.date.slice(0, 7)}</td>
-            <td><span style="color:#ffa94d;font-size:10px;font-weight:600;letter-spacing:.5px">REDEEM</span></td>
+            <td><span style="color:${timedWell ? 'var(--green)' : '#ffa94d'};font-size:10px;font-weight:700;letter-spacing:.5px">REDEEM</span></td>
             <td class="negative">${fmt(cf)}</td>
             <td>${fmtNav(nav)}</td>
-            <td style="color:var(--muted)">—</td>
+            <td>${fmtNav(navNow)}</td>
             <td>${months}m</td>
-            <td style="color:var(--muted);font-size:11px">NAV was ${fmtNav(nav)} at exit</td>
+            <td class="${edgeCls}" style="font-size:11px" title="Post-exit NAV change from ${fmtNav(nav)} to ${fmtNav(navNow)}"><strong>${edgeNote}</strong></td>
           </tr>`;
         }
       }).join('');
 
-      // Footer shows actual totals from analytics — the only ground-truth numbers
+      // Footer shows gross inflows, withdrawn & actual ground-truth totals
       const a = acc.analytics;
+      const grossIn = cashflowRows.filter(r => r.cashflow > 0).reduce((s, r) => s + r.cashflow, 0);
+      const totalOut = cashflowRows.filter(r => r.cashflow < 0).reduce((s, r) => s + Math.abs(r.cashflow), 0);
       const footerRow = `<tr style="background:rgba(108,99,255,.08);font-weight:700;font-size:12px;">
         <td colspan="2">PORTFOLIO ACTUAL</td>
-        <td>${fmt(a.final_total_invested)}</td>
+        <td>${fmt(a.final_total_invested)}${totalOut > 0 ? `<div style="font-size:9px;font-weight:400;color:var(--muted)">In ${fmtCompact(grossIn)} · Out ${fmtCompact(totalOut)}</div>` : ''}</td>
         <td colspan="2" style="color:var(--muted);font-size:10px;font-weight:400">Current PV: ${fmt(a.final_total_pv)}</td>
         <td colspan="2">
           <span class="${a.final_gain_total >= 0 ? 'positive' : 'negative'}">${fmt(a.final_gain_total)}</span>
@@ -7362,7 +7382,7 @@
         if (!noteEl) {
           noteEl = document.createElement('div');
           noteEl.className = 'tax-section-note tranche-ledger-note';
-          noteEl.textContent = 'ⓘ Timing IRR = portfolio NAV growth rate since that buy date. Without trade-level data, per-tranche ₹ gain cannot be computed precisely.';
+          noteEl.textContent = 'ⓘ Timing IRR = annualised NAV growth since deposit. REDEEM shows Exit Timing Edge (post-exit NAV move × withdrawn ₹). Note: intra-account sales left in Free Cash have cashflow = 0 and appear in Realised Gain rather than Tranches.';
           card.appendChild(noteEl);
         }
       }
@@ -7473,8 +7493,90 @@
     //  UNIFIED ACCOUNTS & DATA TAB (IDEA-13 + IDEA-19)
     // ═══════════════════════════════════════════════════════════════
     function selectAccountLedger(idx) {
+      if (selectedAccountIdx !== idx) _accEditUnlocked = false;
       selectedAccountIdx = idx;
       buildAccountsPage();
+    }
+
+    function setAccMiniChartMode(mode) {
+      _accMiniChartMode = mode;
+      const acc = DATA.accounts[selectedAccountIdx];
+      if (acc) renderAccountMiniChart(acc);
+    }
+
+    function toggleAccEditMode(unlock) {
+      _accEditUnlocked = Boolean(unlock);
+      buildAccountsPage();
+    }
+
+    function updateCashAccountYield(idx, val) {
+      const acc = DATA.accounts[idx];
+      if (!acc || !isCashAccount(acc)) return;
+      acc.yield_pct = Math.max(0, Math.min(50, parseFloat(val) || 0));
+      recalcAll();
+      markAllTabsDirty();
+      buildAccountsPage();
+    }
+
+    function renderAccountMiniChart(acc) {
+      destroyCharts(['chartAccMini']);
+      const canvas = document.getElementById('chartAccMini');
+      if (!canvas || !acc || !acc.rows || !acc.rows.length || typeof Chart === 'undefined') return;
+      const isCash = isCashAccount(acc);
+      document.querySelectorAll('#accMiniPills .tf-pill').forEach(p => p.classList.toggle('active', p.dataset.am === _accMiniChartMode));
+      const labels = acc.rows.map(r => r.date.slice(0, 7));
+      const col = PALETTE[DATA.accounts.indexOf(acc) % PALETTE.length];
+
+      if (isCash) {
+        chartInstances['chartAccMini'] = new Chart(canvas, {
+          type: 'line',
+          data: {
+            labels,
+            datasets: [{ label: 'Cash Balance', data: acc.rows.map(r => r.pv), borderColor: '#10b981', backgroundColor: 'rgba(16,185,129,.12)', fill: true, tension: .3, borderWidth: 2.2, pointRadius: 2.5 }]
+          },
+          options: {
+            responsive: true, maintainAspectRatio: false,
+            interaction: { mode: 'index', intersect: false },
+            plugins: { legend: { display: false }, tooltip: { ...CHART_TOOLTIP, callbacks: { label: c => ` Balance: ${fmt(c.raw)}` } } },
+            scales: { ...baseScales, y: { ...baseScales.y, ticks: { color: '#94a3b8', callback: v => fmtCompact(v) } } }
+          }
+        });
+        return;
+      }
+
+      if (_accMiniChartMode === 'nav') {
+        const bSeries = buildBenchmarkSeries(acc.rows).find(b => getBenchmarkKey(b.name) === 'Nifty 50');
+        const datasets = [{ label: `${acc.name} NAV`, data: acc.rows.map(r => r.nav), borderColor: col, fill: false, tension: .32, borderWidth: 2.2, pointRadius: 2 }];
+        if (bSeries && bSeries.nav_progression) {
+          datasets.push({ label: 'Nifty 50', data: acc.rows.map(r => bSeries.nav_progression[r.date] ?? null), borderColor: '#f59e0b', borderDash: [4, 3], fill: false, tension: .3, borderWidth: 1.8, pointRadius: 0, spanGaps: true });
+        }
+        chartInstances['chartAccMini'] = new Chart(canvas, {
+          type: 'line', data: { labels, datasets },
+          options: {
+            responsive: true, maintainAspectRatio: false,
+            interaction: { mode: 'index', intersect: false },
+            plugins: { legend: { position: 'top', labels: { usePointStyle: true, boxWidth: 8, padding: 10 } }, tooltip: { ...CHART_TOOLTIP, callbacks: { label: c => ` ${c.dataset.label}: ${fmtNav(c.raw)}` } } },
+            scales: { ...baseScales, y: { ...baseScales.y, ticks: { color: '#94a3b8', callback: v => v.toFixed(0) } } }
+          }
+        });
+      } else {
+        chartInstances['chartAccMini'] = new Chart(canvas, {
+          type: 'line',
+          data: {
+            labels,
+            datasets: [
+              { label: 'Total PV', data: acc.rows.map(r => r.total_pv), borderColor: col, backgroundColor: pa(DATA.accounts.indexOf(acc) % PALETTE.length, .12), fill: true, tension: .32, borderWidth: 2.2, pointRadius: 2 },
+              { label: 'Invested Cost', data: acc.rows.map(r => r.invested), borderColor: '#94a3b8', borderDash: [4, 3], fill: false, tension: .32, borderWidth: 1.6, pointRadius: 0 }
+            ]
+          },
+          options: {
+            responsive: true, maintainAspectRatio: false,
+            interaction: { mode: 'index', intersect: false },
+            plugins: { legend: { position: 'top', labels: { usePointStyle: true, boxWidth: 8, padding: 10 } }, tooltip: { ...CHART_TOOLTIP, callbacks: { label: c => ` ${c.dataset.label}: ${fmt(c.raw)}` } } },
+            scales: { ...baseScales, y: { ...baseScales.y, ticks: { color: '#94a3b8', callback: v => fmtCompact(v) } } }
+          }
+        });
+      }
     }
 
     function buildAccountsPage() {
@@ -7502,6 +7604,7 @@
           onclick="selectAccountLedger(${i})">
           <span class="dot" style="width:8px;height:8px;border-radius:50%;background:${PALETTE[i % PALETTE.length]};display:inline-block"></span>
           ${acc.name}
+          ${isCashAccount(acc) ? '<span class="acc-type-badge">Cash</span>' : ''}
           <span style="font-size:10px;opacity:.7">(${acc.rows.length})</span>
         </button>
       `).join('') + `<button class="btn-add-acc" onclick="openAddAccountModal()">+ Account</button>`;
@@ -7510,25 +7613,82 @@
       const acc = DATA.accounts[i];
       const a = acc.analytics || {};
       const hasRows = acc.rows && acc.rows.length > 0;
+      const isCash = isCashAccount(acc);
 
-      const metaStrip = hasRows
-        ? `<div class="card" style="margin-bottom:16px;padding:12px 16px;display:flex;gap:18px;flex-wrap:wrap;align-items:center;font-size:12px;">
-            <div><span style="color:var(--muted)">Months:</span> <strong>${a.num_months || acc.rows.length}</strong></div>
-            <div><span style="color:var(--muted)">Range:</span> <strong>${a.start_date} → ${a.end_date}</strong></div>
-            <div><span style="color:var(--muted)">Total PV:</span> <strong>${fmt(a.final_total_pv)}</strong></div>
-            <div><span style="color:var(--muted)">XIRR:</span> <strong class="${cls(a.xirr_pct)}">${fmtp(a.xirr_pct)}</strong></div>
-            <div><span style="color:var(--muted)">NAV:</span> <strong>${fmtNav(a.final_nav)}</strong></div>
+      if (isCash) {
+        const bal = a.final_total_pv || 0;
+        const yPct = Number(acc.yield_pct) || 0;
+        const rfr = Number.isFinite(settingsRFR) ? settingsRFR : 7;
+        const fdDiff = bal * (rfr - yPct) / 100;
+        const invTotal = getInvestAccounts(DATA.accounts).reduce((s, x) => s + (x.analytics?.final_total_pv || 0), 0);
+        const allCash = getCashAccounts(DATA.accounts).reduce((s, x) => s + (x.analytics?.final_total_pv || 0), 0);
+        const nwShare = (invTotal + allCash) > 0 ? (bal / (invTotal + allCash) * 100).toFixed(1) : '0.0';
+        const niftyObj = (DATA.benchmarks || []).find(b => getBenchmarkKey(b.name) === 'Nifty 50');
+        const niftyPct = niftyObj && Number.isFinite(niftyObj.cagr_pct) ? niftyObj.cagr_pct : null;
+        const niftyDiff = niftyPct !== null ? bal * (niftyPct - yPct) / 100 : null;
+
+        body.innerHTML = `
+          <div class="acc-hero-grid">
+            <div class="card"><div class="card-label">Cash Balance</div><div class="card-value" style="color:var(--accent2)">${fmt(bal)}</div><div class="card-sub">${nwShare}% of Net Worth · ${acc.rows.length} mo</div></div>
+            <div class="card"><div class="card-label">Est. Yield (% p.a.)</div><div class="card-value" style="display:flex;align-items:center;gap:6px;"><input type="number" class="settings-input" style="width:74px;font-size:16px;" value="${yPct}" min="0" max="50" step="0.1" onchange="updateCashAccountYield(${i}, this.value)" /><span style="font-size:14px;color:var(--muted)">%</span></div><div class="card-sub">~${fmt(bal * yPct / 100)} / yr earned</div></div>
+            <div class="card"><div class="card-label">Opp. Cost vs FD (${rfr}%)</div><div class="card-value ${fdDiff > 0 ? 'negative' : 'positive'}">${fdDiff > 0 ? '-' : '+'}${fmt(Math.abs(fdDiff))}</div><div class="card-sub">per year vs Safe Return Rate</div></div>
+            <div class="card"><div class="card-label">Opp. Cost vs Nifty</div><div class="card-value ${niftyDiff !== null && niftyDiff > 0 ? 'negative' : 'neutral'}">${niftyDiff !== null ? `${niftyDiff > 0 ? '-' : '+'}${fmt(Math.abs(niftyDiff))}` : '—'}</div><div class="card-sub">${niftyPct !== null ? `Nifty CAGR ${niftyPct.toFixed(1)}%` : 'Add investment data for Nifty'}</div></div>
+          </div>
+          ${hasRows ? `<div class="chart-card" style="margin-bottom:16px;"><div class="chart-title"><span class="chart-title-main">${acc.name} — Cash Balance History</span><span class="acc-type-badge">Excluded from NAV</span></div><div class="acc-mini-chart-wrap"><canvas id="chartAccMini"></canvas></div></div>` : ''}
+          <div class="section-title" style="display:flex;justify-content:space-between;align-items:center;">${acc.name} &mdash; Monthly Balance History <span></span></div>
+          <div class="table-wrap">
+            <div class="acc-edit-bar ${_accEditUnlocked ? 'unlocked' : ''}">
+              <span>${_accEditUnlocked ? '✎ <strong>Edit Mode Active</strong> — changes save only when you click Save Changes.' : '🔒 <strong>Read-Only View</strong> — unlocks only when you choose Edit Data.'}</span>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                ${_accEditUnlocked
+                  ? `<button type="button" class="btn" onclick="addEditRow(${i})">+ Add Row</button><button type="button" class="btn" onclick="toggleAccEditMode(false)">Cancel</button><button type="button" class="btn btn-accent" onclick="saveEdits(${i})">💾 Save Changes</button>`
+                  : `<button type="button" class="btn" onclick="toggleAccEditMode(true)">✎ Edit Data</button>`}
+              </div>
+            </div>
+            <div class="table-scroll"><table id="tblAcc${i}"></table></div>
+            <div class="editor-actions" style="display:${_accEditUnlocked ? 'flex' : 'none'}"><span class="save-status" id="saveStatus${i}"></span></div>
+          </div>
+        `;
+        renderAccountMiniChart(acc);
+        buildAccountTable(i, acc.rows);
+        _tabDirty.accounts = false;
+        return;
+      }
+
+      const invTotalPV = Math.max(1, getInvestAccounts(DATA.accounts).reduce((s, x) => s + (x.analytics?.final_total_pv || 0), 0));
+      const weightPct = hasRows ? ((a.final_total_pv || 0) / invTotalPV * 100).toFixed(1) : '0.0';
+      const yrs = (a.start_date && a.end_date) ? Math.max(0, (new Date(a.end_date) - new Date(a.start_date)) / (365.25 * 86400000)) : 0;
+      const cagr = (yrs > 0 && a.final_nav > 0) ? (Math.pow(a.final_nav / 100, 1 / yrs) - 1) * 100 : 0;
+
+      const heroKpis = hasRows
+        ? `<div class="acc-hero-grid">
+            <div class="card"><div class="card-label">Total PV (${weightPct}% share)</div><div class="card-value neutral">${fmt(a.final_total_pv)}</div><div class="card-sub">Holdings: ${fmt(a.final_pv)} | Cash: ${fmt(a.final_free_cash)}</div></div>
+            <div class="card"><div class="card-label">Net Deployed</div><div class="card-value neutral">${fmt(a.final_total_invested)}</div><div class="card-sub">Cost: ${fmt(a.final_invested_cost)} · ${a.num_months || acc.rows.length} mo</div></div>
+            <div class="card"><div class="card-label">Total Gain</div><div class="card-value ${cls(a.final_gain_total)}">${fmt(a.final_gain_total)}</div><div class="card-sub">${fmtp(a.final_returns_pct)} · R ${fmtCompact(a.final_gain_realised)} / U ${fmtCompact(a.final_gain_unrealised)}</div></div>
+            <div class="card"><div class="card-label">XIRR &amp; Risk</div><div class="card-value ${cls(a.xirr_pct)}">${fmtp(a.xirr_pct)}</div><div class="card-sub">NAV ${fmtNav(a.final_nav)} · CAGR ${fmtp(cagr)} · DD -${(a.max_drawdown_pct || 0).toFixed(1)}% · ${sharpeBadge(a.sharpe_ratio)}</div></div>
           </div>`
-        : `<div class="card" style="margin-bottom:16px;padding:12px 16px;font-size:12px;color:var(--muted);">
-            <strong>${acc.name}</strong> has no entries yet. Click <strong>+ Add Row</strong> below or <strong>+ Add Entry</strong> in the top bar.
+        : `<div class="card" style="margin-bottom:14px;padding:14px 16px;font-size:12px;color:var(--muted);">
+            <strong>${acc.name}</strong> has no entries yet. Click <strong>+ Add Entry</strong> above or unlock <strong>✎ Edit Data</strong> below.
           </div>`;
 
       body.innerHTML = `
-        ${metaStrip}
+        ${heroKpis}
+        ${hasRows ? `
+          <div class="chart-card" style="margin-bottom:16px;">
+            <div class="chart-title" style="justify-content:space-between;">
+              <span class="chart-title-main">${acc.name} Progression</span>
+              <div class="tf-pills" id="accMiniPills">
+                <button type="button" class="tf-pill ${_accMiniChartMode === 'pv' ? 'active' : ''}" data-am="pv" onclick="setAccMiniChartMode('pv')">PV vs Cost</button>
+                <button type="button" class="tf-pill ${_accMiniChartMode === 'nav' ? 'active' : ''}" data-am="nav" onclick="setAccMiniChartMode('nav')">NAV vs Nifty</button>
+              </div>
+            </div>
+            <div class="acc-mini-chart-wrap"><canvas id="chartAccMini"></canvas></div>
+          </div>
+        ` : ''}
         <div class="section-title" style="display:flex;justify-content:space-between;align-items:center;">
           <div style="display:flex;align-items:center;gap:8px">
-            ${acc.name} &mdash; IRR per Investment Tranche
-            <span class="chart-info-tip" style="font-size:12px;color:var(--muted);cursor:help;" title="For each month when you added money, this shows the annualised return on that specific investment up to today — calculated from NAV at time of investment vs NAV now.">&#9432;</span>
+            ${acc.name} &mdash; IRR &amp; Exit Timing per Tranche
+            <span class="chart-info-tip" style="font-size:12px;color:var(--muted);cursor:help;" title="INVEST = Timing IRR from deposit month to today. REDEEM = Exit Timing Edge (post-exit NAV move × withdrawn ₹).">&#9432;</span>
           </div>
         </div>
         <div class="mobile-scroll-hint">↔ Swipe table horizontally to inspect NAV &amp; Timing IRR</div>
@@ -7536,42 +7696,73 @@
           <div class="table-scroll"><table class="tranche-table" id="tblTrancheLedger"></table></div>
         </div>
         <div class="section-title" style="display:flex;justify-content:space-between;align-items:center;">
-          <div style="display:flex;align-items:center;gap:8px">${acc.name} &mdash; Monthly Data (Editable) <span></span></div>
+          <div style="display:flex;align-items:center;gap:8px">${acc.name} &mdash; Monthly Data History <span></span></div>
         </div>
-        <div class="mobile-scroll-hint">↔ Swipe table horizontally to edit all columns &amp; PV</div>
+        <div class="mobile-scroll-hint">↔ Swipe table horizontally to view all columns</div>
         <div class="table-wrap">
+          <div class="acc-edit-bar ${_accEditUnlocked ? 'unlocked' : ''}">
+            <span>${_accEditUnlocked ? '✎ <strong>Edit Mode Active</strong> — review carefully, then click Save Changes (auto-saves a Pre-Edit snapshot).' : '🔒 <strong>Read-Only View</strong> — prevents accidental edits or deletions.'}</span>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              ${_accEditUnlocked
+                ? `<button type="button" class="btn" onclick="addEditRow(${i})">+ Add Row</button><button type="button" class="btn" onclick="toggleAccEditMode(false)">Cancel</button><button type="button" class="btn btn-accent" onclick="saveEdits(${i})">💾 Save Changes</button>`
+                : `<button type="button" class="btn" onclick="toggleAccEditMode(true)">✎ Edit Data</button>`}
+            </div>
+          </div>
           <div class="table-scroll"><table id="tblAcc${i}"></table></div>
-          <div class="editor-actions">
-            <button class="btn" onclick="addEditRow(${i})">+ Add Row</button>
-            <button class="btn btn-accent" onclick="saveEdits(${i})">&#128190; Save</button>
+          <div class="editor-actions" style="display:${_accEditUnlocked ? 'flex' : 'none'}">
             <span class="save-status" id="saveStatus${i}"></span>
           </div>
         </div>
       `;
 
+      if (hasRows) renderAccountMiniChart(acc);
       buildTrancheTable(acc, 'tblTrancheLedger');
       buildAccountTable(i, acc.rows);
+      _tabDirty.accounts = false;
     }
 
     function buildAccountTable(i, rows) {
+      const acc = DATA.accounts[i];
+      const isCash = isCashAccount(acc);
+      if (isCash) {
+        const hdr = `<thead><tr><th>Date</th><th>Cash Balance (₹)</th><th>Monthly Change</th>${_accEditUnlocked ? '<th></th>' : ''}</tr></thead>`;
+        const body = (rows || []).map((r, ri) => {
+          const prevBal = ri > 0 ? (rows[ri - 1].pv || 0) : r.pv;
+          const diff = ri > 0 ? ((r.pv || 0) - prevBal) : 0;
+          return `<tr id="erow-${i}-${ri}">
+            <td>${_accEditUnlocked ? `<input class="edit-input date-input" data-acc="${i}" data-field="date" value="${r.date}">` : `<span class="acc-readonly-cell">${r.date}</span>`}</td>
+            <td>${_accEditUnlocked ? `<input class="edit-input num-input" data-acc="${i}" data-field="pv" value="${fmtInput(fmtRaw(r.pv))}">` : `<span class="acc-readonly-cell">${fmt(r.pv)}</span>`}</td>
+            <td class="${diff >= 0 ? 'ret-pos' : 'ret-neg'}">${ri === 0 ? '—' : `${diff >= 0 ? '+' : ''}${fmt(diff)}`}</td>
+            ${_accEditUnlocked ? `<td><button class="delete-row-btn" onclick="deleteEditRow(${i},${ri})" title="Delete Row">✕</button></td>` : ''}
+          </tr>`;
+        }).join('');
+        document.getElementById(`tblAcc${i}`).innerHTML = hdr + `<tbody id="editTbody${i}">${body}</tbody>`;
+        return;
+      }
+
       const cols = [
-        { k: 'date', label: 'Date(YYYY-MM-DD)' }, { k: 'cashflow', label: 'Net Cashflow', tip: true }, { k: 'free_cash', label: 'Free Cash', tip: true },
-        { k: 'invested', label: 'Current Invested Value', tip: true }, { k: 'pv', label: 'PV', tip: true },
+        { k: 'date', label: 'Date' }, { k: 'cashflow', label: 'Net Cashflow', tip: true }, { k: 'free_cash', label: 'Free Cash', tip: true },
+        { k: 'invested', label: 'Invested Cost', tip: true }, { k: 'pv', label: 'PV', tip: true },
         { k: 'total_invested', label: 'Total Cashflow', tip: true }, { k: 'total_pv', label: 'Total PV', tip: true },
         { k: 'gain_unrealised', label: 'Gain Unreal.', tip: true }, { k: 'gain_realised', label: 'Gain Real.', tip: true },
-        { k: 'gain_total', label: 'Gain Total', tip: true }, { k: 'returns_pct', label: 'Cumulative Return %', tip: true },
-        { k: 'monthly_xirr', label: 'Running XIRR (Ann.)', tip: true }, { k: 'nav', label: 'NAV', tip: true },
+        { k: 'gain_total', label: 'Gain Total', tip: true }, { k: 'returns_pct', label: 'Cum. Return %', tip: true },
+        { k: 'monthly_xirr', label: 'Running XIRR', tip: true }, { k: 'nav', label: 'NAV', tip: true },
       ];
-      const hdr = cols.map(c => `<th>${c.tip ? tip(c.k, c.label) : c.label}</th>`).join('') + `<th></th>`;
+      const hdr = cols.map(c => `<th>${c.tip ? tip(c.k, c.label) : c.label}</th>`).join('') + (_accEditUnlocked ? `<th></th>` : '');
 
       const body = rows.map((r, ri) => {
         const retC = r.returns_pct >= 0 ? 'ret-pos' : 'ret-neg';
+        const dCell = _accEditUnlocked ? `<input class="edit-input date-input" data-acc="${i}" data-field="date" value="${r.date}">` : `<span class="acc-readonly-cell">${r.date}</span>`;
+        const cfCell = _accEditUnlocked ? `<input class="edit-input num-input" data-acc="${i}" data-field="cashflow" value="${fmtInput(fmtRaw(r.cashflow))}">` : fmt(r.cashflow);
+        const fcCell = _accEditUnlocked ? `<input class="edit-input num-input" data-acc="${i}" data-field="free_cash" value="${fmtInput(fmtRaw(r.free_cash))}">` : fmt(r.free_cash);
+        const invCell = _accEditUnlocked ? `<input class="edit-input num-input" data-acc="${i}" data-field="invested" value="${fmtInput(fmtRaw(r.invested))}">` : fmt(r.invested);
+        const pvCell = _accEditUnlocked ? `<input class="edit-input num-input" data-acc="${i}" data-field="pv" value="${fmtInput(fmtRaw(r.pv))}">` : fmt(r.pv);
         return `<tr id="erow-${i}-${ri}">
-      <td><input class="edit-input date-input" data-acc="${i}" data-field="date" value="${r.date}"></td>
-      <td><input class="edit-input num-input" data-acc="${i}" data-field="cashflow" value="${fmtInput(fmtRaw(r.cashflow))}"></td>
-      <td><input class="edit-input num-input" data-acc="${i}" data-field="free_cash" value="${fmtInput(fmtRaw(r.free_cash))}"></td>
-      <td><input class="edit-input num-input" data-acc="${i}" data-field="invested" value="${fmtInput(fmtRaw(r.invested))}"></td>
-      <td><input class="edit-input num-input" data-acc="${i}" data-field="pv" value="${fmtInput(fmtRaw(r.pv))}"></td>
+      <td>${dCell}</td>
+      <td>${cfCell}</td>
+      <td>${fcCell}</td>
+      <td>${invCell}</td>
+      <td>${pvCell}</td>
       <td>${fmt(r.total_invested)}</td><td>${fmt(r.total_pv)}</td>
       <td class="${r.gain_unrealised >= 0 ? 'ret-pos' : 'ret-neg'}">${fmt(r.gain_unrealised)}</td>
       <td class="${r.gain_realised >= 0 ? 'ret-pos' : 'ret-neg'}">${fmt(r.gain_realised)}</td>
@@ -7579,7 +7770,7 @@
       <td class="${retC}">${fmtp(r.returns_pct)}</td>
       <td class="${r.monthly_xirr_pct == null ? '' : r.monthly_xirr_pct >= 0 ? 'ret-pos' : 'ret-neg'}">${r.monthly_xirr_pct != null ? fmtp(r.monthly_xirr_pct) : '—'}</td>
       <td class="neutral">${fmtNav(r.nav)}</td>
-      <td><button class="delete-row-btn" onclick="deleteEditRow(${i},${ri})" title="Delete Row">✕</button></td>
+      ${_accEditUnlocked ? `<td><button class="delete-row-btn" onclick="deleteEditRow(${i},${ri})" title="Delete Row">✕</button></td>` : ''}
     </tr>`;
       }).join('');
       document.getElementById(`tblAcc${i}`).innerHTML = `<thead><tr>${hdr}</tr></thead><tbody id="editTbody${i}">${body}</tbody>`;
@@ -7590,36 +7781,47 @@
     // ═══════════════════════════════════════════════════════════════
     function addEditRow(i) {
       const tbody = document.getElementById(`editTbody${i}`);
+      const acc = DATA.accounts[i];
+      if (!tbody || !acc) return;
       const ri = tbody.rows.length;
-      let prevDateStr = new Date().toISOString().split('T')[0];
-      const existingRows = DATA.accounts[i].rows || [];
+      let prevDateStr = getLocalTodayISO();
+      const existingRows = acc.rows || [];
       if (existingRows.length > 0) {
         const lastRow = existingRows[existingRows.length - 1];
         if (lastRow && lastRow.date) {
           const d = new Date(lastRow.date);
           d.setMonth(d.getMonth() + 1);
-          prevDateStr = d.toISOString().split('T')[0];
+          prevDateStr = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
         }
       }
       const tr = document.createElement('tr');
       tr.id = `erow-${i}-${ri}`;
-      tr.innerHTML = `
-      <td><input class="edit-input date-input" data-acc="${i}" data-field="date" value="${prevDateStr}" placeholder="YYYY-MM-DD"></td>
-      <td><input class="edit-input num-input" data-acc="${i}" data-field="cashflow" value="0"></td>
-      <td><input class="edit-input num-input" data-acc="${i}" data-field="free_cash" value="0"></td>
-      <td><input class="edit-input num-input" data-acc="${i}" data-field="invested" value="0"></td>
-      <td><input class="edit-input num-input" data-acc="${i}" data-field="pv" value="0"></td>
-      <td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td>
-      <td><button class="delete-row-btn" onclick="deleteEditRow(${i},${ri})" title="Delete Row">✕</button></td>`;
+      tr.innerHTML = isCashAccount(acc)
+        ? `<td><input class="edit-input date-input" data-acc="${i}" data-field="date" value="${prevDateStr}" placeholder="YYYY-MM-DD"></td>
+           <td><input class="edit-input num-input" data-acc="${i}" data-field="pv" value="0"></td>
+           <td>—</td>
+           <td><button class="delete-row-btn" onclick="deleteEditRow(${i},${ri})" title="Delete Row">✕</button></td>`
+        : `<td><input class="edit-input date-input" data-acc="${i}" data-field="date" value="${prevDateStr}" placeholder="YYYY-MM-DD"></td>
+           <td><input class="edit-input num-input" data-acc="${i}" data-field="cashflow" value="0"></td>
+           <td><input class="edit-input num-input" data-acc="${i}" data-field="free_cash" value="0"></td>
+           <td><input class="edit-input num-input" data-acc="${i}" data-field="invested" value="0"></td>
+           <td><input class="edit-input num-input" data-acc="${i}" data-field="pv" value="0"></td>
+           <td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td>
+           <td><button class="delete-row-btn" onclick="deleteEditRow(${i},${ri})" title="Delete Row">✕</button></td>`;
       tbody.appendChild(tr);
     }
 
     function deleteEditRow(i, ri) {
       const row = document.getElementById(`erow-${i}-${ri}`);
-      if (row) row.remove();
+      if (!row) return;
+      const dtLabel = row.querySelector('[data-field="date"]')?.value || 'this row';
+      if (!confirm(`Remove entry for ${dtLabel}? (Takes effect only after clicking Save Changes.)`)) return;
+      row.remove();
     }
 
     function getEditedRawRows(i) {
+      const acc = DATA.accounts[i];
+      const isCash = isCashAccount(acc);
       const tbody = document.getElementById(`editTbody${i}`);
       const rows = [];
       for (const tr of tbody.rows) {
@@ -7627,21 +7829,16 @@
         if (!inputs.length) continue;
         const obj = {};
         inputs.forEach(inp => { obj[inp.dataset.field] = inp.value; });
-        if (!obj.date) continue; // skip empty dates
-
-        // Attempt preserving existing monthly XIRR and epoch
-        let existingMatch = null;
-        if (DATA.accounts[i].rows) {
-          existingMatch = DATA.accounts[i].rows.find(x => x.date === obj.date);
-        }
-
+        if (!obj.date) continue;
+        const existingMatch = acc.rows ? acc.rows.find(x => x.date === obj.date) : null;
+        const pv = parseNum(obj.pv);
         rows.push({
           date: obj.date,
           epoch_ms: existingMatch ? existingMatch.epoch_ms : new Date(obj.date).getTime(),
-          cashflow: parseNum(obj.cashflow),
-          free_cash: parseNum(obj.free_cash),
-          invested: parseNum(obj.invested),
-          pv: parseNum(obj.pv),
+          cashflow: isCash ? 0 : parseNum(obj.cashflow),
+          free_cash: isCash ? pv : parseNum(obj.free_cash),
+          invested: isCash ? 0 : parseNum(obj.invested),
+          pv,
           monthly_xirr_pct: existingMatch ? existingMatch.monthly_xirr_pct : null
         });
       }
@@ -7650,28 +7847,122 @@
 
     async function saveEdits(i) {
       const statusEl = document.getElementById(`saveStatus${i}`);
-      if (statusEl) statusEl.textContent = 'Saving…';
-      const rawRows = getEditedRawRows(i);
-      DATA.accounts[i].rows = rawRows;
+      if (statusEl) statusEl.textContent = 'Saving checkpoint & changes…';
+      await saveSafetySnapshot(`Pre-Edit ${DATA.accounts[i].name}`, false);
+      DATA.accounts[i].rows = getEditedRawRows(i);
       DATA.generated_at = new Date().toLocaleString('en-IN');
+      _accEditUnlocked = false;
       recalcAll();
-
-      const activeTab = document.querySelector('.tab-btn.active')?.dataset.tab || 'accounts';
       init();
-      switchTab(activeTab);
-      const updatedStatus = document.getElementById(`saveStatus${i}`);
-      if (updatedStatus) {
-        updatedStatus.textContent = '✓ Saved Locally';
-        updatedStatus.style.color = 'var(--green)';
-        setTimeout(() => { updatedStatus.textContent = ''; }, 3500);
-      }
+      switchTab('accounts');
     }
 
     // ═══════════════════════════════════════════════════════════════
-    //  INSIGHTS TAB
+    //  INSIGHTS TAB (3-Band Rework: Diagnostics, Correlation, Scorecards)
     // ═══════════════════════════════════════════════════════════════
     function buildInsights() {
-      document.getElementById('insightsGrid').innerHTML = DATA.insights.map(t => `<div class="insight-card">${t}</div>`).join('');
+      const sigEl = document.getElementById('insightSignalsGrid');
+      const scEl = document.getElementById('insightScorecards');
+      if (!sigEl || !scEl) return;
+
+      const invAccounts = getInvestAccounts(DATA.accounts).filter(a => a.rows && a.rows.length > 0);
+      const cashAccounts = getCashAccounts(DATA.accounts);
+
+      if (!invAccounts.length) {
+        sigEl.innerHTML = `<div class="insight-signal-card"><div class="insight-signal-title">No investment data yet</div><div class="insight-signal-body">Add or import at least one investment account to unlock portfolio diagnostics.</div></div>`;
+        scEl.innerHTML = '';
+        buildCorrelationMatrix([]);
+        _tabDirty.insights = false;
+        return;
+      }
+
+      const combined = calcCombinedRows(invAccounts);
+      const last = combined[combined.length - 1];
+      const yrs = combined.length > 1 ? Math.max(0.01, (new Date(last.date) - new Date(combined[0].date)) / (365.25 * 86400000)) : 0;
+      const cagr = yrs > 0 ? (Math.pow((last.nav || 100) / 100, 1 / yrs) - 1) * 100 : 0;
+      const xirr = last.monthly_xirr_pct ?? cagr;
+      const timingGap = xirr - cagr;
+      const rfr = Number.isFinite(settingsRFR) ? settingsRFR : 7;
+      const infl = Number.isFinite(settingsInflation) ? settingsInflation : 0;
+      const realXirr = infl > 0 ? ((1 + xirr / 100) / (1 + infl / 100) - 1) * 100 : null;
+
+      // Portfolio-level max drawdown & NAV volatility
+      let peak = 100, maxDd = 0;
+      combined.forEach(r => { if (r.nav > peak) peak = r.nav; const d = peak ? (peak - r.nav) / peak * 100 : 0; if (d > maxDd) maxDd = d; });
+      const navChgs = combined.slice(1).map((r, idx) => combined[idx].nav > 0 ? (r.nav - combined[idx].nav) / combined[idx].nav * 100 : 0);
+      const meanNC = navChgs.length ? navChgs.reduce((s, v) => s + v, 0) / navChgs.length : 0;
+      const navVol = navChgs.length ? Math.sqrt(navChgs.reduce((s, v) => s + Math.pow(v - meanNC, 2), 0) / navChgs.length) * Math.sqrt(12) : 0;
+      const portSharpe = navVol > 0 ? (xirr - rfr) / navVol : null;
+
+      // Cash drag & concentration
+      const invPV = invAccounts.reduce((s, a) => s + (a.analytics?.final_total_pv || 0), 0);
+      const brokerCash = invAccounts.reduce((s, a) => s + (a.analytics?.final_free_cash || 0), 0);
+      const extCash = cashAccounts.reduce((s, a) => s + (a.analytics?.final_total_pv || 0), 0);
+      const totalNW = invPV + extCash;
+      const idlePct = totalNW > 0 ? ((brokerCash + extCash) / totalNW * 100) : 0;
+      const topAcc = invAccounts.reduce((m, a) => (a.analytics?.final_total_pv || 0) > (m.analytics?.final_total_pv || 0) ? a : m, invAccounts[0]);
+      const topWeight = invPV > 0 ? ((topAcc.analytics?.final_total_pv || 0) / invPV * 100) : 0;
+
+      // Benchmark verdict vs Nifty 50 & FD
+      const bmarks = buildBenchmarkSeries(combined);
+      const nifty = bmarks.find(b => getBenchmarkKey(b.name) === 'Nifty 50');
+      const fd = bmarks.find(b => getBenchmarkKey(b.name) === 'Fixed Deposit');
+      const nRes = nifty ? calcBenchmarkXIRR(combined, nifty) : null;
+      const fdRes = fd ? calcBenchmarkXIRR(combined, fd) : null;
+      const nAlpha = (nRes && nRes.portXirr !== null && nRes.bmarkXirr !== null) ? (nRes.portXirr - nRes.bmarkXirr) : null;
+      const fdAlpha = (fdRes && fdRes.portXirr !== null && fdRes.bmarkXirr !== null) ? (fdRes.portXirr - fdRes.bmarkXirr) : null;
+
+      sigEl.innerHTML = `
+        <div class="insight-signal-card ${timingGap >= 2 ? 'tone-good' : (timingGap <= -2 ? 'tone-warn' : '')}">
+          <div class="insight-signal-kicker">Timing Alpha (XIRR vs NAV CAGR)</div>
+          <div class="insight-signal-title">${timingGap >= 0 ? '+' : ''}${timingGap.toFixed(1)}% ${timingGap >= 2 ? 'timing boost' : (timingGap <= -2 ? 'timing drag' : 'neutral timing')}</div>
+          <div class="insight-signal-body">Portfolio XIRR is <strong>${fmtp(xirr)}</strong> vs time-weighted NAV CAGR <strong>${fmtp(cagr)}</strong>. ${timingGap >= 0 ? 'Scaling in / buying dips improved your rupee-weighted return.' : 'Lump-sum additions near peaks trailed steady NAV compounding.'}</div>
+        </div>
+        <div class="insight-signal-card ${portSharpe !== null && portSharpe >= 1 ? 'tone-good' : (portSharpe !== null && portSharpe < 0 ? 'tone-bad' : 'tone-warn')}">
+          <div class="insight-signal-kicker">Risk &amp; Real Return</div>
+          <div class="insight-signal-title">Sharpe ${portSharpe !== null ? portSharpe.toFixed(2) : 'N/A'} · Max DD -${maxDd.toFixed(1)}%</div>
+          <div class="insight-signal-body">${realXirr !== null ? `Real XIRR after ${infl}% inflation: <strong>${fmtp(realXirr)}</strong>. ` : `Set Inflation Rate above 0% for real returns. `}NAV Volatility (ann.): <strong>${navVol.toFixed(1)}%</strong> vs Safe Rate <strong>${rfr}%</strong>.</div>
+        </div>
+        <div class="insight-signal-card ${topWeight > 65 || idlePct > 25 ? 'tone-warn' : 'tone-good'}">
+          <div class="insight-signal-kicker">Cash Drag &amp; Concentration</div>
+          <div class="insight-signal-title">${topAcc.name}: ${topWeight.toFixed(0)}% weight · ${idlePct.toFixed(1)}% cash</div>
+          <div class="insight-signal-body">Broker free cash: <strong>${fmt(brokerCash)}</strong>${extCash > 0 ? ` + External Cash Reserve: <strong>${fmt(extCash)}</strong>` : ''}. ${topWeight > 65 && invAccounts.length > 1 ? `High concentration in ${topAcc.name} (>65%).` : 'Account concentration looks balanced.'}</div>
+        </div>
+        <div class="insight-signal-card ${nAlpha !== null && nAlpha >= 0 ? 'tone-good' : (nAlpha !== null ? 'tone-warn' : '')}">
+          <div class="insight-signal-kicker">Benchmark Verdict (Identical Cashflows)</div>
+          <div class="insight-signal-title">${nAlpha !== null ? `${nAlpha >= 0 ? 'Beating' : 'Trailing'} Nifty 50 by ${nAlpha >= 0 ? '+' : ''}${nAlpha.toFixed(1)}%` : 'Insufficient overlap for Nifty'}</div>
+          <div class="insight-signal-body">${fdAlpha !== null ? `Vs Safe FD (${rfr}%): <strong>${fdAlpha >= 0 ? '+' : ''}${fdAlpha.toFixed(1)}%</strong> alpha.` : ''} ${nRes && nRes.bmarkXirr !== null ? `Nifty simulated XIRR: <strong>${fmtp(nRes.bmarkXirr)}</strong>.` : ''}</div>
+        </div>
+      `;
+
+      // Band 2: Correlation Matrix (all Investment accounts; Cash Reserve excluded)
+      buildCorrelationMatrix(invAccounts);
+
+      // Band 3: 1 concise Scorecard per Investment Account
+      scEl.innerHTML = invAccounts.map(acc => {
+        const a = acc.analytics || {};
+        const idx = DATA.accounts.indexOf(acc);
+        const col = PALETTE[idx % PALETTE.length];
+        const share = invPV > 0 ? ((a.final_total_pv || 0) / invPV * 100).toFixed(1) : '0.0';
+        const yrsA = (a.start_date && a.end_date) ? Math.max(0.01, (new Date(a.end_date) - new Date(a.start_date)) / (365.25 * 86400000)) : 0;
+        const cagrA = yrsA > 0 ? (Math.pow((a.final_nav || 100) / 100, 1 / yrsA) - 1) * 100 : 0;
+        return `<div class="insight-score-card">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+            <span style="display:inline-flex;align-items:center;gap:7px;font-weight:700;font-size:13.5px;"><span class="dot" style="background:${col}"></span>${acc.name}</span>
+            <span style="font-size:11px;color:var(--muted);">${fmt(a.final_total_pv)} · ${share}%</span>
+          </div>
+          <div class="insight-score-metrics">
+            <div><span class="lbl">XIRR</span><span class="val ${cls(a.xirr_pct)}">${fmtp(a.xirr_pct)}</span></div>
+            <div><span class="lbl">CAGR</span><span class="val">${fmtp(cagrA)}</span></div>
+            <div><span class="lbl">Max DD</span><span class="val negative">-${(a.max_drawdown_pct || 0).toFixed(1)}%</span></div>
+            <div><span class="lbl">Best Mo</span><span class="val positive">${a.best_month ? fmtp(a.best_month.monthly_return_pct) : '—'}</span></div>
+            <div><span class="lbl">Worst Mo</span><span class="val negative">${a.worst_month ? fmtp(a.worst_month.monthly_return_pct) : '—'}</span></div>
+            <div><span class="lbl">Sharpe</span><span class="val">${a.sharpe_ratio !== null && a.sharpe_ratio !== undefined ? a.sharpe_ratio.toFixed(2) : 'N/A'}</span></div>
+          </div>
+        </div>`;
+      }).join('');
+
+      _tabDirty.insights = false;
     }
 
     // ═══════════════════════════════════════════════════════════════
