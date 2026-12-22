@@ -2942,6 +2942,9 @@
       <div id="importError"
         style="color:#ff6b6b; margin-top: 16px; font-size:13px; font-weight:500; display:none; background:rgba(255,107,107,0.1); padding:12px; border-radius:8px; border:1px solid rgba(255,107,107,0.2)">
       </div>
+      <div id="welcomeRestoreWrap" style="display:none;margin-top:14px;">
+        <button type="button" class="btn" style="border-color:rgba(16,185,129,.45);color:var(--accent2);" onclick="openWelcomeRestore()">♻ Restore On-Device Snapshot (<span id="welcomeSnapCount">0</span> saved)</button>
+      </div>
     </div>
 
     <div
@@ -3463,6 +3466,34 @@
     </div>
   </div>
 
+  <!-- MODAL: SAVE AS (FILENAME & FORMAT) -->
+  <div class="modal-backdrop" id="saveAsModal" style="z-index:1000001;">
+    <div class="modal-card" style="max-width:440px;">
+      <div class="modal-head" style="margin-bottom:10px;">
+        <h3>💾 Save File As</h3>
+        <button class="modal-close" onclick="closeModal('saveAsModal')">✕</button>
+      </div>
+      <div class="form-field">
+        <label for="saveAsNameInput">File Name (without extension)</label>
+        <input type="text" id="saveAsNameInput" class="form-input" placeholder="portfolio_backup" />
+      </div>
+      <div class="form-field">
+        <label for="saveAsFormatSelect">File Type</label>
+        <select id="saveAsFormatSelect" class="form-input" onchange="onSaveAsFormatChange()">
+          <option value="json">JSON Full Backup (.json) — accounts, settings &amp; taxes</option>
+          <option value="xlsx">Excel Workbook (.xlsx) — all account sheets</option>
+        </select>
+      </div>
+      <div id="saveAsHint" style="font-size:11px;color:var(--muted);margin-bottom:12px;line-height:1.45;">
+        Exports <strong>all accounts</strong> (never filtered by active pills). Next, Finder / Save dialog opens if supported by your browser.
+      </div>
+      <div style="display:flex;justify-content:flex-end;gap:8px;">
+        <button type="button" class="btn" onclick="closeModal('saveAsModal')">Cancel</button>
+        <button type="button" class="btn btn-accent" id="btnSaveAsConfirm" onclick="confirmSaveAs()">Choose Location &amp; Save</button>
+      </div>
+    </div>
+  </div>
+
   <script>
     // ═══════════════════════════════════════════════════════════════
     //  CONSTANTS & PALETTE
@@ -3622,7 +3653,9 @@
         recalcAll();
         document.getElementById('importOverlay').style.display = 'none';
         init();
-        renderBackupHistoryUI();
+        document.querySelectorAll('#shareTabs .share-tab-btn').forEach(b => { b.style.display = ''; });
+        const sModal = document.getElementById('shareSnapshotModal');
+        if (sModal) { sModal.style.zIndex = ''; sModal.classList.remove('open'); }
         const st = document.getElementById('backupActionStatus');
         if (st) st.textContent = `✓ Restored snapshot from ${when}`;
       } catch (e) {
@@ -4393,10 +4426,14 @@
       const reader = new FileReader();
 
       if (file.name.endsWith('.json')) {
-        reader.onload = ev => {
+        reader.onload = async ev => {
           try {
-            DATA = JSON.parse(ev.target.result);
-            if (!DATA.accounts) throw new Error("Invalid structure: missing 'accounts' array");
+            const parsed = JSON.parse(ev.target.result);
+            if (!parsed.accounts) throw new Error("Invalid structure: missing 'accounts' array");
+            if (DATA && DATA.accounts && DATA.accounts.length) {
+              await saveSafetySnapshot('Pre-Import', true);
+            }
+            DATA = parsed;
             if (DATA.settings && typeof DATA.settings === 'object') {
               if (typeof DATA.settings.rfr === 'number' && Number.isFinite(DATA.settings.rfr)) settingsRFR = DATA.settings.rfr;
               if (typeof DATA.settings.inflation === 'number' && Number.isFinite(DATA.settings.inflation)) settingsInflation = DATA.settings.inflation;
@@ -4406,6 +4443,8 @@
               taxData = DATA.taxes;
               localStorage.setItem('portfolio_tax_data', JSON.stringify(taxData));
             }
+            activeAccounts = new Set(getInvestAccounts(DATA.accounts).map(a => a.name));
+            if (!activeAccounts.size && DATA.accounts.length) activeAccounts.add(DATA.accounts[0].name);
             loadSettings();
             recalcAll();
             document.getElementById('importOverlay').style.display = 'none';
@@ -4492,17 +4531,140 @@
       }
     }
 
-    function downloadJSON() {
-      if (!DATA) return;
-      const snapshot = buildExportPayload();
-      const file = new Blob([JSON.stringify(snapshot, null, 2)], { type: 'application/json' });
-      const url = URL.createObjectURL(file);
+    // Unified Save As helper (asks name & type, opens native Finder via showSaveFilePicker when available)
+    let _saveAsContext = { mode: 'data' };
+
+    function sanitizeBaseFileName(raw, fallback) {
+      const cleaned = String(raw || '').trim().replace(/\.(json|xlsx|png)$/i, '').replace(/[\/\\:*?"<>|]+/g, '_');
+      return cleaned || fallback;
+    }
+
+    async function writeBlobWithPickerOrDownload(blob, fullName, mime, ext, desc) {
+      if (window.showSaveFilePicker) {
+        try {
+          const handle = await window.showSaveFilePicker({
+            suggestedName: fullName,
+            types: [{ description: desc, accept: { [mime]: ['.' + ext] } }]
+          });
+          const writable = await handle.createWritable();
+          await writable.write(blob);
+          await writable.close();
+          return { ok: true, method: 'finder', name: handle.name || fullName };
+        } catch (e) {
+          if (e.name === 'AbortError') return { ok: false, cancelled: true };
+          console.warn('Save picker fallback to download:', e);
+        }
+      }
+      const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `portfolio_analyzer_${getLocalTodayISO()}.json`;
+      a.download = fullName;
       a.click();
       setTimeout(() => URL.revokeObjectURL(url), 1000);
-      markFileBackupDone('JSON downloaded');
+      return { ok: true, method: 'download', name: fullName };
+    }
+
+    function openSaveAsModal(defaultFormat = 'json', mode = 'data') {
+      _saveAsContext = { mode };
+      const nameInp = document.getElementById('saveAsNameInput');
+      const fmtSel = document.getElementById('saveAsFormatSelect');
+      const hint = document.getElementById('saveAsHint');
+      const btn = document.getElementById('btnSaveAsConfirm');
+      const today = getLocalTodayISO();
+
+      if (mode === 'png') {
+        fmtSel.innerHTML = `<option value="png">PNG Image (.png) — high-res snapshot</option>`;
+        fmtSel.value = 'png';
+        nameInp.value = `asset_analyzer_snapshot_${today}`;
+        if (hint) hint.innerHTML = 'Choose the image name. Native Finder / Save dialog opens if supported by your browser.';
+      } else {
+        fmtSel.innerHTML = `
+          <option value="json">JSON Full Backup (.json) — all accounts, settings &amp; taxes</option>
+          <option value="xlsx">Excel Workbook (.xlsx) — all account sheets</option>`;
+        fmtSel.value = defaultFormat === 'xlsx' ? 'xlsx' : 'json';
+        nameInp.value = defaultFormat === 'xlsx'
+          ? `asset_analyzer_full_${today}`
+          : `asset_analyzer_backup_${today}`;
+        if (hint) hint.innerHTML = 'Always exports <strong>all accounts</strong> (never filtered by active pills). Native Finder / Save dialog opens if supported by your browser.';
+      }
+      if (btn) btn.textContent = window.showSaveFilePicker ? 'Choose Location & Save' : 'Download File';
+      document.getElementById('saveAsModal').classList.add('open');
+      setTimeout(() => { nameInp.focus(); nameInp.select(); }, 50);
+    }
+
+    function onSaveAsFormatChange() {
+      const fmtSel = document.getElementById('saveAsFormatSelect');
+      const nameInp = document.getElementById('saveAsNameInput');
+      if (!fmtSel || !nameInp) return;
+      const today = getLocalTodayISO();
+      if (nameInp.value.startsWith('asset_analyzer_backup_') || nameInp.value.startsWith('asset_analyzer_full_')) {
+        nameInp.value = fmtSel.value === 'xlsx' ? `asset_analyzer_full_${today}` : `asset_analyzer_backup_${today}`;
+      }
+    }
+
+    async function confirmSaveAs() {
+      const fmtType = document.getElementById('saveAsFormatSelect').value;
+      const rawName = document.getElementById('saveAsNameInput').value;
+      const fallback = fmtType === 'png' ? `asset_analyzer_snapshot_${getLocalTodayISO()}` : `asset_analyzer_${getLocalTodayISO()}`;
+      const baseName = sanitizeBaseFileName(rawName, fallback);
+      const fullName = `${baseName}.${fmtType}`;
+      closeModal('saveAsModal');
+
+      if (fmtType === 'png') {
+        const canvas = document.getElementById('snapshotCanvas');
+        if (!canvas) return;
+        const blob = await new Promise(res => canvas.toBlob(res, 'image/png'));
+        if (!blob) return;
+        const res = await writeBlobWithPickerOrDownload(blob, fullName, 'image/png', 'png', 'PNG Image');
+        const s = document.getElementById('shareActionStatus');
+        if (s) s.textContent = res.ok ? `✓ Saved ${res.name}` : 'Save cancelled.';
+        return;
+      }
+
+      if (fmtType === 'xlsx') {
+        await writeFullExcelFile(fullName);
+        return;
+      }
+
+      if (!DATA) return;
+      const blob = new Blob([JSON.stringify(buildExportPayload(), null, 2)], { type: 'application/json' });
+      const res = await writeBlobWithPickerOrDownload(blob, fullName, 'application/json', 'json', 'Asset Analyzer JSON Backup');
+      const st = document.getElementById('backupActionStatus');
+      if (res.ok) {
+        markFileBackupDone(res.method === 'finder' ? 'saved JSON' : 'JSON downloaded');
+        if (st) st.textContent = `✓ Saved full JSON backup: ${res.name}`;
+      } else if (st) {
+        st.textContent = 'Save cancelled.';
+      }
+    }
+
+    function downloadJSON() {
+      if (!DATA) return;
+      openSaveAsModal('json', 'data');
+    }
+
+    async function refreshWelcomeRestoreShortcut() {
+      const wrap = document.getElementById('welcomeRestoreWrap');
+      const cnt = document.getElementById('welcomeSnapCount');
+      if (!wrap) return;
+      const snaps = await listSafetySnapshots();
+      if (snaps.length > 0) {
+        if (cnt) cnt.textContent = snaps.length;
+        wrap.style.display = '';
+      } else {
+        wrap.style.display = 'none';
+      }
+    }
+
+    function openWelcomeRestore() {
+      const modal = document.getElementById('shareSnapshotModal');
+      if (!modal) return;
+      modal.style.zIndex = '1000000';
+      document.querySelectorAll('#shareTabs .share-tab-btn').forEach(b => {
+        b.style.display = (b.dataset.stab === 'backup') ? '' : 'none';
+      });
+      modal.classList.add('open');
+      setShareTab('backup');
     }
 
     window.addEventListener('load', () => {
@@ -4532,6 +4694,7 @@
         document.getElementById('importOverlay').style.display = 'flex';
       }
       updateBackupReminderUI();
+      refreshWelcomeRestoreShortcut();
     });
 
     function useSampleData() {
@@ -7665,7 +7828,7 @@
             <div class="card"><div class="card-label">Total PV (${weightPct}% share)</div><div class="card-value neutral">${fmt(a.final_total_pv)}</div><div class="card-sub">Holdings: ${fmt(a.final_pv)} | Cash: ${fmt(a.final_free_cash)}</div></div>
             <div class="card"><div class="card-label">Net Deployed</div><div class="card-value neutral">${fmt(a.final_total_invested)}</div><div class="card-sub">Cost: ${fmt(a.final_invested_cost)} · ${a.num_months || acc.rows.length} mo</div></div>
             <div class="card"><div class="card-label">Total Gain</div><div class="card-value ${cls(a.final_gain_total)}">${fmt(a.final_gain_total)}</div><div class="card-sub">${fmtp(a.final_returns_pct)} · R ${fmtCompact(a.final_gain_realised)} / U ${fmtCompact(a.final_gain_unrealised)}</div></div>
-            <div class="card"><div class="card-label">XIRR &amp; Risk</div><div class="card-value ${cls(a.xirr_pct)}">${fmtp(a.xirr_pct)}</div><div class="card-sub">NAV ${fmtNav(a.final_nav)} · CAGR ${fmtp(cagr)} · DD -${(a.max_drawdown_pct || 0).toFixed(1)}% · ${sharpeBadge(a.sharpe_ratio)}</div></div>
+            <div class="card"><div class="card-label">XIRR &amp; Risk</div><div class="card-value ${cls(a.xirr_pct)}">${fmtp(a.xirr_pct)}</div><div class="card-sub">NAV ${fmtNav(a.final_nav)} · CAGR ${fmtp(cagr)} · DD -${(a.max_drawdown_pct || 0).toFixed(1)}% · Sharpe ${sharpeBadge(a.sharpe_ratio)}</div></div>
           </div>`
         : `<div class="card" style="margin-bottom:14px;padding:14px 16px;font-size:12px;color:var(--muted);">
             <strong>${acc.name}</strong> has no entries yet. Click <strong>+ Add Entry</strong> above or unlock <strong>✎ Edit Data</strong> below.
@@ -7968,7 +8131,12 @@
     // ═══════════════════════════════════════════════════════════════
     //  EXCEL EXPORT (SheetJS)
     // ═══════════════════════════════════════════════════════════════
-    async function exportExcel() {
+    function exportExcel() {
+      if (!DATA) return;
+      openSaveAsModal('xlsx', 'data');
+    }
+
+    async function writeFullExcelFile(fullName) {
       let XLSXLib;
       try { XLSXLib = await ensureSheetJS(); }
       catch (e) { alert(e.message); return; }
@@ -7976,8 +8144,9 @@
 
       // 0. README / Instructions Sheet
       const readmeData = [
-        ["PORTFOLIO ANALYZER - EXPORTED DATA"],
+        ["PORTFOLIO ANALYZER - EXPORTED DATA (FULL WORKSPACE)"],
         ["Generated on:", new Date().toLocaleString()],
+        ["Accounts Included:", DATA.accounts.length],
         [""],
         ["HOW TO USE THIS FILE:"],
         ["1. This file is 100% compatible with the Asset Analyzer tool."],
@@ -8001,9 +8170,9 @@
       ];
       XLSXLib.utils.book_append_sheet(wb, XLSXLib.utils.aoa_to_sheet(readmeData), 'README');
 
-      // 1. Per-account sheets
-      const activeSel = DATA.accounts.filter(a => activeAccounts.has(a.name) || isCashAccount(a));
-      activeSel.forEach(acc => {
+      // 1. Always export ALL accounts (never filtered by active selection)
+      const allAccs = DATA.accounts || [];
+      allAccs.forEach(acc => {
         const headers = isCashAccount(acc)
           ? ['[INPUT] Date', '[INPUT] Balance']
           : [
@@ -8012,21 +8181,21 @@
               '[CALC] Gain Total', '[CALC] Returns %', '[CALC] Monthly XIRR %', '[CALC] NAV'
             ];
         const data = isCashAccount(acc)
-          ? [headers, ...acc.rows.map(r => [r.date, r.pv])]
-          : [headers, ...acc.rows.map(r => [
+          ? [headers, ...(acc.rows || []).map(r => [r.date, r.pv])]
+          : [headers, ...(acc.rows || []).map(r => [
               r.date, r.cashflow, r.free_cash, r.invested, r.pv,
               r.total_invested, r.total_pv, r.gain_unrealised, r.gain_realised,
               r.gain_total, (r.returns_pct || 0).toFixed(2) + '%',
               r.monthly_xirr_pct !== null ? (r.monthly_xirr_pct).toFixed(2) + '%' : '—',
               (r.nav || 0).toFixed(2)
             ])];
-        XLSXLib.utils.book_append_sheet(wb, XLSXLib.utils.aoa_to_sheet(data), acc.name);
+        XLSXLib.utils.book_append_sheet(wb, XLSXLib.utils.aoa_to_sheet(data), acc.name.slice(0, 31));
       });
 
-      // 2. Summary table sheet (invested accounts only)
-      const invSel = getInvestAccounts(activeSel);
-      if (invSel.length > 0) {
-        const aggregated = calcCombinedRows(invSel);
+      // 2. Summary table sheet (all invested accounts)
+      const invAll = getInvestAccounts(allAccs).filter(a => a.rows && a.rows.length > 0);
+      if (invAll.length > 0) {
+        const aggregated = calcCombinedRows(invAll);
         const sumHdr = ['Date', 'Cashflow', 'Free Cash', 'Invested', 'PV', 'Total Invested', 'Total PV',
           'Gain Unrealised', 'Gain Realised', 'Gain Total', 'Returns %', 'NAV'];
         const sumRows = aggregated.map(r => [
@@ -8037,7 +8206,14 @@
         XLSXLib.utils.book_append_sheet(wb, XLSXLib.utils.aoa_to_sheet([sumHdr, ...sumRows]), 'Combined Summary');
       }
 
-      XLSXLib.writeFile(wb, `portfolio_export_${getLocalTodayISO()}.xlsx`);
+      const buf = XLSXLib.write(wb, { bookType: 'xlsx', type: 'array' });
+      const blob = new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+      const res = await writeBlobWithPickerOrDownload(
+        blob, fullName,
+        'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'xlsx', 'Excel Workbook'
+      );
+      const st = document.getElementById('backupActionStatus');
+      if (st) st.textContent = res.ok ? `✓ Exported full Excel (${allAccs.length} accounts): ${res.name}` : 'Export cancelled.';
     }
 
     // ═══════════════════════════════════════════════════════════════
@@ -8295,7 +8471,10 @@
       const bkStatus = document.getElementById('backupActionStatus');
       if (bkStatus) bkStatus.textContent = '';
       populateShareScopeSelect();
-      document.getElementById('shareSnapshotModal').classList.add('open');
+      document.querySelectorAll('#shareTabs .share-tab-btn').forEach(b => { b.style.display = ''; });
+      const modal = document.getElementById('shareSnapshotModal');
+      modal.style.zIndex = '';
+      modal.classList.add('open');
       setShareTab(tab);
     }
 
@@ -8683,12 +8862,7 @@
     function downloadSnapshotPNG() {
       const canvas = document.getElementById('snapshotCanvas');
       if (!canvas) return;
-      const a = document.createElement('a');
-      a.href = canvas.toDataURL('image/png');
-      a.download = _getSnapshotFileName();
-      a.click();
-      const s = document.getElementById('shareActionStatus');
-      if (s) s.textContent = '✓ Downloaded PNG';
+      openSaveAsModal('png', 'png');
     }
 
     function copySnapshotToClipboard() {
