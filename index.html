@@ -2684,7 +2684,7 @@
     /* ── UNIFIED SHARE & EXPORT MODAL ── */
     .share-tabs {
       display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
+      grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 4px;
       background: var(--bg3);
       border: 1px solid var(--border);
@@ -2868,14 +2868,15 @@
       <div class="nav-meta" id="generatedAt">—</div>
       <button class="btn" id="btnInstallApp" style="display:none;border-color:rgba(16,185,129,.45);color:var(--accent2);" onclick="triggerInstallApp()" title="Install Asset Analyzer as an offline app">📲 Install</button>
       <button class="btn btn-accent" onclick="openAddEntryModal()">+ <span class="hide-xs">Add </span>Entry</button>
-      <button class="btn" id="btnShareSnapshot" onclick="openShareSnapshotModal('png')" title="Share PNG, Text Summary, PDF Report, or manage backups &amp; Excel/JSON exports">📤 Share<span class="hide-xs"> &amp; Export</span><span id="navBackupDot" class="backup-dot" style="display:none;" title="Backup reminder: over 14 days since last JSON export"></span></button>
+      <button class="btn" id="btnShareSnapshot" onclick="openShareSnapshotModal('png')" title="Share PNG Snapshot, Summary Text, or Print/PDF Report">📤 Share</button>
+      <button class="btn nav-secondary" id="btnExportBackup" onclick="openExportBackupModal()" title="Full JSON/Excel exports, Linked Backup File &amp; On-Device Safety Snapshots">💾 Export<span id="navBackupDot" class="backup-dot" style="display:none;" title="Backup reminder: over 14 days since last JSON export"></span></button>
       <button class="btn nav-secondary" style="border-color:var(--border);" onclick="openResetConfirmModal()">🔄 New Import</button>
       <div class="nav-menu-wrap" id="navMenuWrap">
         <button type="button" class="btn" id="btnNavMenu" aria-label="More actions" onclick="toggleNavMenu(event)">☰</button>
         <div class="nav-dropdown" id="navDropdown">
           <div class="nav-dropdown-meta" id="generatedAtMobile">Updated: —</div>
           <button type="button" class="nav-dropdown-item" id="menuInstallApp" style="display:none;color:var(--accent2);" onclick="closeNavMenu();triggerInstallApp()">📲 Install App</button>
-          <button type="button" class="nav-dropdown-item" onclick="closeNavMenu();openShareSnapshotModal('backup')">💾 Backup &amp; Files (JSON / Excel)</button>
+          <button type="button" class="nav-dropdown-item" onclick="closeNavMenu();openExportBackupModal()">💾 Export &amp; Backup</button>
           <button type="button" class="nav-dropdown-item" onclick="closeNavMenu();openResetConfirmModal()">🔄 New Import (Safe Reset)</button>
         </div>
       </div>
@@ -3351,21 +3352,20 @@
     </div>
   </div>
 
-  <!-- MODAL: UNIFIED SHARE & EXPORT -->
+  <!-- MODAL: SHARE (PNG / SUMMARY TEXT / PDF REPORT) -->
   <div class="modal-backdrop" id="shareSnapshotModal">
     <div class="modal-card wide">
       <div class="modal-head" style="margin-bottom:10px;">
-        <h3>📤 Share &amp; Export</h3>
+        <h3>📤 Share Portfolio</h3>
         <button class="modal-close" onclick="closeModal('shareSnapshotModal')">✕</button>
       </div>
       <div class="share-tabs" id="shareTabs">
         <button type="button" class="share-tab-btn active" data-stab="png" onclick="setShareTab('png')">📸 PNG Snapshot</button>
         <button type="button" class="share-tab-btn" data-stab="text" onclick="setShareTab('text')">📝 Summary Text</button>
         <button type="button" class="share-tab-btn" data-stab="pdf" onclick="setShareTab('pdf')">🖨 PDF Report</button>
-        <button type="button" class="share-tab-btn" data-stab="backup" onclick="setShareTab('backup')">💾 Backup &amp; Files</button>
       </div>
 
-      <!-- Shared Scope & Mask toolbar (visible on PNG / Text / PDF) -->
+      <!-- Shared Scope & Mask toolbar -->
       <div class="snapshot-toolbar" id="shareCommonToolbar">
         <label style="display:inline-flex;align-items:center;gap:7px;cursor:pointer;font-weight:600;color:var(--text);">
           <input type="checkbox" id="shareMaskToggle" onchange="refreshActiveShareTab()" />
@@ -3416,28 +3416,39 @@
           <button type="button" class="btn btn-accent" onclick="exportPdfReport()">🖨 Print / Save as PDF</button>
         </div>
       </div>
+    </div>
+  </div>
 
-      <!-- Tab: Backup & Files -->
-      <div id="sharePane-backup" style="display:none;">
-        <div class="backup-meta-bar">
-          <span id="lastBackupStatus" style="color:var(--muted);">Last file backup: Never</span>
-          <span id="linkedFileStatus" style="color:var(--muted);font-size:11px;"></span>
-        </div>
+  <!-- MODAL: EXPORT & BACKUP (JSON / EXCEL / LINKED FILE / SNAPSHOTS) -->
+  <div class="modal-backdrop" id="exportBackupModal" style="z-index:1000000;">
+    <div class="modal-card wide" style="max-width:680px;">
+      <div class="modal-head" style="margin-bottom:10px;">
+        <h3>💾 Export &amp; Backup</h3>
+        <button class="modal-close" onclick="closeModal('exportBackupModal')">✕</button>
+      </div>
+      <div class="backup-meta-bar">
+        <span id="lastBackupStatus" style="color:var(--muted);">Last file backup: Never</span>
+        <span id="linkedFileStatus" style="color:var(--muted);font-size:11px;"></span>
+      </div>
+      <div id="exportBackupActions">
         <div class="backup-grid">
-          <button type="button" class="btn" style="justify-content:center;padding:10px;" onclick="downloadJSON()">⬇ Save State (JSON)</button>
+          <button type="button" class="btn btn-accent" style="justify-content:center;padding:10px;" onclick="downloadJSON()">⬇ Save State (JSON)</button>
           <button type="button" class="btn" style="justify-content:center;padding:10px;" onclick="exportExcel()">⬇ Export Excel (.xlsx)</button>
           <button type="button" class="btn" id="btnLinkBackupFile" style="justify-content:center;padding:10px;" onclick="saveToLinkedFile()">📁 Link &amp; Save Backup File</button>
           <button type="button" class="btn" id="btnShareBackupJson" style="justify-content:center;padding:10px;" onclick="shareBackupJSON()">📲 Send Backup via Share</button>
         </div>
-        <div style="display:flex;align-items:center;justify-content:space-between;margin:10px 0 6px;">
-          <span style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);">On-Device Safety Snapshots (IndexedDB)</span>
-          <button type="button" class="entry-mini-btn" onclick="createManualSnapshot()">+ Pin Snapshot Now</button>
+        <div style="font-size:11px;color:var(--muted);margin-bottom:10px;">
+          Both JSON and Excel always export <strong>all accounts</strong> (regardless of active Overview filter pills) and ask for filename &amp; type first.
         </div>
-        <div id="snapshotHistoryList" class="snapshot-list">
-          <div style="color:var(--muted);font-size:11.5px;padding:10px;">Loading snapshots…</div>
-        </div>
-        <div id="backupActionStatus" style="font-size:11.5px;color:var(--accent2);margin-top:8px;"></div>
       </div>
+      <div style="display:flex;align-items:center;justify-content:space-between;margin:8px 0 6px;">
+        <span style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);">On-Device Safety Snapshots (IndexedDB)</span>
+        <button type="button" class="entry-mini-btn" id="btnManualPinSnap" onclick="createManualSnapshot()">+ Pin Snapshot Now</button>
+      </div>
+      <div id="snapshotHistoryList" class="snapshot-list">
+        <div style="color:var(--muted);font-size:11.5px;padding:10px;">Loading snapshots…</div>
+      </div>
+      <div id="backupActionStatus" style="font-size:11.5px;color:var(--accent2);margin-top:8px;"></div>
     </div>
   </div>
 
@@ -3653,9 +3664,8 @@
         recalcAll();
         document.getElementById('importOverlay').style.display = 'none';
         init();
-        document.querySelectorAll('#shareTabs .share-tab-btn').forEach(b => { b.style.display = ''; });
-        const sModal = document.getElementById('shareSnapshotModal');
-        if (sModal) { sModal.style.zIndex = ''; sModal.classList.remove('open'); }
+        closeModal('exportBackupModal');
+        closeModal('shareSnapshotModal');
         const st = document.getElementById('backupActionStatus');
         if (st) st.textContent = `✓ Restored snapshot from ${when}`;
       } catch (e) {
@@ -4656,15 +4666,20 @@
       }
     }
 
+    function openExportBackupModal() {
+      const hasData = Boolean(DATA && DATA.accounts && DATA.accounts.length);
+      const act = document.getElementById('exportBackupActions');
+      const pinBtn = document.getElementById('btnManualPinSnap');
+      const st = document.getElementById('backupActionStatus');
+      if (act) act.style.display = hasData ? '' : 'none';
+      if (pinBtn) pinBtn.style.display = hasData ? '' : 'none';
+      if (st) st.textContent = '';
+      renderBackupHistoryUI();
+      document.getElementById('exportBackupModal').classList.add('open');
+    }
+
     function openWelcomeRestore() {
-      const modal = document.getElementById('shareSnapshotModal');
-      if (!modal) return;
-      modal.style.zIndex = '1000000';
-      document.querySelectorAll('#shareTabs .share-tab-btn').forEach(b => {
-        b.style.display = (b.dataset.stab === 'backup') ? '' : 'none';
-      });
-      modal.classList.add('open');
-      setShareTab('backup');
+      openExportBackupModal();
     }
 
     window.addEventListener('load', () => {
@@ -8301,22 +8316,20 @@
     }
 
     function setShareTab(tab) {
+      if (tab === 'backup') { openExportBackupModal(); return; }
       _activeShareTab = tab || 'png';
       document.querySelectorAll('#shareTabs .share-tab-btn').forEach(b => b.classList.toggle('active', b.dataset.stab === _activeShareTab));
-      ['png', 'text', 'pdf', 'backup'].forEach(t => {
+      ['png', 'text', 'pdf'].forEach(t => {
         const pane = document.getElementById(`sharePane-${t}`);
         if (pane) pane.style.display = (t === _activeShareTab) ? '' : 'none';
       });
-      const tb = document.getElementById('shareCommonToolbar');
-      if (tb) tb.style.display = (_activeShareTab === 'backup') ? 'none' : '';
       refreshActiveShareTab();
     }
 
     function refreshActiveShareTab() {
       if (_activeShareTab === 'png') renderSnapshotPreview();
       else if (_activeShareTab === 'text') renderSummaryText();
-      else if (_activeShareTab === 'pdf') renderSnapshotPreview(); // keep chart preview fresh for print view
-      else if (_activeShareTab === 'backup') renderBackupHistoryUI();
+      else if (_activeShareTab === 'pdf') renderSnapshotPreview();
     }
 
     function buildSummaryTextContent() {
