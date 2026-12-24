@@ -3281,6 +3281,104 @@
       color: var(--muted);
     }
 
+    /* ── ALLOCATION ADVISOR (IDEA-10) ── */
+    .advisor-next-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 15px;
+      margin-bottom: 12px;
+      border-radius: var(--r-md);
+      background: linear-gradient(135deg, rgba(99, 102, 241, .14), rgba(16, 185, 129, .08));
+      border: 1px solid rgba(129, 140, 248, .32);
+      font-size: 12.5px;
+      color: var(--text);
+    }
+
+    .advisor-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+
+    .advisor-card {
+      background: var(--surface-1);
+      border: 1px solid var(--border);
+      border-radius: var(--r-md);
+      padding: 14px 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .advisor-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .action-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 9px;
+      border-radius: var(--r-pill);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: .05em;
+      text-transform: uppercase;
+      white-space: nowrap;
+      border: 1px solid transparent;
+    }
+
+    .action-pill.add { background: rgba(34, 197, 94, .18); color: var(--green); border-color: rgba(34, 197, 94, .35); }
+    .action-pill.hold { background: rgba(99, 102, 241, .18); color: #a5b4fc; border-color: rgba(129, 140, 248, .35); }
+    .action-pill.trim { background: rgba(245, 158, 11, .18); color: var(--accent4); border-color: rgba(245, 158, 11, .38); }
+    .action-pill.watch { background: rgba(239, 68, 68, .18); color: var(--red); border-color: rgba(239, 68, 68, .35); }
+    .action-pill.muted { background: rgba(148, 163, 184, .14); color: var(--muted); border-color: rgba(148, 163, 184, .25); }
+
+    .advisor-reason {
+      font-size: 12.5px;
+      line-height: 1.5;
+      color: #cbd5e1;
+    }
+
+    .advisor-metrics {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 6px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+      font-size: 10px;
+    }
+
+    .advisor-metrics .lbl { color: var(--muted); display: block; text-transform: uppercase; letter-spacing: .04em; }
+    .advisor-metrics .val { font-size: 11.5px; font-weight: 700; color: var(--text); }
+
+    .exit-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 1px 7px;
+      border-radius: var(--r-pill);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: .04em;
+      text-transform: uppercase;
+      background: rgba(16, 185, 129, .14);
+      color: var(--accent2);
+      border: 1px solid rgba(16, 185, 129, .3);
+      margin-left: 5px;
+    }
+
+    .btn.mask-active {
+      border-color: rgba(245, 158, 11, .55);
+      color: var(--accent4);
+      background: rgba(245, 158, 11, .12);
+    }
+
     .insight-signal-title {
       font-size: 14px;
       font-weight: 700;
@@ -3519,6 +3617,7 @@
       <div class="nav-meta" id="generatedAt">—</div>
       <button class="btn" id="btnInstallApp" style="display:none;border-color:rgba(16,185,129,.45);color:var(--accent2);" onclick="triggerInstallApp()" title="Install Asset Analyzer as an offline app"><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>Install</button>
       <button class="btn btn-accent" onclick="openAddEntryModal()">+ <span class="hide-xs">Add </span>Entry</button>
+      <button class="btn" id="btnGlobalMask" onclick="toggleGlobalMask()" title="Hide or show monetary (₹) values across the entire app for demos"><svg class="ui-ico" id="icoGlobalMask" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg><span class="hide-xs" id="lblGlobalMask">Hide ₹</span></button>
       <button class="btn" id="btnShareSnapshot" onclick="openShareSnapshotModal('png')" title="Share PNG Snapshot, Summary Text, or Print/PDF Report"><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>Share</button>
       <button class="btn nav-secondary" id="btnExportBackup" onclick="openExportBackupModal()" title="Full JSON/Excel exports, Linked Backup File &amp; On-Device Safety Snapshots"><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>Export<span id="navBackupDot" class="backup-dot" style="display:none;" title="Backup reminder: over 14 days since last JSON export"></span></button>
       <button class="btn nav-secondary" onclick="openResetConfirmModal()"><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>New Import</button>
@@ -3527,6 +3626,7 @@
         <div class="nav-dropdown" id="navDropdown">
           <div class="nav-dropdown-meta" id="generatedAtMobile">Updated: —</div>
           <button type="button" class="nav-dropdown-item" id="menuInstallApp" style="display:none;color:var(--accent2);" onclick="closeNavMenu();triggerInstallApp()"><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> Install App</button>
+          <button type="button" class="nav-dropdown-item" onclick="closeNavMenu();toggleGlobalMask()"><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg> Toggle Hide ₹ (Demo Mode)</button>
           <button type="button" class="nav-dropdown-item" onclick="closeNavMenu();openExportBackupModal()"><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg> Export &amp; Backup</button>
           <button type="button" class="nav-dropdown-item" onclick="closeNavMenu();openResetConfirmModal()"><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg> New Import (Safe Reset)</button>
         </div>
@@ -4005,8 +4105,13 @@
       <div class="section-title">Portfolio Diagnostics <span style="font-size:10px;text-transform:none;letter-spacing:0;flex:none;">Full investment portfolio</span><span></span></div>
       <div class="insight-signals-grid" id="insightSignalsGrid"></div>
 
+      <div class="section-title">Capital Allocation Advisor <span style="font-size:10px;text-transform:none;letter-spacing:0;flex:none;">Where to invest next &middot; Watch / Trim / Drop</span><span></span></div>
+      <div id="advisorNextBar"></div>
+      <div class="advisor-grid" id="advisorCardsGrid"></div>
+      <div class="tax-section-note" style="margin:0 0 20px;">&#9432; Rule-based signal using pure time-weighted NAV CAGR, Sharpe vs Safe Rate, portfolio weight, drawdown &amp; correlation (&ge;6m history required). Informational only — check exit loads &amp; STCG/LTCG taxes before selling.</div>
+
       <div id="correlationSection" style="display:none;margin-bottom:20px;">
-        <div class="section-title">Diversification &amp; Correlation <span></span></div>
+        <div class="section-title">Diversification &amp; Correlation <span style="font-size:10px;text-transform:none;letter-spacing:0;flex:none;">Pure NAV returns (ex-cashflows)</span><span></span></div>
         <div class="corr-wrap" id="corrWrap"></div>
       </div>
 
@@ -4595,9 +4700,38 @@
       boxPadding: 5,
     };
 
-    const fmt = v => (v == null || isNaN(v)) ? '—' : '₹' + Number(v).toLocaleString('en-IN', { maximumFractionDigits: 0 });
+    let _globalMask = (() => {
+      try { return localStorage.getItem('portfolio_mask_values') === '1'; } catch (_) { return false; }
+    })();
+
+    function syncGlobalMaskUI() {
+      const btn = document.getElementById('btnGlobalMask');
+      const lbl = document.getElementById('lblGlobalMask');
+      const ico = document.getElementById('icoGlobalMask');
+      if (btn) btn.classList.toggle('mask-active', _globalMask);
+      if (lbl) lbl.textContent = _globalMask ? 'Show ₹' : 'Hide ₹';
+      if (ico) {
+        ico.innerHTML = _globalMask
+          ? '<path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/>'
+          : '<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>';
+      }
+    }
+
+    function toggleGlobalMask() {
+      _globalMask = !_globalMask;
+      try { localStorage.setItem('portfolio_mask_values', _globalMask ? '1' : '0'); } catch (_) {}
+      syncGlobalMaskUI();
+      if (DATA && DATA.accounts && DATA.accounts.length) {
+        markAllTabsDirty();
+        const curTab = document.querySelector('.tab-btn.active')?.dataset.tab || 'overview';
+        renderTabIfNeeded(curTab, true);
+      }
+    }
+
+    const fmt = v => (v == null || isNaN(v)) ? '—' : (_globalMask ? '₹••••' : '₹' + Number(v).toLocaleString('en-IN', { maximumFractionDigits: 0 }));
     const fmtCompact = v => {
       if (v == null || isNaN(v)) return '—';
+      if (_globalMask) return '₹••';
       const abs = Math.abs(v), sign = v < 0 ? '-' : '';
       if (abs >= 1e7) return sign + '₹' + (abs / 1e7).toFixed(abs >= 1e8 ? 1 : 2).replace(/\.?0+$/, '') + 'Cr';
       if (abs >= 1e5) return sign + '₹' + (abs / 1e5).toFixed(abs >= 1e6 ? 1 : 2).replace(/\.?0+$/, '') + 'L';
@@ -4613,11 +4747,11 @@
     const TIPS = {
       cashflow: "Money deposited into (positive) or withdrawn from (negative) the account this period.",
       free_cash: "Uninvested cash sitting idle in the account — not yet deployed into securities.",
-      invested: "Snapshot: current market value of invested positions, excluding free cash.",
+      invested: "Cost basis (book value) of currently held positions, excluding free cash.",
       invested_cost: "Current cost basis of the invested positions (original buy value).",
-      pv: "Portfolio Value = Invested + Free Cash at this snapshot date.",
-      total_invested: "Cumulative sum of all cashflows into the account up to this date.",
-      total_pv: "Total Portfolio Value = PV + Free Cash (running).",
+      pv: "Total Portfolio Value = Holdings Market Value + Free Cash at this snapshot date.",
+      total_invested: "Cumulative sum of all net cashflows into the account up to this date.",
+      total_pv: "Total Portfolio Value = Holdings PV + Free Cash (running).",
       gain_unrealised: "PV − Invested. Paper profit on open positions that haven't been sold.",
       gain_realised: "Invested + Free Cash − Total Invested. Profit captured from closed/sold positions.",
       gain_total: "Unrealised Gain + Realised Gain. Overall absolute profit/loss.",
@@ -4759,34 +4893,52 @@
     }
 
     function recalcRows(rawRows) {
-      let cumInvested = 0, units = null, navPrev = 100, pvPrev = null;
+      let cumInvested = 0, grossInflows = 0, units = null, navPrev = 100, pvPrev = null;
       const derived = rawRows.map((r) => {
         const cf = +r.cashflow || 0, fc = +r.free_cash || 0, inv = +r.invested || 0, pv = +r.pv || 0;
         cumInvested += cf;
+        if (cf > 0) grossInflows += cf;
         const totalPV = pv + fc;
         const gainUnreal = pv - inv;
         const gainReal = inv + fc - cumInvested;
         const gainTotal = gainUnreal + gainReal;
-        const returnsPct = cumInvested ? gainTotal / cumInvested * 100 : 0;
-        let nav;
-        if (units === null) { units = totalPV / 100; nav = 100; }
-        else { units += (navPrev > 0 ? cf / navPrev : 0); nav = units > 0 ? totalPV / units : 100; }
-        // Period-over-period monthly return (what actually happened THIS month)
+        // On net-zero / negative net-deployed (profit booked & exited), measure return on gross inflows (AUDIT-02)
+        const retDenom = cumInvested > 0.01 ? cumInvested : (grossInflows > 0 ? grossInflows : 0);
+        const returnsPct = retDenom > 0 ? (gainTotal / retDenom * 100) : 0;
+
+        let nav, isExited = false;
+        if (units === null) {
+          units = totalPV / 100;
+          nav = 100;
+        } else {
+          if (navPrev > 0) units += cf / navPrev;
+          if ((totalPV <= 0.01 && grossInflows > 0) || (units <= 1e-6 && totalPV <= 0.01 && cumInvested <= 0.01 && grossInflows > 0)) {
+            isExited = true;
+            units = Math.max(0, units);
+            nav = navPrev; // Preserve exit NAV instead of snapping back to 100.00
+          } else {
+            nav = units > 0 ? totalPV / units : navPrev;
+          }
+        }
+        // Raw PV change (includes cashflows — kept for diagnostics only)
         const monthlyReturnPct = pvPrev !== null && pvPrev > 0 ? (totalPV - pvPrev) / pvPrev * 100 : 0;
-        // NAV-based monthly change (pure time-weighted, strips cashflow distortion)
-        const navMonthlyChangePct = navPrev > 0 ? (nav - navPrev) / navPrev * 100 : 0;
+        // Pure time-weighted monthly return (strips deposit/withdrawal distortion)
+        const navMonthlyChangePct = (navPrev > 0 && !isExited) ? (nav - navPrev) / navPrev * 100 : 0;
         navPrev = nav;
         pvPrev = totalPV;
         return {
           date: r.date, epoch_ms: r.epoch_ms,
           cashflow: Math.round(cf * 100) / 100, free_cash: Math.round(fc * 100) / 100, invested: Math.round(inv * 100) / 100, pv: Math.round(pv * 100) / 100,
-          total_invested: Math.round(cumInvested * 100) / 100, total_pv: Math.round(totalPV * 100) / 100,
+          total_invested: Math.round(cumInvested * 100) / 100,
+          gross_inflows: Math.round(grossInflows * 100) / 100,
+          total_pv: Math.round(totalPV * 100) / 100,
           gain_unrealised: Math.round(gainUnreal * 100) / 100, gain_realised: Math.round(gainReal * 100) / 100,
           gain_total: Math.round(gainTotal * 100) / 100,
           returns_pct: Math.round(returnsPct * 10000) / 10000,
           monthly_return_pct: Math.round(monthlyReturnPct * 10000) / 10000,
           nav_monthly_change_pct: Math.round(navMonthlyChangePct * 10000) / 10000,
           nav: Math.round(nav * 10000) / 10000,
+          is_exited: isExited,
           monthly_xirr_pct: null // computed below
         };
       });
@@ -4798,57 +4950,44 @@
 
     function computeAnalytics(name, rows) {
       if (!rows || !rows.length) return {};
-      const pvs = rows.map(r => r.total_pv || 0);
 
-      // Use PERIODIC monthly returns (period-over-period) — mathematically correct
-      // Skip first row (it's the baseline, no previous period to compare against)
-      const periodicReturns = rows.slice(1).map(r => r.monthly_return_pct || 0);
-      const navChanges = rows.slice(1).map(r => r.nav_monthly_change_pct || 0); // NAV-based
+      // Pure time-weighted NAV series (strips deposit/withdrawal distortion!)
+      const navChanges = rows.slice(1).map(r => r.nav_monthly_change_pct || 0);
+      const navs = rows.map(r => r.nav || 100);
 
-      // Best/Worst month by actual single-month performance
+      // Best/Worst month by pure NAV performance (not deposit spikes)
       let bestIdx = 0, worstIdx = 0;
-      periodicReturns.forEach((r, i) => { if (r > periodicReturns[bestIdx]) bestIdx = i; if (r < periodicReturns[worstIdx]) worstIdx = i; });
-      const bestRow = rows[bestIdx + 1]; // +1 because periodicReturns is sliced from index 1
+      navChanges.forEach((r, i) => {
+        if (r > navChanges[bestIdx]) bestIdx = i;
+        if (r < navChanges[worstIdx]) worstIdx = i;
+      });
+      const bestRow = rows[bestIdx + 1];
       const worstRow = rows[worstIdx + 1];
 
-      // Max Drawdown on total_pv series
-      let peak = pvs[0] || 0, maxDd = 0;
-      pvs.forEach(tv => { if (tv > peak) peak = tv; const dd = peak ? (peak - tv) / peak * 100 : 0; if (dd > maxDd) maxDd = dd; });
+      // Max Drawdown on NAV series (withdrawals do NOT create fake drawdowns)
+      let peak = navs[0] || 100, maxDd = 0;
+      navs.forEach(nv => {
+        if (nv > peak) peak = nv;
+        const dd = peak > 0 ? (peak - nv) / peak * 100 : 0;
+        if (dd > maxDd) maxDd = dd;
+      });
+      const lastNavVal = navs[navs.length - 1] || 100;
+      const curDd = peak > 0 ? Math.max(0, (peak - lastNavVal) / peak * 100) : 0;
 
-      // Max consecutive negative months using periodic returns
+      // Max consecutive negative months (NAV basis)
       let maxNeg = 0, cur = 0;
-      periodicReturns.forEach(r => { cur = r < 0 ? cur + 1 : 0; if (cur > maxNeg) maxNeg = cur; });
+      navChanges.forEach(r => { cur = r < 0 ? cur + 1 : 0; if (cur > maxNeg) maxNeg = cur; });
 
-      // Avg monthly return = mean of periodic returns
-      const avgRet = periodicReturns.length ? periodicReturns.reduce((a, b) => a + b, 0) / periodicReturns.length : 0;
-
-      // Portfolio volatility = std dev of periodic PV returns (annualised × √12)
-      const variance = periodicReturns.length ? periodicReturns.reduce((a, b) => a + Math.pow(b - avgRet, 2), 0) / periodicReturns.length : 0;
-      const volMonthly = Math.sqrt(variance);
-      const volAnnualised = volMonthly * Math.sqrt(12); // annualised
-
-      // NAV-based volatility (pure time-weighted, strips cashflow distortion)
+      // Avg monthly return & volatility (pure time-weighted NAV, annualised × √12)
       const avgNavChange = navChanges.length ? navChanges.reduce((a, b) => a + b, 0) / navChanges.length : 0;
       const navVariance = navChanges.length ? navChanges.reduce((a, b) => a + Math.pow(b - avgNavChange, 2), 0) / navChanges.length : 0;
       const navVolAnnualised = Math.sqrt(navVariance) * Math.sqrt(12);
 
       const last = rows[rows.length - 1];
 
-      let xirr_pct = null;
-      if (rows.length > 1) {
-        const cf = rows.map(r => -(r.cashflow || 0)); cf[cf.length - 1] += (last.total_pv || 0);
-        const ts = rows.map(r => new Date(r.date).getTime());
-        const xnpv = rate => cf.reduce((sum, c, i) => sum + c / Math.pow(1 + rate, (ts[i] - ts[0]) / 86400000 / 365), 0);
-        const dxnpv = rate => cf.reduce((sum, c, i) => { const tf = (ts[i] - ts[0]) / 86400000 / 365; return sum - tf * c / Math.pow(1 + rate, tf + 1); }, 0);
-        let rate = 0.1;
-        for (let i = 0; i < 100; i++) {
-          const val = xnpv(rate), dval = dxnpv(rate);
-          if (dval === 0 || isNaN(val)) break;
-          const newRate = rate - val / dval;
-          if (Math.abs(newRate - rate) < 1e-6) { xirr_pct = newRate * 100; break; }
-          rate = newRate;
-        }
-      }
+      // Reuse canonical calcXIRR (Newton-Raphson + bracketed bisection fallback, 365-day Excel basis)
+      const xirrRate = rows.length > 1 ? calcXIRR(rows) : null;
+      const xirr_pct = (xirrRate !== null && Number.isFinite(xirrRate)) ? xirrRate * 100 : null;
 
       // Sharpe Ratio = (XIRR - risk_free_rate) / NAV_annualised_volatility
       const rfr = (typeof settingsRFR === 'number' && Number.isFinite(settingsRFR)) ? settingsRFR : 7;
@@ -4861,17 +5000,20 @@
         name, xirr_pct,
         start_date: rows[0].date, end_date: last.date, num_months: rows.length,
         final_total_invested: last.total_invested || 0,
+        gross_inflows: last.gross_inflows || 0,
+        is_exited: Boolean(last.is_exited),
         final_invested_cost: last.invested || 0,
         final_free_cash: last.free_cash || 0,
         final_pv: last.pv || 0, final_total_pv: last.total_pv || 0,
         final_gain_total: last.gain_total, final_gain_unrealised: last.gain_unrealised, final_gain_realised: last.gain_realised,
         final_returns_pct: last.returns_pct, final_nav: last.nav,
-        best_month: { date: bestRow ? bestRow.date : rows[0].date, monthly_return_pct: periodicReturns[bestIdx] || 0, gain_total: bestRow ? bestRow.gain_total : 0 },
-        worst_month: { date: worstRow ? worstRow.date : rows[0].date, monthly_return_pct: periodicReturns[worstIdx] || 0, gain_total: worstRow ? worstRow.gain_total : 0 },
+        best_month: { date: bestRow ? bestRow.date : rows[0].date, monthly_return_pct: navChanges[bestIdx] || 0, gain_total: bestRow ? bestRow.gain_total : 0 },
+        worst_month: { date: worstRow ? worstRow.date : rows[0].date, monthly_return_pct: navChanges[worstIdx] || 0, gain_total: worstRow ? worstRow.gain_total : 0 },
         max_drawdown_pct: Math.round(maxDd * 100) / 100,
+        current_drawdown_pct: Math.round(curDd * 100) / 100,
         max_consecutive_negative_months: maxNeg,
-        avg_monthly_return_pct: Math.round(avgRet * 100) / 100,
-        volatility_pct: Math.round(volAnnualised * 100) / 100,
+        avg_monthly_return_pct: Math.round(avgNavChange * 100) / 100,
+        volatility_pct: Math.round(navVolAnnualised * 100) / 100,
         nav_volatility_pct: Math.round(navVolAnnualised * 100) / 100,
         sharpe_ratio
       };
@@ -5505,6 +5647,7 @@
         document.getElementById('importOverlay').style.display = 'flex';
       }
       updateBackupReminderUI();
+      syncGlobalMaskUI();
       refreshWelcomeRestoreShortcut();
     });
 
@@ -6267,6 +6410,7 @@
       if (!silent) {
         const s = document.getElementById('taxSaveStatus');
         s.textContent = '✓ Saved'; setTimeout(() => s.textContent = '', 2500);
+        if (DATA && DATA.accounts && DATA.accounts.length) saveSafetySnapshot('Tax Edit', false);
       }
       buildTaxTab();
     }
@@ -6288,10 +6432,10 @@
         yearsToShow.forEach(yr => taxAddRow(yr, taxData[yr] != null ? taxData[yr] : ''));
       }
 
-      // ── Gather data ──
-      const active = DATA.accounts.filter(a => activeAccounts.has(a.name));
+      // ── Gather data (investment accounts only — never leak Cash Reserve into tax math) ──
+      const active = getInvestAccounts(DATA.accounts.filter(a => activeAccounts.has(a.name)));
       const aggregated = active.length === 1 ? active[0].rows : calcCombinedRows(active);
-      if (!aggregated.length) return;
+      if (!aggregated || !aggregated.length) return;
 
       // Build year → portfolio gain map
       const gainByYear = {};
@@ -7099,12 +7243,14 @@
         return;
       }
 
-      let totInv = 0, totInvestedCost = 0, totFC = 0, totPV = 0, totGain = 0, totRealised = 0, totUnrealised = 0;
-      let portXirr = 0, finalNav = 100, years = 0;
+      let totInv = 0, totInvestedCost = 0, totFC = 0, totPV = 0, totGain = 0, totRealised = 0, totUnrealised = 0, grossIn = 0;
+      let portXirr = 0, finalNav = 100, years = 0, isExited = false;
 
       if (active.length === 1) {
         const a = active[0].analytics;
         totInv = a.final_total_invested || 0;
+        grossIn = a.gross_inflows || 0;
+        isExited = Boolean(a.is_exited);
         totInvestedCost = a.final_invested_cost || 0;
         totFC = a.final_free_cash || 0;
         totPV = a.final_total_pv || 0;
@@ -7116,12 +7262,14 @@
         finalNav = a.final_nav || 100;
         const start = new Date(a.start_date);
         const end = new Date(a.end_date);
-        years = (end - start) / (365.25 * 24 * 3600 * 1000);
+        years = (end - start) / (365 * 24 * 3600 * 1000);
       } else {
         const aggregated = calcCombinedRows(active);
         if (aggregated.length) {
           const last = aggregated[aggregated.length - 1];
           totInv = last.total_invested || 0;
+          grossIn = last.gross_inflows || 0;
+          isExited = Boolean(last.is_exited);
           totInvestedCost = last.invested || 0;
           totFC = last.free_cash || 0;
           totPV = last.total_pv || 0;
@@ -7133,10 +7281,11 @@
           finalNav = last.nav || 100;
           const start = new Date(aggregated[0].date);
           const end = new Date(last.date);
-          years = (end - start) / (365.25 * 24 * 3600 * 1000);
+          years = (end - start) / (365 * 24 * 3600 * 1000);
         }
       }
-      const ret = totInv ? (totGain / totInv * 100) : 0;
+      const retDenom = totInv > 0.01 ? totInv : grossIn;
+      const ret = retDenom > 0 ? (totGain / retDenom * 100) : 0;
       const cagr = years > 0 ? (Math.pow(finalNav / 100, 1 / years) - 1) * 100 : 0;
 
       // Real (inflation-adjusted) metrics
@@ -7145,18 +7294,18 @@
       const realCagr = infl > 0 ? ((1 + cagr / 100) / (1 + infl / 100) - 1) * 100 : null;
       const xirrSub = realXirr !== null
         ? `MWR annualised · Real: ${fmtp(realXirr)}`
-        : 'MWR annualised';
-      const cagrSub = realCagr !== null
-        ? `CAGR: ${fmtp(cagr)} · Real: ${fmtp(realCagr)}`
-        : 'CAGR: ' + fmtp(cagr);
+        : (isExited ? 'Realised exit XIRR' : 'MWR annualised');
+      const cagrSub = isExited
+        ? `EXITED · Exit NAV (CAGR ${fmtp(cagr)})`
+        : (realCagr !== null ? `CAGR: ${fmtp(cagr)} · Real: ${fmtp(realCagr)}` : 'CAGR: ' + fmtp(cagr));
 
       document.getElementById('kpiGrid').innerHTML = [
-        kpiCard('total_invested', 'Net Cashflow (Inv)', fmt(totInv), 'overall invested', 'neutral'),
+        kpiCard('total_invested', 'Net Cashflow (Inv)', fmt(totInv), isExited ? `Fully exited · In: ${fmtCompact(grossIn)}` : 'overall invested', 'neutral'),
         kpiCard('invested', 'Invested Capital (Cost)', fmt(totInvestedCost), 'actual amount in market', 'neutral'),
-        kpiCard('pv', 'Portfolio Value (PV)', fmt(totPV), `Assets: ${fmt(totPV - totFC)} | Cash: ${fmt(totFC)}`, 'neutral'),
-        kpiCard('gain_total', 'Total Gain', fmt(totGain), `Realised: ${fmt(totRealised)} | Unrealised: ${fmt(totUnrealised)}`, cls(totGain)),
+        kpiCard('pv', 'Portfolio Value (PV)', fmt(totPV), isExited ? 'Position closed · Realised' : `Assets: ${fmt(totPV - totFC)} | Cash: ${fmt(totFC)}`, 'neutral'),
+        kpiCard('gain_total', 'Total Gain', fmt(totGain), `Realised: ${fmt(totRealised)} | Unrealised: ${fmt(totUnrealised)}${isExited ? ` (${fmtp(ret)})` : ''}`, cls(totGain)),
         kpiCard('xirr', 'Portfolio XIRR', fmtp(portXirr), xirrSub, cls(portXirr)),
-        kpiCard('nav', 'Performance (NAV)', fmtNav(finalNav), cagrSub, 'neutral'),
+        kpiCard('nav', 'Performance (NAV)', isExited ? `${fmtNav(finalNav)} <span class="exit-badge">Exited</span>` : fmtNav(finalNav), cagrSub, 'neutral'),
       ].join('');
     }
 
@@ -7176,19 +7325,21 @@
       const aggregated = [];
 
       allDates.forEach(d => {
-        let tot_cf = 0, tot_fc = 0, tot_inv = 0, tot_pv = 0, tot_unreal = 0, tot_real = 0, tot_gain = 0, tot_invested = 0;
+        let tot_cf = 0, tot_fc = 0, tot_inv = 0, tot_pv = 0, tot_unreal = 0, tot_real = 0, tot_gain = 0, tot_invested = 0, tot_gross_in = 0;
         invOnly.forEach(a => {
           let validRow = null;
           for (let r of a.rows) {
+            // AUDIT-05: sum ALL cashflows on the exact same date instead of keeping only the last row
+            if (r.date === d) tot_cf += r.cashflow || 0;
             if (r.date <= d) validRow = r;
             else break;
           }
           if (validRow) {
-            if (validRow.date === d) tot_cf += validRow.cashflow || 0;
             tot_fc += validRow.free_cash || 0;
             tot_inv += validRow.invested || 0;
             tot_pv += validRow.pv || 0;
             tot_invested += validRow.total_invested || 0;
+            tot_gross_in += validRow.gross_inflows || 0;
             tot_unreal += validRow.gain_unrealised || 0;
             tot_real += validRow.gain_realised || 0;
             tot_gain += validRow.gain_total || 0;
@@ -7196,21 +7347,33 @@
         });
 
         const tot_total_pv = tot_pv + tot_fc;
-        let c_nav = 100;
+        let c_nav = 100, is_exited = false;
         if (c_units === null) { c_units = tot_total_pv / 100; c_nav = 100; }
-        else { if (c_nav_prev > 0) c_units += tot_cf / c_nav_prev; c_nav = c_units > 0 ? tot_total_pv / c_units : 100; }
+        else {
+          if (c_nav_prev > 0) c_units += tot_cf / c_nav_prev;
+          if ((tot_total_pv <= 0.01 && tot_gross_in > 0) || (c_units <= 1e-6 && tot_total_pv <= 0.01 && tot_invested <= 0.01 && tot_gross_in > 0)) {
+            is_exited = true;
+            c_units = Math.max(0, c_units);
+            c_nav = c_nav_prev; // Preserve exit NAV instead of snapping back to 100
+          } else {
+            c_nav = c_units > 0 ? tot_total_pv / c_units : c_nav_prev;
+          }
+        }
+        const nav_monthly_change_pct = (c_nav_prev > 0 && !is_exited) ? (c_nav - c_nav_prev) / c_nav_prev * 100 : 0;
         c_nav_prev = c_nav;
 
         const monthly_return_pct = c_pv_prev !== null && c_pv_prev > 0 ? (tot_total_pv - c_pv_prev) / c_pv_prev * 100 : 0;
         c_pv_prev = tot_total_pv;
-        const returns_pct = tot_invested ? tot_gain / tot_invested * 100 : 0;
+        const retDenom = tot_invested > 0.01 ? tot_invested : (tot_gross_in > 0 ? tot_gross_in : 0);
+        const returns_pct = retDenom > 0 ? tot_gain / retDenom * 100 : 0;
 
         aggregated.push({
           date: d, cashflow: tot_cf, free_cash: tot_fc, invested: tot_inv, pv: tot_pv,
-          total_invested: tot_invested, total_pv: tot_total_pv,
+          total_invested: tot_invested, gross_inflows: tot_gross_in, total_pv: tot_total_pv,
           gain_unrealised: tot_unreal, gain_realised: tot_real, gain_total: tot_gain,
-          returns_pct, nav: c_nav,
+          returns_pct, nav: c_nav, is_exited,
           monthly_return_pct: Math.round(monthly_return_pct * 10000) / 10000,
+          nav_monthly_change_pct: Math.round(nav_monthly_change_pct * 10000) / 10000,
           monthly_xirr_pct: null
         });
       });
@@ -7631,9 +7794,9 @@
         }, instant);
       }
 
-      // 4. Monthly Returns % — AGGREGATE data (combined portfolio)
+      // 4. Monthly Returns % — Pure time-weighted NAV change (strips deposit/withdrawal spikes!)
       if (shouldRender('chartReturns')) {
-        const aggRetData = aggregated.map(r => r.monthly_return_pct ?? null);
+        const aggRetData = aggregated.map(r => r.nav_monthly_change_pct ?? null);
         const aggRetColors = aggRetData.map(v => v == null ? 'transparent' : v >= 0 ? 'rgba(34,197,94,0.75)' : 'rgba(239,68,68,0.68)');
         const aggRetBorder = aggRetData.map(v => v == null ? 'transparent' : v >= 0 ? '#22c55e' : '#ef4444');
         const retVals = aggRetData.filter(v => v != null && Math.abs(v) < 90);
@@ -7642,13 +7805,13 @@
 
         mountOrUpdateChart('chartReturns', 'bar', {
           labels: allDates,
-          datasets: [{ label: 'Monthly Return % (Combined)', data: aggRetData, backgroundColor: aggRetColors, borderColor: aggRetBorder, borderWidth: 1, borderRadius: 4, hidden: isDatasetHidden('chartReturns', 'Monthly Return % (Combined)') }]
+          datasets: [{ label: 'NAV Return % (ex-cashflows)', data: aggRetData, backgroundColor: aggRetColors, borderColor: aggRetBorder, borderWidth: 1, borderRadius: 4, hidden: isDatasetHidden('chartReturns', 'NAV Return % (ex-cashflows)') }]
         }, {
           responsive: true, maintainAspectRatio: false,
           interaction: { mode: 'index', intersect: false },
           plugins: {
             legend: getLegendConfig('chartReturns'),
-            tooltip: { ...CHART_TOOLTIP, callbacks: { label: c => ` Combined: ${fmtp(c.raw)}` } }
+            tooltip: { ...CHART_TOOLTIP, callbacks: { label: c => ` NAV Return (ex-cashflows): ${fmtp(c.raw)}` } }
           },
           scales: { ...baseScales, y: { ...baseScales.y, suggestedMin: retMin, suggestedMax: retMax, ticks: { color: '#94a3b8', callback: v => v + '%' } } }
         }, instant);
@@ -7954,7 +8117,7 @@
           <td class="${cls(a.final_gain_total)}">${fmt(a.final_gain_total)}</td>
           <td class="${cls(a.final_returns_pct)}">${fmtp(a.final_returns_pct)}</td>
           <td class="${cls(a.xirr_pct)}"><strong>${fmtp(a.xirr_pct)}</strong></td>
-          <td class="neutral">${fmtNav(a.final_nav)}</td>
+          <td class="neutral">${fmtNav(a.final_nav)}${a.is_exited ? '<span class="exit-badge">Exited</span>' : ''}</td>
           <td class="negative">-${a.max_drawdown_pct}%</td>
           <td><span class="positive">${bestRet >= 0 ? '+' : ''}${Number(bestRet).toFixed(1)}%</span> <span style="color:var(--muted)">/</span> <span class="negative">${worstRet >= 0 ? '+' : ''}${Number(worstRet).toFixed(1)}%</span></td>
           <td>${sharpeBadge(a.sharpe_ratio)}</td>
@@ -8004,34 +8167,41 @@
         return;
       }
 
-      // Max IRR for heatmap intensity scaling
+      // Max IRR for heatmap intensity scaling (skip < 180d deposits to avoid fake annualized spikes)
       const maxIrr = Math.max(1, ...cashflowRows.map(r => {
         const nav = r.nav || 100;
-        const yearsDiff = (new Date(dateNow) - new Date(r.date)) / (365.25 * 24 * 3600 * 1000);
-        if (yearsDiff <= 0) return 0;
-        return Math.min(200, Math.abs((Math.pow(navNow / nav, 1 / yearsDiff) - 1) * 100));
+        const days = (new Date(dateNow) - new Date(r.date)) / 86400000;
+        const yearsDiff = days / 365;
+        if (days < 180) return Math.abs((navNow / nav - 1) * 100);
+        return Math.min(150, Math.abs((Math.pow(navNow / nav, 1 / yearsDiff) - 1) * 100));
       }));
 
       const cells = cashflowRows.map(r => {
         const nav = r.nav || 100;
         const cf = r.cashflow || 0;
         const dStr = r.date.slice(0, 7);
-        const yearsDiff = (new Date(dateNow) - new Date(r.date)) / (365.25 * 24 * 3600 * 1000);
+        const days = (new Date(dateNow) - new Date(r.date)) / 86400000;
+        const yearsDiff = days / 365;
+        const months = Math.max(0, Math.round(days / 30.4375));
 
         if (cf > 0) {
-          const irr = yearsDiff > 0 && nav > 0 ? (Math.pow(navNow / nav, 1 / yearsDiff) - 1) * 100 : 0;
+          const isShort = days < 180;
           const navGrowth = nav > 0 ? (navNow / nav - 1) * 100 : 0;
-          const alpha = Math.min(0.9, 0.15 + (Math.abs(irr) / maxIrr) * 0.75);
-          const bg = irr >= 0 ? `rgba(34, 197, 94,${alpha})` : `rgba(239, 68, 68,${alpha})`;
-          const border = irr >= 0 ? `rgba(34, 197, 94,0.3)` : `rgba(239, 68, 68,0.3)`;
-
-          const tipHtml = `Invested: ${fmt(cf)}<br/>NAV: ${fmtNav(nav)} → ${fmtNav(navNow)}<br/>Growth: ${navGrowth.toFixed(1)}%<br/>Holding: ${Math.round(yearsDiff * 12)}m`;
+          const irr = (!isShort && nav > 0) ? (Math.pow(navNow / nav, 1 / yearsDiff) - 1) * 100 : navGrowth;
+          const metricVal = isShort ? navGrowth : irr;
+          const alpha = Math.min(0.9, 0.15 + (Math.abs(metricVal) / maxIrr) * 0.75);
+          const bg = metricVal >= 0 ? `rgba(34, 197, 94,${alpha})` : `rgba(239, 68, 68,${alpha})`;
+          const border = metricVal >= 0 ? `rgba(34, 197, 94,0.3)` : `rgba(239, 68, 68,0.3)`;
+          const cellText = isShort
+            ? `${navGrowth >= 0 ? '+' : ''}${navGrowth.toFixed(1)}%`
+            : `${irr >= 0 ? '+' : ''}${Math.round(irr)}%`;
+          const tipHtml = `Invested: ${fmt(cf)}<br/>NAV: ${fmtNav(nav)} → ${fmtNav(navNow)}<br/>Total move: ${fmtp(navGrowth)} (${months}m)${isShort ? '<br/><em>Under 6m: total move shown (not annualised)</em>' : `<br/>Timing IRR: ${fmtp(irr)} p.a.`}`;
 
           return `<div class="tranche-cell" style="background:${bg}; border-color:${border};" data-tip="${tipHtml}">
             <div class="tranche-cell-date">${dStr.split('-')[1]} '${dStr.split('-')[0].slice(2)}</div>
-            <div class="tranche-cell-irr">${(irr >= 0 ? '+' : '') + Math.round(irr)}%</div>
+            <div class="tranche-cell-irr">${cellText}</div>
             <div class="tranche-cell-amt">${fmt(cf)}</div>
-            <div class="tranche-cell-type">INVEST</div>
+            <div class="tranche-cell-type">${isShort ? `${months}M TOTAL` : 'INVEST P.A.'}</div>
           </div>`;
         } else {
           const exitDeltaPct = (nav > 0) ? ((navNow / nav - 1) * 100) : 0;
@@ -8067,7 +8237,7 @@
           <span>Net Deployed: <strong>${fmt(totalInvested)}</strong></span>
           <span>Actual Value: <strong class="${cls(totalGain)}">${fmt(totalPV)}</strong></span>
           <span>Net Gain: <strong class="${cls(totalGain)}">${fmt(totalGain)} (${fmtp(simpleRetPct)})</strong></span>
-          <span style="font-size:10px;color:var(--muted)">ⓘ INVEST = Timing IRR · EXIT = Post-exit NAV move (Saved drop vs Missed rally).</span>
+          <span style="font-size:10px;color:var(--muted)">ⓘ Deposit timing history only (&lt;6m shows total move, not annualised). For buy/trim/drop guidance, see <strong>Insights → Allocation Advisor</strong>.</span>
         </div>`;
     }
 
@@ -8096,10 +8266,10 @@
 
       const n = active.length;
 
-      // Build a shared date-keyed return map per account
+      // Build a shared date-keyed PURE NAV return map per account (strips deposit/withdrawal spikes!)
       const retMaps = active.map(acc => {
         const m = {};
-        acc.rows.slice(1).forEach(r => { m[r.date.slice(0, 7)] = r.monthly_return_pct; });
+        acc.rows.slice(1).forEach(r => { m[r.date.slice(0, 7)] = r.nav_monthly_change_pct; });
         return m;
       });
 
@@ -8299,13 +8469,15 @@
       const rows = cashflowRows.map(r => {
         const nav = r.nav || 100;
         const cf = r.cashflow || 0;
-        const yearsDiff = (new Date(dateNow) - new Date(r.date)) / (365.25 * 24 * 3600 * 1000);
-        const months = Math.round(yearsDiff * 12);
+        const days = (new Date(dateNow) - new Date(r.date)) / 86400000;
+        const yearsDiff = days / 365;
+        const months = Math.max(0, Math.round(days / 30.4375));
 
         if (cf > 0) {
-          const irrAnnual = yearsDiff > 0 && nav > 0 ? (Math.pow(navNow / nav, 1 / yearsDiff) - 1) * 100 : 0;
-          const irrCls = irrAnnual >= 0 ? 'positive' : 'negative';
-          const navGrowth = nav > 0 ? ((navNow / nav - 1) * 100).toFixed(1) : '—';
+          const isShort = days < 180;
+          const navGrowthPct = nav > 0 ? (navNow / nav - 1) * 100 : 0;
+          const irrAnnual = (!isShort && nav > 0) ? (Math.pow(navNow / nav, 1 / yearsDiff) - 1) * 100 : null;
+          const dispCls = (isShort ? navGrowthPct : irrAnnual) >= 0 ? 'positive' : 'negative';
           return `<tr>
             <td>${r.date.slice(0, 7)}</td>
             <td><span style="color:var(--accent);font-size:10px;font-weight:600;letter-spacing:.5px">INVEST</span></td>
@@ -8313,9 +8485,10 @@
             <td>${fmtNav(nav)}</td>
             <td>${fmtNav(navNow)}</td>
             <td>${months}m</td>
-            <td class="${irrCls}" title="NAV grew ${navGrowth}% total since this investment">
-              <strong>${fmtp(irrAnnual)}</strong>
-              <span style="font-size:9px;color:var(--muted);margin-left:4px">(${navGrowth}% total)</span>
+            <td class="${dispCls}" title="${isShort ? 'Under 6 months: showing unannualised total NAV move to avoid short-period distortion' : `NAV grew ${fmtp(navGrowthPct)} total since this deposit`}">
+              ${isShort
+                ? `<strong>${fmtp(navGrowthPct)}</strong><span style="font-size:10px;color:var(--muted);margin-left:4px">total (&lt;6m)</span>`
+                : `<strong>${fmtp(irrAnnual)}</strong><span style="font-size:10px;color:var(--muted);margin-left:4px">(${fmtp(navGrowthPct)} total)</span>`}
             </td>
           </tr>`;
         } else {
@@ -8399,7 +8572,7 @@
         { k: 'total_invested', label: 'Total Cashflow', tip: true }, { k: 'total_pv', label: 'Total PV', tip: true },
         { k: 'gain_unrealised', label: 'Gain Unreal.', tip: true }, { k: 'gain_realised', label: 'Gain Real.', tip: true },
         { k: 'gain_total', label: 'Gain Total', tip: true }, { k: 'returns_pct', label: 'Returns %', tip: true },
-        { k: 'monthly_xirr_pct', label: 'Running XIRR (Ann.)', tip: true }, { k: 'monthly_return_pct', label: 'Monthly Return %', tip: false }, { k: 'nav', label: 'NAV', tip: true },
+        { k: 'monthly_xirr_pct', label: 'Running XIRR (Ann.)', tip: true }, { k: 'nav_monthly_change_pct', label: 'NAV Return %', tip: false }, { k: 'nav', label: 'NAV', tip: true },
       ];
       const hdr = cols.map(c => `<th>${c.tip ? tip(c.k, c.label) : c.label}</th>`).join('');
       const body = aggregated.map(r => {
@@ -8407,7 +8580,7 @@
           const v = r[c.k];
           if (c.k === 'date') return `<td>${r.date}</td>`;
           if (c.k === 'nav') return `<td>${fmtNav(v)}</td>`;
-          if (c.k === 'returns_pct' || c.k === 'monthly_xirr_pct' || c.k === 'monthly_return_pct') return `<td class="${v >= 0 ? 'ret-pos' : 'ret-neg'}">${fmtp(v)}</td>`;
+          if (c.k === 'returns_pct' || c.k === 'monthly_xirr_pct' || c.k === 'nav_monthly_change_pct') return `<td class="${v >= 0 ? 'ret-pos' : 'ret-neg'}">${fmtp(v)}</td>`;
           const isGain = c.k.startsWith('gain');
           return `<td class="${isGain ? cls(v) : ''}">${fmt(v)}</td>`;
         });
@@ -8437,12 +8610,12 @@
         <th>Monthly Return % (avg)</th>
       </tr>`;
 
-      // Compute per-year avg monthly return
+      // Compute per-year avg pure NAV monthly return (ex-cashflows)
       const monthlyRetsByYear = {};
       aggregated.forEach(r => {
         const yr = r.date.slice(0, 4);
         if (!monthlyRetsByYear[yr]) monthlyRetsByYear[yr] = [];
-        if (r.monthly_return_pct != null) monthlyRetsByYear[yr].push(r.monthly_return_pct);
+        if (r.nav_monthly_change_pct != null) monthlyRetsByYear[yr].push(r.nav_monthly_change_pct);
       });
 
       const body = years.map(yr => {
@@ -8837,9 +9010,122 @@
     // ═══════════════════════════════════════════════════════════════
     //  INSIGHTS TAB (3-Band Rework: Diagnostics, Correlation, Scorecards)
     // ═══════════════════════════════════════════════════════════════
+    function computeAllocationAdvice(invAccounts, cashAccounts, combined, rfr) {
+      const totalInvPV = Math.max(0, invAccounts.reduce((s, a) => s + (a.analytics?.final_total_pv || 0), 0));
+      const extCash = (cashAccounts || []).reduce((s, a) => s + (a.analytics?.final_total_pv || 0), 0);
+      const brokerCash = invAccounts.reduce((s, a) => s + (a.analytics?.final_free_cash || 0), 0);
+
+      // Pairwise correlation map on pure NAV monthly changes
+      const retMaps = invAccounts.map(acc => {
+        const m = {};
+        (acc.rows || []).slice(1).forEach(r => { m[r.date.slice(0, 7)] = r.nav_monthly_change_pct; });
+        return m;
+      });
+      const allD = [...new Set(retMaps.flatMap(m => Object.keys(m)))].sort();
+      const vecs = retMaps.map(m => allD.map(d => m[d] ?? null));
+
+      // Nifty 50 simulated XIRR/CAGR for each account's holding span when available
+      const niftySeries = (typeof BENCHMARK_DATA === 'object' && BENCHMARK_DATA['Nifty 50']) ? BENCHMARK_DATA['Nifty 50'] : null;
+
+      const items = invAccounts.map((acc, i) => {
+        const a = acc.analytics || {};
+        const rows = acc.rows || [];
+        const days = rows.length > 1 ? (new Date(rows[rows.length - 1].date) - new Date(rows[0].date)) / 86400000 : 0;
+        const yrs = days / 365;
+        const cagr = yrs > 0 ? (Math.pow((a.final_nav || 100) / 100, 1 / yrs) - 1) * 100 : 0;
+        const weight = totalInvPV > 0 ? ((a.final_total_pv || 0) / totalInvPV * 100) : 0;
+        const sharpe = a.sharpe_ratio;
+        const curDd = a.current_drawdown_pct || 0;
+
+        // Average & max correlation vs other active investment accounts
+        let maxCorr = null, maxCorrName = null, corrSum = 0, corrCnt = 0;
+        invAccounts.forEach((other, j) => {
+          if (i === j || other.analytics?.is_exited) return;
+          const r = pearsonCorr(vecs[i], vecs[j]);
+          if (r !== null) {
+            corrSum += r; corrCnt++;
+            if (maxCorr === null || r > maxCorr) { maxCorr = r; maxCorrName = other.name; }
+          }
+        });
+        const avgCorr = corrCnt > 0 ? corrSum / corrCnt : null;
+
+        // Matching Nifty CAGR over same month span
+        let niftyCagr = null;
+        if (niftySeries && rows.length > 1 && yrs > 0) {
+          const n0 = niftySeries[rows[0].date.slice(0, 7)];
+          const n1 = niftySeries[rows[rows.length - 1].date.slice(0, 7)];
+          if (n0 > 0 && n1 > 0) niftyCagr = (Math.pow(n1 / n0, 1 / yrs) - 1) * 100;
+        }
+        const alphaVsNifty = niftyCagr !== null ? (cagr - niftyCagr) : null;
+
+        let action = 'HOLD', badgeCls = 'hold', priorityScore = 0;
+        const reasons = [];
+
+        if (a.is_exited) {
+          action = 'EXITED'; badgeCls = 'muted'; priorityScore = -10;
+          reasons.push(`Position closed with ${fmtp(a.final_returns_pct)} realised return (Exit NAV ${fmtNav(a.final_nav)}). Archive or redeploy proceeds.`);
+        } else if (rows.length < 4 || days < 180) {
+          action = 'TOO EARLY'; badgeCls = 'muted'; priorityScore = 0;
+          reasons.push(`Only ${Math.max(1, Math.round(days / 30.44))}m of history — wait until ≥6 months before judging or dropping.`);
+        } else {
+          // Score purely on risk-adjusted NAV return, benchmark alpha, weight & diversification
+          if (sharpe !== null && sharpe >= 1) priorityScore += 2;
+          else if (sharpe !== null && sharpe >= 0.4) priorityScore += 1;
+          else if (sharpe !== null && sharpe < 0) priorityScore -= 2;
+
+          if (cagr > rfr + 3) priorityScore += 1.5;
+          else if (cagr < rfr) priorityScore -= 2;
+
+          if (alphaVsNifty !== null) {
+            if (alphaVsNifty >= 2) priorityScore += 1;
+            else if (alphaVsNifty <= -4) priorityScore -= 1.5;
+          }
+          if (avgCorr !== null && avgCorr < 0.5) priorityScore += 0.5;
+          if (invAccounts.length > 1 && weight > 60) priorityScore -= 1.5;
+          else if (invAccounts.length > 1 && weight < 20) priorityScore += 0.75;
+
+          const otherHigherSharpe = invAccounts.some((o, j) =>
+            j !== i && !o.analytics?.is_exited && (o.analytics?.sharpe_ratio ?? -99) > (sharpe ?? -99) + 0.3
+          );
+
+          if ((cagr < rfr && (sharpe === null || sharpe < 0.25)) || (alphaVsNifty !== null && alphaVsNifty <= -6 && cagr < rfr + 2)) {
+            action = 'WATCH / REVIEW DROP'; badgeCls = 'watch';
+            reasons.push(`Trailing Safe Rate (${rfr}%): NAV CAGR is ${fmtp(cagr)}${alphaVsNifty !== null ? ` (${fmtp(alphaVsNifty)} vs Nifty)` : ''} with Sharpe ${sharpe !== null ? sharpe.toFixed(2) : 'N/A'}.`);
+            reasons.push('Pause new inflows and review thesis (check STCG/LTCG & exit load before dropping).');
+          } else if (invAccounts.length > 1 && weight > 62) {
+            action = 'TRIM / REBALANCE'; badgeCls = 'trim';
+            reasons.push(`Concentration risk: holds ${weight.toFixed(0)}% of invested portfolio (>62%). Direct fresh cash into other strong, lower-weight accounts.`);
+          } else if (maxCorr !== null && maxCorr >= 0.82 && otherHigherSharpe) {
+            action = 'TRIM / REBALANCE'; badgeCls = 'trim';
+            reasons.push(`High overlap (r=${maxCorr.toFixed(2)}) with stronger-Sharpe account ${maxCorrName}. Consolidating simplifies tracking without losing diversification.`);
+          } else if (priorityScore >= 2.25 && weight <= 55) {
+            action = 'ADD'; badgeCls = 'add';
+            reasons.push(`Beating Safe Rate (${fmtp(cagr)} CAGR vs ${rfr}%) with Sharpe ${sharpe !== null ? sharpe.toFixed(2) : 'N/A'}${avgCorr !== null && avgCorr < 0.5 ? ' and low correlation' : ''}.`);
+            if (curDd >= 10) reasons.push(`Currently ${curDd.toFixed(1)}% below NAV peak — favourable dip entry if thesis is intact.`);
+          } else {
+            action = 'HOLD'; badgeCls = 'hold';
+            reasons.push(`Steady contributor: ${fmtp(cagr)} NAV CAGR, ${weight.toFixed(0)}% weight${alphaVsNifty !== null ? `, ${fmtp(alphaVsNifty)} vs Nifty` : ''}. Maintain existing holdings.`);
+          }
+        }
+
+        return { acc, a, cagr, weight, sharpe, curDd, avgCorr, alphaVsNifty, action, badgeCls, priorityScore, reasons };
+      });
+
+      const addList = items.filter(x => x.action === 'ADD').sort((x, y) => y.priorityScore - x.priorityScore);
+      const totalAddScore = addList.reduce((s, x) => s + Math.max(1, x.priorityScore), 0);
+      addList.forEach(x => {
+        x.allocShare = totalAddScore > 0 ? Math.round((Math.max(1, x.priorityScore) / totalAddScore) * 100) : Math.round(100 / addList.length);
+      });
+
+      const deployableCash = brokerCash + extCash;
+      return { items, addList, deployableCash };
+    }
+
     function buildInsights() {
       const sigEl = document.getElementById('insightSignalsGrid');
       const scEl = document.getElementById('insightScorecards');
+      const advBar = document.getElementById('advisorNextBar');
+      const advGrid = document.getElementById('advisorCardsGrid');
       if (!sigEl || !scEl) return;
 
       const invAccounts = getInvestAccounts(DATA.accounts).filter(a => a.rows && a.rows.length > 0);
@@ -8847,6 +9133,8 @@
 
       if (!invAccounts.length) {
         sigEl.innerHTML = `<div class="insight-signal-card"><div class="insight-signal-title">No investment data yet</div><div class="insight-signal-body">Add or import at least one investment account to unlock portfolio diagnostics.</div></div>`;
+        if (advBar) advBar.innerHTML = '';
+        if (advGrid) advGrid.innerHTML = '';
         scEl.innerHTML = '';
         buildCorrelationMatrix([]);
         _tabDirty.insights = false;
@@ -8855,7 +9143,7 @@
 
       const combined = calcCombinedRows(invAccounts);
       const last = combined[combined.length - 1];
-      const yrs = combined.length > 1 ? Math.max(0.01, (new Date(last.date) - new Date(combined[0].date)) / (365.25 * 86400000)) : 0;
+      const yrs = combined.length > 1 ? Math.max(0.01, (new Date(last.date) - new Date(combined[0].date)) / (365 * 86400000)) : 0;
       const cagr = yrs > 0 ? (Math.pow((last.nav || 100) / 100, 1 / yrs) - 1) * 100 : 0;
       const xirr = last.monthly_xirr_pct ?? cagr;
       const timingGap = xirr - cagr;
@@ -8912,21 +9200,55 @@
         </div>
       `;
 
-      // Band 2: Correlation Matrix (all Investment accounts; Cash Reserve excluded)
+      // Band 2: Actionable Capital Allocation Advisor (IDEA-10)
+      if (advBar && advGrid) {
+        const advice = computeAllocationAdvice(invAccounts, cashAccounts, combined, rfr);
+        if (advice.addList.length) {
+          const splitText = advice.addList.map(x => `<strong>${x.acc.name}</strong> (${x.allocShare}%)`).join(' · ');
+          advBar.innerHTML = `<div class="advisor-next-bar">
+            <div><span style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--green);margin-right:8px;">Next Rupee Split</span>${splitText}</div>
+            ${advice.deployableCash > 0 ? `<div style="font-size:11.5px;color:var(--muted);">Idle cash / reserve: <strong style="color:var(--text);">${fmt(advice.deployableCash)}</strong></div>` : ''}
+          </div>`;
+        } else {
+          advBar.innerHTML = `<div class="advisor-next-bar">
+            <div><span style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--accent4);margin-right:8px;">Action</span>No clear <strong>ADD</strong> standouts yet — hold cash or diversify into a low-cost index beating ${rfr}% Safe Rate.</div>
+          </div>`;
+        }
+
+        advGrid.innerHTML = advice.items.map(x => {
+          const idx = DATA.accounts.indexOf(x.acc);
+          const col = PALETTE[idx % PALETTE.length];
+          return `<div class="advisor-card">
+            <div class="advisor-head">
+              <span style="display:inline-flex;align-items:center;gap:7px;font-weight:700;font-size:14px;"><span class="dot" style="background:${col}"></span>${x.acc.name}</span>
+              <span class="action-pill ${x.badgeCls}">${x.action}${x.allocShare ? ` · ${x.allocShare}%` : ''}</span>
+            </div>
+            <div class="advisor-reason">${x.reasons.join(' ')}</div>
+            <div class="advisor-metrics">
+              <div><span class="lbl">NAV CAGR</span><span class="val ${cls(x.cagr)}">${fmtp(x.cagr)}</span></div>
+              <div><span class="lbl">Sharpe</span><span class="val">${x.sharpe !== null && x.sharpe !== undefined ? x.sharpe.toFixed(2) : 'N/A'}</span></div>
+              <div><span class="lbl">Weight</span><span class="val">${x.weight.toFixed(0)}%</span></div>
+              <div><span class="lbl">Avg Corr</span><span class="val">${x.avgCorr !== null ? x.avgCorr.toFixed(2) : '—'}</span></div>
+            </div>
+          </div>`;
+        }).join('');
+      }
+
+      // Band 3: Correlation Matrix (pure NAV returns; Cash Reserve excluded)
       buildCorrelationMatrix(invAccounts);
 
-      // Band 3: 1 concise Scorecard per Investment Account
+      // Band 4: 1 concise Scorecard per Investment Account
       scEl.innerHTML = invAccounts.map(acc => {
         const a = acc.analytics || {};
         const idx = DATA.accounts.indexOf(acc);
         const col = PALETTE[idx % PALETTE.length];
         const share = invPV > 0 ? ((a.final_total_pv || 0) / invPV * 100).toFixed(1) : '0.0';
-        const yrsA = (a.start_date && a.end_date) ? Math.max(0.01, (new Date(a.end_date) - new Date(a.start_date)) / (365.25 * 86400000)) : 0;
+        const yrsA = (a.start_date && a.end_date) ? Math.max(0.01, (new Date(a.end_date) - new Date(a.start_date)) / (365 * 86400000)) : 0;
         const cagrA = yrsA > 0 ? (Math.pow((a.final_nav || 100) / 100, 1 / yrsA) - 1) * 100 : 0;
         return `<div class="insight-score-card">
           <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
-            <span style="display:inline-flex;align-items:center;gap:7px;font-weight:700;font-size:13.5px;"><span class="dot" style="background:${col}"></span>${acc.name}</span>
-            <span style="font-size:11px;color:var(--muted);">${fmt(a.final_total_pv)} · ${share}%</span>
+            <span style="display:inline-flex;align-items:center;gap:7px;font-weight:700;font-size:14px;"><span class="dot" style="background:${col}"></span>${acc.name}${a.is_exited ? '<span class="exit-badge">Exited</span>' : ''}</span>
+            <span style="font-size:11.5px;color:var(--muted);">${fmt(a.final_total_pv)} · ${share}%</span>
           </div>
           <div class="insight-score-metrics">
             <div><span class="lbl">XIRR</span><span class="val ${cls(a.xirr_pct)}">${fmtp(a.xirr_pct)}</span></div>
@@ -9283,6 +9605,8 @@
       const bkStatus = document.getElementById('backupActionStatus');
       if (bkStatus) bkStatus.textContent = '';
       populateShareScopeSelect();
+      const maskCb = document.getElementById('shareMaskToggle');
+      if (maskCb) maskCb.checked = _globalMask;
       document.querySelectorAll('#shareTabs .share-tab-btn').forEach(b => { b.style.display = ''; });
       const modal = document.getElementById('shareSnapshotModal');
       modal.style.zIndex = '';
