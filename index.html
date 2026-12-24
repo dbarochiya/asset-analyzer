@@ -1299,35 +1299,49 @@
       gap: 7px;
       width: fit-content;
       max-width: 100%;
-      padding: 5px 12px;
+      padding: 6px 13px;
       border-radius: var(--r-pill);
-      font-size: 11.5px;
-      font-weight: 600;
-      color: #34d399;
-      background: rgba(16, 185, 129, .1);
-      border: 1px solid rgba(16, 185, 129, .26);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      color: #6ee7b7;
+      background: rgba(16, 185, 129, .14);
+      border: 1px solid rgba(16, 185, 129, .38);
+      box-shadow: 0 0 22px rgba(16, 185, 129, .14);
+    }
+
+    .local-live-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #10b981;
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, .24);
+      flex-shrink: 0;
     }
 
     .import-headline {
-      font-size: clamp(24px, 3vw, 28px);
+      font-size: clamp(30px, 4vw, 40px);
       font-weight: 700;
-      letter-spacing: -.03em;
-      line-height: 1.15;
-      color: var(--text);
+      letter-spacing: -.038em;
+      line-height: 1.07;
+      color: #ffffff;
     }
 
     .import-headline-grad {
-      background: linear-gradient(135deg, #818cf8, #34d399);
+      background: linear-gradient(135deg, #818cf8 0%, #34d399 100%);
       -webkit-background-clip: text;
       background-clip: text;
       -webkit-text-fill-color: transparent;
     }
 
     .import-subtitle {
-      font-size: 12.5px;
-      line-height: 1.6;
-      color: var(--muted);
-      margin-top: 10px;
+      font-size: 14px;
+      line-height: 1.5;
+      color: #cbd5e1;
+      margin-top: 12px;
+      max-width: 38ch;
+      font-weight: 500;
     }
 
     .import-badges {
@@ -1337,13 +1351,13 @@
     }
 
     .import-badge-chip {
-      padding: 4px 10px;
-      border-radius: var(--r-sm);
+      padding: 5px 11px;
+      border-radius: var(--r-pill);
       background: var(--surface-1);
-      border: 1px solid var(--border);
+      border: 1px solid var(--border-strong);
       font-size: 11.5px;
-      font-weight: 500;
-      color: #cbd5e1;
+      font-weight: 600;
+      color: #e2e8f0;
     }
 
     .import-unlock-card {
@@ -3954,7 +3968,7 @@
             </defs>
           </svg>
           <span class="import-studio-title">Asset Analyzer</span>
-          <span class="import-studio-badge">Import Studio</span>
+          <span class="import-studio-badge" style="color:#6ee7b7;background:rgba(16,185,129,.14);border-color:rgba(16,185,129,.35);">100% Local</span>
         </div>
         <button type="button" class="btn" id="importBackBtn" onclick="closeImportOverlay()">
           <svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
@@ -3966,19 +3980,19 @@
         <!-- Left Column: Brand Identity, Preview & 3-Step Trajectory -->
         <div class="import-intro-col">
           <div class="import-privacy-pill">
-            <svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-            100% Private · Stored Only in Your Browser
+            <span class="local-live-dot"></span>
+            Zero Servers · Zero Logins · Stays On Device
           </div>
 
           <div>
-            <h1 class="import-headline">A simple way to track<br><span class="import-headline-grad">every asset you own.</span></h1>
-            <p class="import-subtitle">Stocks, mutual funds, gold, FD, or cash reserves — keep all your accounts in one clean monthly view with true XIRR, MF-style NAV, benchmarks, and tax drag. No logins, no spreadsheets breaking.</p>
+            <h1 class="import-headline">Track every asset.<br><span class="import-headline-grad">Keep every byte local.</span></h1>
+            <p class="import-subtitle">Real XIRR, NAV &amp; benchmarks — running strictly inside your browser.</p>
           </div>
 
           <div class="import-badges">
-            <span class="import-badge-chip">Stocks · MFs · Gold · Cash</span>
-            <span class="import-badge-chip">True XIRR &amp; NAV</span>
-            <span class="import-badge-chip">Works Offline (PWA)</span>
+            <span class="import-badge-chip">No Cloud Upload</span>
+            <span class="import-badge-chip">Multi-Profile</span>
+            <span class="import-badge-chip">Offline PWA</span>
           </div>
 
           <div class="import-unlock-card">
@@ -4018,19 +4032,19 @@
           </div>
 
           <div class="import-steps-strip">
-            <span class="import-step-item"><span class="import-step-num">1</span>Add accounts</span>
+            <span class="import-step-item"><span class="import-step-num">1</span>Add</span>
             <span style="color:#475569;">→</span>
             <span class="import-step-item"><span class="import-step-num">2</span>Update monthly</span>
             <span style="color:#475569;">→</span>
-            <span class="import-step-item"><span class="import-step-num final">3</span>Track real growth</span>
+            <span class="import-step-item"><span class="import-step-num final">3</span>Know your alpha</span>
           </div>
         </div>
 
         <!-- Right Column: Clear First-Time / Returning Decision Flow -->
         <div class="import-flow-col">
           <div class="import-flow-header">
-            <span id="importFlowHeading" class="import-flow-heading">New here? Start in 1 click</span>
-            <span id="importFlowSub" class="import-flow-sub">Zero signup required</span>
+            <span id="importFlowHeading" class="import-flow-heading">Pick your start</span>
+            <span id="importFlowSub" class="import-flow-sub">Nothing uploaded — ever</span>
           </div>
 
           <!-- 1. Hero CTA: Try Live Demo First -->
@@ -4041,20 +4055,20 @@
               </div>
               <div style="min-width:0;">
                 <div class="import-card-title-row">
-                  <span class="import-card-title">Try Live Demo First</span>
+                  <span class="import-card-title">Try Live Demo</span>
                   <span class="import-rec-badge">Recommended</span>
                 </div>
-                <p class="import-card-desc">Explore charts, XIRR, benchmarks &amp; insights with 2 sample accounts — safe to click around.</p>
+                <p class="import-card-desc">Explore 2 sample accounts — zero setup.</p>
               </div>
             </div>
             <button type="button" id="btnTrySample" class="import-cta-primary" onclick="useSampleData(this)">
-              <span class="btn-lbl">Open Demo</span>
+              <span class="btn-lbl">Launch Demo</span>
               <svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
             </button>
           </div>
 
           <div class="import-flow-divider">
-            <span id="importDividerLabel">Or track your own assets</span>
+            <span id="importDividerLabel">Or use your own</span>
           </div>
 
           <!-- 2. Start Fresh (No Excel Needed) -->
@@ -4064,11 +4078,11 @@
                 <svg class="ui-ico-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M12 9v6M9 12h6"/></svg>
               </div>
               <div style="min-width:0;">
-                <div class="import-card-title">Start Fresh <span style="font-size:11.5px;font-weight:500;color:#34d399;margin-left:4px;">· No Excel needed</span></div>
-                <div class="import-start-meta">Create account → Enter monthly value → Auto-calculates XIRR &amp; NAV</div>
+                <div class="import-card-title">Start Fresh <span style="font-size:11.5px;font-weight:600;color:#34d399;margin-left:4px;">· No Excel</span></div>
+                <div class="import-start-meta">Add account → Monthly value → Done.</div>
               </div>
             </div>
-            <span class="import-start-action">Create →</span>
+            <span class="import-start-action">Start →</span>
           </button>
 
           <!-- 3. Import Excel / JSON Dropzone + inline Template + collapsible guide -->
@@ -4079,19 +4093,19 @@
                   <svg class="ui-ico-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
                 </div>
                 <div style="min-width:0;">
-                  <div class="import-card-title">Import Excel (.xlsx) or JSON Backup</div>
-                  <div class="import-start-meta">Already have a sheet or backup? Drop it here to continue.</div>
+                  <div class="import-card-title">Import Backup or Sheet</div>
+                  <div class="import-start-meta">Drop <code>.json</code> or <code>.xlsx</code> — stays local.</div>
                 </div>
               </div>
-              <span class="import-browse-pill">Browse File</span>
+              <span class="import-browse-pill">Browse</span>
             </div>
             <div class="import-drop-foot">
               <button type="button" class="import-inline-link amber" onclick="event.stopPropagation();downloadSampleExcel()">
                 <svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/><path d="M15 13v5M12.5 15.5l2.5 2.5 2.5-2.5"/></svg>
-                Download Blank Excel Template
+                Blank Excel Template
               </button>
               <button type="button" class="import-inline-link" onclick="event.stopPropagation();toggleImportGuide()">
-                Column guide <span id="importGuideArrow">▾</span>
+                Format <span id="importGuideArrow">▾</span>
               </button>
             </div>
             <div id="importGuideBody" class="import-guide-body" onclick="event.stopPropagation()">
@@ -4596,7 +4610,7 @@
   <div class="modal-backdrop" id="dataHubModal" style="z-index:1000000;">
     <div class="modal-card wide" style="max-width:660px;">
       <div class="modal-head" style="margin-bottom:10px;">
-        <h3 style="display:inline-flex;align-items:center;gap:7px;"><svg class="ui-ico" style="width:15px;height:15px;color:var(--accent2);vertical-align:0;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>Data &amp; Backups <span id="dataHubPortfolioTag" class="snapshot-pf-tag">My Portfolio</span></h3>
+        <h3 style="display:inline-flex;align-items:center;gap:7px;flex-wrap:wrap;"><svg class="ui-ico" style="width:15px;height:15px;color:var(--accent2);vertical-align:0;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>Data <span id="dataHubPortfolioTag" class="snapshot-pf-tag">My Portfolio</span><span style="font-size:10px;font-weight:700;padding:1px 7px;border-radius:999px;background:rgba(16,185,129,.14);color:#6ee7b7;border:1px solid rgba(16,185,129,.3);letter-spacing:.05em;text-transform:uppercase;">Local Only</span></h3>
         <button class="modal-close" onclick="closeModal('dataHubModal')">✕</button>
       </div>
 
@@ -4615,17 +4629,17 @@
         <div id="exportBackupActions">
           <div class="backup-primary-grid">
             <button type="button" class="backup-choice-btn primary" onclick="saveBackupJSONDirect()">
-              <span class="backup-choice-title"><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>Save Full Backup (.json)</span>
-              <span class="backup-choice-desc" id="backupJsonDesc">Best for restoring everything — all accounts, settings &amp; taxes. Opens Save dialog pre-named for this portfolio.</span>
+              <span class="backup-choice-title"><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>Save Backup (.json)</span>
+              <span class="backup-choice-desc" id="backupJsonDesc">Full restore file — accounts, settings &amp; taxes.</span>
             </button>
             <button type="button" class="backup-choice-btn" onclick="exportExcelDirect()">
-              <span class="backup-choice-title"><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>Export Spreadsheet (.xlsx)</span>
-              <span class="backup-choice-desc">One sheet per account plus Combined Summary — handy for viewing or editing in Excel.</span>
+              <span class="backup-choice-title"><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>Export Excel (.xlsx)</span>
+              <span class="backup-choice-desc">One sheet per account for spreadsheets.</span>
             </button>
           </div>
           <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
-            <span style="font-size:11.5px;color:var(--muted);">Changes auto-save inside this browser. Download <strong>.json</strong> when finishing edits for off-device safety.</span>
-            <button type="button" class="btn" id="btnShareBackupJson" style="display:none;" onclick="shareBackupJSON()">Send Backup</button>
+            <span style="font-size:11.5px;color:var(--muted);">Auto-saved locally · Export <strong>.json</strong> for off-device backup.</span>
+            <button type="button" class="btn" id="btnShareBackupJson" style="display:none;" onclick="shareBackupJSON()">Send</button>
           </div>
         </div>
         <div id="backupActionStatus" style="font-size:11.5px;color:var(--accent2);margin-top:10px;"></div>
@@ -4635,9 +4649,9 @@
       <div id="dataPane-import" style="display:none;">
         <div id="hubDropzone" class="hub-dropzone" onclick="document.getElementById('hubFileUpload').click()">
           <svg class="ui-ico-lg" style="color:#a5b4fc;width:24px;height:24px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-          <div style="font-size:14px;font-weight:700;color:var(--text);">Drop a .json backup or .xlsx sheet</div>
-          <div style="font-size:11.5px;color:var(--muted);">Nothing changes until you preview the file and pick what to do.</div>
-          <span class="import-browse-pill" style="margin-top:4px;">Choose File</span>
+          <div style="font-size:14px;font-weight:700;color:var(--text);">Drop .json or .xlsx</div>
+          <div style="font-size:11.5px;color:var(--muted);">Preview first — stays local, nothing overwritten.</div>
+          <span class="import-browse-pill" style="margin-top:4px;">Browse</span>
           <input type="file" id="hubFileUpload" accept=".xlsx, .xls, .json" style="display:none;">
         </div>
         <div id="hubImportError" class="import-error" style="margin-top:10px;"></div>
@@ -4651,7 +4665,7 @@
       <!-- TAB 3: HISTORY (SCOPED PER PORTFOLIO) -->
       <div id="dataPane-history" style="display:none;">
         <div style="font-size:11.5px;color:var(--muted);line-height:1.45;margin-bottom:10px;">
-          <strong>Auto</strong> = saved before edits (up to 10/portfolio) · <strong>Pinned</strong> = protected checkpoints (up to 5/portfolio). Stored only in this browser — save a <code>.json</code> file for off-device safety.
+          Local browser undo · <strong>10 auto</strong> + <strong>5 pinned</strong> per portfolio. Save <code>.json</code> for off-device copies.
         </div>
         <div class="history-toolbar">
           <div style="display:inline-flex;align-items:center;gap:6px;">
@@ -6521,9 +6535,9 @@
       const heading = document.getElementById('importFlowHeading');
       const sub = document.getElementById('importFlowSub');
       const divLbl = document.getElementById('importDividerLabel');
-      if (heading) heading.textContent = hasData ? 'Switch or restore portfolio' : 'New here? Start in 1 click';
-      if (sub) sub.textContent = hasData ? 'Active data stays safe' : 'Zero signup required';
-      if (divLbl) divLbl.textContent = hasData ? 'Or start a new view' : 'Or track your own assets';
+      if (heading) heading.textContent = hasData ? 'Switch or restore' : 'Pick your start';
+      if (sub) sub.textContent = hasData ? 'Existing portfolios stay local & safe' : 'Nothing uploaded — ever';
+      if (divLbl) divLbl.textContent = hasData ? 'Or start fresh' : 'Or use your own';
     }
 
     function closeImportOverlay() {
