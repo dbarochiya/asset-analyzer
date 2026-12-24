@@ -3538,6 +3538,300 @@
       margin-left: 2px;
     }
 
+    /* ── MULTI-PORTFOLIO SWITCHER & UNIFIED DATA HUB ── */
+    .nav-left-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .pf-menu-wrap {
+      position: relative;
+      display: inline-flex;
+      flex-shrink: 1;
+      min-width: 0;
+    }
+
+    .pf-switcher-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: var(--r-pill);
+      border: 1px solid var(--border-strong);
+      background: var(--surface-1);
+      color: var(--text);
+      font-size: 12.5px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      max-width: 175px;
+      white-space: nowrap;
+      transition: background .16s, border-color .16s;
+    }
+
+    .pf-switcher-btn:hover {
+      background: var(--surface-2);
+      border-color: var(--accent);
+    }
+
+    .pf-switcher-name {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .pf-dropdown {
+      display: none;
+      position: absolute;
+      top: calc(100% + 6px);
+      left: 0;
+      min-width: 245px;
+      background: var(--surface-1);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--r-md);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, .55);
+      padding: 6px;
+      z-index: 120;
+    }
+
+    .pf-dropdown.open {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .pf-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      width: 100%;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text);
+      padding: 8px 10px;
+      border-radius: var(--r-sm);
+      font-size: 12.5px;
+      font-family: inherit;
+      text-align: left;
+      cursor: pointer;
+      transition: background .14s;
+    }
+
+    .pf-item:hover {
+      background: var(--surface-2);
+    }
+
+    .pf-item.active {
+      background: rgba(99, 102, 241, .16);
+      border-color: rgba(129, 140, 248, .35);
+    }
+
+    .pf-item-meta {
+      font-size: 10px;
+      color: var(--muted);
+      display: block;
+      margin-top: 1px;
+    }
+
+    .pf-divider {
+      height: 1px;
+      background: var(--border);
+      margin: 4px 2px;
+    }
+
+    .data-hub-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 5px;
+      background: var(--bg);
+      padding: 4px;
+      border-radius: var(--r-pill);
+      border: 1px solid var(--border);
+      margin-bottom: 14px;
+    }
+
+    .backup-status-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 10px 13px;
+      border-radius: var(--r-md);
+      font-size: 12.5px;
+      margin-bottom: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--muted);
+    }
+
+    .backup-status-banner.is-dirty {
+      background: rgba(245, 158, 11, .12);
+      border-color: rgba(245, 158, 11, .38);
+      color: #fcd34d;
+    }
+
+    .backup-status-banner.is-clean {
+      background: rgba(16, 185, 129, .1);
+      border-color: rgba(16, 185, 129, .3);
+      color: #6ee7b7;
+    }
+
+    .backup-primary-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .backup-choice-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 4px;
+      padding: 14px;
+      border-radius: var(--r-md);
+      border: 1px solid var(--border-strong);
+      background: var(--surface-2);
+      color: var(--text);
+      font-family: inherit;
+      text-align: left;
+      cursor: pointer;
+      transition: border-color .16s, background .16s, transform .14s;
+    }
+
+    .backup-choice-btn:hover {
+      border-color: var(--accent);
+      background: rgba(99, 102, 241, .12);
+      transform: translateY(-1px);
+    }
+
+    .backup-choice-btn.primary {
+      border-color: rgba(129, 140, 248, .55);
+      background: linear-gradient(135deg, rgba(99, 102, 241, .22), rgba(99, 102, 241, .08));
+    }
+
+    .backup-choice-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .backup-choice-desc {
+      font-size: 11.5px;
+      color: var(--muted);
+      line-height: 1.4;
+    }
+
+    .hub-dropzone {
+      border: 2px dashed rgba(148, 163, 184, .34);
+      border-radius: var(--r-lg);
+      padding: 22px 16px;
+      text-align: center;
+      cursor: pointer;
+      background: var(--bg);
+      transition: border-color .16s, background .16s;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .hub-dropzone:hover,
+    .hub-dropzone.is-dragover {
+      border-color: var(--accent);
+      background: rgba(99, 102, 241, .07);
+    }
+
+    .import-preview-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--r-md);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .import-acc-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+
+    .import-acc-chip {
+      padding: 2px 8px;
+      border-radius: var(--r-pill);
+      background: var(--bg);
+      border: 1px solid var(--border);
+      font-size: 10px;
+      color: #cbd5e1;
+    }
+
+    .import-choice-box {
+      border: 1px solid var(--border);
+      border-radius: var(--r-md);
+      padding: 12px;
+      background: var(--surface-1);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .import-choice-box.recommended {
+      border-color: rgba(16, 185, 129, .45);
+      background: rgba(16, 185, 129, .06);
+    }
+
+    .history-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .snapshot-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+
+    .snapshot-pf-tag {
+      font-size: 10px;
+      font-weight: 600;
+      padding: 1px 6px;
+      border-radius: var(--r-pill);
+      background: rgba(99, 102, 241, .16);
+      color: #a5b4fc;
+      margin-left: 4px;
+    }
+
+    .hub-footer-danger {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 14px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+
+    @media(max-width:768px) {
+      .pf-switcher-btn { max-width: 116px; padding: 5px 8px; font-size: 11.5px; }
+      .backup-primary-grid { grid-template-columns: 1fr; }
+    }
+
     /* ── PRINT / PDF REPORT CARD ── */
     #printReportView {
       display: none;
@@ -3599,19 +3893,29 @@
 
   <!-- NAV -->
   <nav class="nav">
-    <div class="nav-brand">
-      <svg viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <path d="M4 20L10 13L14 17L20 10L24 14" stroke="url(#g1)" stroke-width="2.5" stroke-linecap="round"
-          stroke-linejoin="round" />
-        <circle cx="24" cy="14" r="3" fill="url(#g1)" />
-        <defs>
-          <linearGradient id="g1" x1="4" y1="20" x2="24" y2="10" gradientUnits="userSpaceOnUse">
-            <stop stop-color="#6366f1" />
-            <stop offset="1" stop-color="#10b981" />
-          </linearGradient>
-        </defs>
-      </svg>
-      Asset Analyzer
+    <div class="nav-left-group">
+      <div class="nav-brand">
+        <svg viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M4 20L10 13L14 17L20 10L24 14" stroke="url(#g1)" stroke-width="2.5" stroke-linecap="round"
+            stroke-linejoin="round" />
+          <circle cx="24" cy="14" r="3" fill="url(#g1)" />
+          <defs>
+            <linearGradient id="g1" x1="4" y1="20" x2="24" y2="10" gradientUnits="userSpaceOnUse">
+              <stop stop-color="#6366f1" />
+              <stop offset="1" stop-color="#10b981" />
+            </linearGradient>
+          </defs>
+        </svg>
+        <span class="hide-xs">Asset Analyzer</span>
+      </div>
+      <div class="pf-menu-wrap" id="portfolioMenuWrap" style="display:none;">
+        <button type="button" class="pf-switcher-btn" id="btnPortfolioSwitcher" onclick="togglePortfolioMenu(event)" title="Switch between people / portfolios (auto-saves before switching)">
+          <span class="pf-switcher-name" id="activePortfolioLabel">My Portfolio</span>
+          <span id="pfSwitcherDirtyDot" class="backup-dot" style="display:none;margin-left:0;" title="Unsaved edits since last backup file"></span>
+          <svg class="ui-ico" style="width:11px;height:11px;opacity:.7;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div class="pf-dropdown" id="portfolioDropdown"></div>
+      </div>
     </div>
     <div class="nav-right" style="gap: 8px;">
       <div class="nav-meta" id="generatedAt">—</div>
@@ -3619,16 +3923,16 @@
       <button class="btn btn-accent" onclick="openAddEntryModal()">+ <span class="hide-xs">Add </span>Entry</button>
       <button class="btn" id="btnGlobalMask" onclick="toggleGlobalMask()" title="Hide or show monetary (₹) values across the entire app for demos"><svg class="ui-ico" id="icoGlobalMask" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg><span class="hide-xs" id="lblGlobalMask">Hide ₹</span></button>
       <button class="btn" id="btnShareSnapshot" onclick="openShareSnapshotModal('png')" title="Share PNG Snapshot, Summary Text, or Print/PDF Report"><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>Share</button>
-      <button class="btn nav-secondary" id="btnExportBackup" onclick="openExportBackupModal()" title="Full JSON/Excel exports, Linked Backup File &amp; On-Device Safety Snapshots"><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>Export<span id="navBackupDot" class="backup-dot" style="display:none;" title="Backup reminder: over 14 days since last JSON export"></span></button>
-      <button class="btn nav-secondary" onclick="openResetConfirmModal()"><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>New Import</button>
+      <button class="btn nav-secondary" id="btnDataHub" onclick="openDataHubModal('backup')" title="Backup, Import / Switch, and Undo History for your portfolios"><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>Data<span id="navBackupDot" class="backup-dot" style="display:none;" title="Backup reminder: unsaved changes or over 14 days since last backup"></span></button>
       <div class="nav-menu-wrap" id="navMenuWrap">
         <button type="button" class="btn" id="btnNavMenu" aria-label="More actions" onclick="toggleNavMenu(event)"><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg></button>
         <div class="nav-dropdown" id="navDropdown">
           <div class="nav-dropdown-meta" id="generatedAtMobile">Updated: —</div>
           <button type="button" class="nav-dropdown-item" id="menuInstallApp" style="display:none;color:var(--accent2);" onclick="closeNavMenu();triggerInstallApp()"><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> Install App</button>
           <button type="button" class="nav-dropdown-item" onclick="closeNavMenu();toggleGlobalMask()"><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg> Toggle Hide ₹ (Demo Mode)</button>
-          <button type="button" class="nav-dropdown-item" onclick="closeNavMenu();openExportBackupModal()"><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg> Export &amp; Backup</button>
-          <button type="button" class="nav-dropdown-item" onclick="closeNavMenu();openResetConfirmModal()"><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg> New Import (Safe Reset)</button>
+          <button type="button" class="nav-dropdown-item" onclick="closeNavMenu();openDataHubModal('backup')"><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg> Data &amp; Backups</button>
+          <button type="button" class="nav-dropdown-item" onclick="closeNavMenu();openDataHubModal('import')"><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg> Import File</button>
+          <button type="button" class="nav-dropdown-item" onclick="closeNavMenu();openDataHubModal('history')"><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg> Undo History</button>
         </div>
       </div>
     </div>
@@ -4288,60 +4592,103 @@
     </div>
   </div>
 
-  <!-- MODAL: EXPORT & BACKUP (JSON / EXCEL / LINKED FILE / SNAPSHOTS) -->
-  <div class="modal-backdrop" id="exportBackupModal" style="z-index:1000000;">
-    <div class="modal-card wide" style="max-width:680px;">
+  <!-- MODAL: UNIFIED DATA HUB (BACKUP / IMPORT / HISTORY) -->
+  <div class="modal-backdrop" id="dataHubModal" style="z-index:1000000;">
+    <div class="modal-card wide" style="max-width:660px;">
       <div class="modal-head" style="margin-bottom:10px;">
-        <h3 style="display:inline-flex;align-items:center;gap:7px;"><svg class="ui-ico" style="width:15px;height:15px;color:var(--accent2);vertical-align:0;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>Export &amp; Backup</h3>
-        <button class="modal-close" onclick="closeModal('exportBackupModal')">✕</button>
+        <h3 style="display:inline-flex;align-items:center;gap:7px;"><svg class="ui-ico" style="width:15px;height:15px;color:var(--accent2);vertical-align:0;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>Data &amp; Backups <span id="dataHubPortfolioTag" class="snapshot-pf-tag">My Portfolio</span></h3>
+        <button class="modal-close" onclick="closeModal('dataHubModal')">✕</button>
       </div>
-      <div class="backup-meta-bar">
-        <span id="lastBackupStatus" style="color:var(--muted);">Last file backup: Never</span>
-        <span id="linkedFileStatus" style="color:var(--muted);font-size:11px;"></span>
+
+      <div class="data-hub-tabs" id="dataHubTabs">
+        <button type="button" class="share-tab-btn active" data-dtab="backup" onclick="setDataHubTab('backup')">Backup</button>
+        <button type="button" class="share-tab-btn" data-dtab="import" onclick="setDataHubTab('import')">Import</button>
+        <button type="button" class="share-tab-btn" data-dtab="history" onclick="setDataHubTab('history')">History</button>
       </div>
-      <div id="exportBackupActions">
-        <div class="backup-grid">
-          <button type="button" class="btn btn-accent" style="justify-content:center;padding:10px;" onclick="downloadJSON()">⬇ Save State (JSON)</button>
-          <button type="button" class="btn" style="justify-content:center;padding:10px;" onclick="exportExcel()">⬇ Export Excel (.xlsx)</button>
-          <button type="button" class="btn" id="btnLinkBackupFile" style="justify-content:center;padding:10px;" onclick="saveToLinkedFile()">📁 Link &amp; Save Backup File</button>
-          <button type="button" class="btn" id="btnShareBackupJson" style="justify-content:center;padding:10px;" onclick="shareBackupJSON()">📲 Send Backup via Share</button>
+
+      <!-- TAB 1: BACKUP -->
+      <div id="dataPane-backup">
+        <div id="backupStatusBanner" class="backup-status-banner">
+          <span id="lastBackupStatus">Last backup: Never</span>
+          <span id="backupScopeMeta" style="font-size:11.5px;"></span>
         </div>
-        <div style="font-size:11px;color:var(--muted);margin-bottom:10px;">
-          Both JSON and Excel always export <strong>all accounts</strong> (regardless of active Overview filter pills) and ask for filename &amp; type first.
+        <div id="exportBackupActions">
+          <div class="backup-primary-grid">
+            <button type="button" class="backup-choice-btn primary" onclick="saveBackupJSONDirect()">
+              <span class="backup-choice-title"><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>Save Full Backup (.json)</span>
+              <span class="backup-choice-desc" id="backupJsonDesc">Best for restoring everything — all accounts, settings &amp; taxes. Opens Save dialog pre-named for this portfolio.</span>
+            </button>
+            <button type="button" class="backup-choice-btn" onclick="exportExcelDirect()">
+              <span class="backup-choice-title"><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>Export Spreadsheet (.xlsx)</span>
+              <span class="backup-choice-desc">One sheet per account plus Combined Summary — handy for viewing or editing in Excel.</span>
+            </button>
+          </div>
+          <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
+            <span style="font-size:11.5px;color:var(--muted);">Changes auto-save inside this browser. Download <strong>.json</strong> when finishing edits for off-device safety.</span>
+            <button type="button" class="btn" id="btnShareBackupJson" style="display:none;" onclick="shareBackupJSON()">Send Backup</button>
+          </div>
+        </div>
+        <div id="backupActionStatus" style="font-size:11.5px;color:var(--accent2);margin-top:10px;"></div>
+      </div>
+
+      <!-- TAB 2: IMPORT (ZERO-RISK PREVIEW) -->
+      <div id="dataPane-import" style="display:none;">
+        <div id="hubDropzone" class="hub-dropzone" onclick="document.getElementById('hubFileUpload').click()">
+          <svg class="ui-ico-lg" style="color:#a5b4fc;width:24px;height:24px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          <div style="font-size:14px;font-weight:700;color:var(--text);">Drop a .json backup or .xlsx sheet</div>
+          <div style="font-size:11.5px;color:var(--muted);">Nothing changes until you preview the file and pick what to do.</div>
+          <span class="import-browse-pill" style="margin-top:4px;">Choose File</span>
+          <input type="file" id="hubFileUpload" accept=".xlsx, .xls, .json" style="display:none;">
+        </div>
+        <div id="hubImportError" class="import-error" style="margin-top:10px;"></div>
+        <div id="importPreviewCard" class="import-preview-card" style="display:none;"></div>
+        <div class="hub-footer-danger" id="hubDangerFooter">
+          <span>Want a clean slate for <strong id="dangerPfName">this portfolio</strong>?</span>
+          <button type="button" class="btn btn-danger-outline" onclick="openResetConfirmModal()">Delete / Start Over</button>
         </div>
       </div>
-      <div style="display:flex;align-items:center;justify-content:space-between;margin:8px 0 6px;">
-        <span style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);">On-Device Safety Snapshots (IndexedDB)</span>
-        <button type="button" class="entry-mini-btn" id="btnManualPinSnap" onclick="createManualSnapshot()">+ Pin Snapshot Now</button>
+
+      <!-- TAB 3: HISTORY (SCOPED PER PORTFOLIO) -->
+      <div id="dataPane-history" style="display:none;">
+        <div style="font-size:11.5px;color:var(--muted);line-height:1.45;margin-bottom:10px;">
+          <strong>Auto</strong> = saved before edits (up to 10/portfolio) · <strong>Pinned</strong> = protected checkpoints (up to 5/portfolio). Stored only in this browser — save a <code>.json</code> file for off-device safety.
+        </div>
+        <div class="history-toolbar">
+          <div style="display:inline-flex;align-items:center;gap:6px;">
+            <label for="historyScopeSelect" style="font-size:11.5px;color:var(--muted);font-weight:600;">Showing:</label>
+            <select id="historyScopeSelect" class="form-input" style="width:auto;padding:4px 8px;font-size:11.5px;" onchange="renderBackupHistoryUI()"></select>
+          </div>
+          <button type="button" class="entry-mini-btn" id="btnManualPinSnap" onclick="createManualSnapshot()">+ Pin Checkpoint Now</button>
+        </div>
+        <div id="snapshotHistoryList" class="snapshot-list">
+          <div style="color:var(--muted);font-size:11.5px;padding:10px;">Loading history…</div>
+        </div>
+        <div id="historyActionStatus" style="font-size:11.5px;color:var(--accent2);margin-top:8px;"></div>
       </div>
-      <div id="snapshotHistoryList" class="snapshot-list">
-        <div style="color:var(--muted);font-size:11.5px;padding:10px;">Loading snapshots…</div>
-      </div>
-      <div id="backupActionStatus" style="font-size:11.5px;color:var(--accent2);margin-top:8px;"></div>
     </div>
   </div>
 
-  <!-- MODAL: SAFE RESET / NEW IMPORT -->
-  <div class="modal-backdrop" id="resetConfirmModal">
+  <!-- MODAL: DELETE PORTFOLIO / SAFE RESET -->
+  <div class="modal-backdrop" id="resetConfirmModal" style="z-index:1000001;">
     <div class="modal-card">
       <div class="modal-head">
-        <h3 style="display:inline-flex;align-items:center;gap:7px;"><svg class="ui-ico" style="width:15px;height:15px;color:var(--accent4);vertical-align:0;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>New Import / Reset Workspace</h3>
+        <h3 id="resetModalTitle" style="display:inline-flex;align-items:center;gap:7px;"><svg class="ui-ico" style="width:15px;height:15px;color:var(--red);vertical-align:0;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg>Delete Portfolio</h3>
         <button class="modal-close" onclick="closeModal('resetConfirmModal')">✕</button>
       </div>
-      <div style="font-size:12.5px;line-height:1.55;color:var(--text);margin-bottom:10px;">
-        This clears the current browser state so you can import a fresh Excel/JSON file or start clean.
+      <div id="resetModalDesc" style="font-size:12.5px;line-height:1.55;color:var(--text);margin-bottom:10px;">
+        This removes the active portfolio from this browser. Other saved portfolios stay untouched.
       </div>
-      <div id="resetCheckpointStatus" style="padding:9px 11px;border-radius:10px;background:rgba(16,185,129,.1);border:1px solid rgba(16,185,129,.28);font-size:11.5px;color:var(--accent2);margin-bottom:12px;">
+      <div id="resetCheckpointStatus" style="padding:9px 11px;border-radius:8px;background:rgba(16,185,129,.1);border:1px solid rgba(16,185,129,.28);font-size:11.5px;color:var(--accent2);margin-bottom:12px;">
         Preparing safety checkpoint…
       </div>
-      <button type="button" class="btn" style="width:100%;justify-content:center;margin-bottom:12px;" onclick="downloadJSON()">⬇ Download JSON Backup First (Recommended)</button>
+      <button type="button" class="btn" style="width:100%;justify-content:center;margin-bottom:12px;" onclick="saveBackupJSONDirect()">Save JSON Backup First (Recommended)</button>
       <div class="form-field">
-        <label for="resetConfirmInput">Type <strong>RESET</strong> to confirm clearing current data</label>
+        <label for="resetConfirmInput">Type <strong id="resetConfirmToken">RESET</strong> to confirm</label>
         <input type="text" id="resetConfirmInput" class="form-input" placeholder="Type RESET" autocomplete="off" oninput="onResetConfirmInput()" />
       </div>
       <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:10px;">
         <button type="button" class="btn" onclick="closeModal('resetConfirmModal')">Cancel</button>
-        <button type="button" class="btn btn-danger-outline" id="btnConfirmReset" disabled onclick="executeSafeReset()">Clear &amp; Open Import</button>
+        <button type="button" class="btn btn-danger-outline" id="btnConfirmReset" disabled onclick="executeSafeReset()">Confirm Delete</button>
       </div>
     </div>
   </div>
@@ -4412,21 +4759,41 @@
     const getInvestAccounts = list => (list || []).filter(a => !isCashAccount(a));
     const getCashAccounts = list => (list || []).filter(a => isCashAccount(a));
 
-    // Additive, error-proof IndexedDB Snapshot Engine (localStorage remains primary store)
+    // Additive, error-proof IndexedDB v2 Portfolio & Snapshot Engine
     const SNAPSHOT_DB_NAME = 'asset_analyzer_backups';
+    const SNAPSHOT_DB_VERSION = 2;
     const SNAPSHOT_STORE = 'snapshots';
-    const MAX_AUTO_SNAPSHOTS = 12;
-    const MAX_PINNED_SNAPSHOTS = 5;
-    let _linkedFileHandle = null;
+    const PORTFOLIO_STORE = 'portfolios';
+    const MAX_AUTO_SNAPSHOTS = 10;   // per portfolio
+    const MAX_PINNED_SNAPSHOTS = 5;  // per portfolio
+
+    let _activePortfolioId = null;
+    let _activePortfolioName = 'My Portfolio';
+    let _activePortfolioDefaultUnnamed = false;
+    let _activePortfolioDirty = false;
+    let _activePortfolioLastBackupAt = null;
+    let _portfoliosCache = [];
+    let _pfSaveTimer = null;
+    let _pendingImport = null;
+
+    const escHtml = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    const slugifyFile = s => String(s || 'portfolio').toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'portfolio';
+    function cleanNameFromFile(fileName) {
+      const base = String(fileName || 'Imported Portfolio').replace(/\.(json|xlsx|xls)$/i, '').replace(/[_-]*20\d{2}-\d{2}-\d{2}$/, '').replace(/^(asset[_-]?analyzer[_-]?(backup|full)?[_-]?)/i, '').replace(/[_-]+/g, ' ').trim();
+      return base ? base.replace(/\b\w/g, c => c.toUpperCase()) : 'Imported Portfolio';
+    }
 
     function openSnapshotDB() {
       return new Promise((resolve, reject) => {
         if (!window.indexedDB) return reject(new Error('IndexedDB unavailable'));
-        const req = indexedDB.open(SNAPSHOT_DB_NAME, 1);
+        const req = indexedDB.open(SNAPSHOT_DB_NAME, SNAPSHOT_DB_VERSION);
         req.onupgradeneeded = e => {
           const db = e.target.result;
           if (!db.objectStoreNames.contains(SNAPSHOT_STORE)) {
             db.createObjectStore(SNAPSHOT_STORE, { keyPath: 'id' });
+          }
+          if (!db.objectStoreNames.contains(PORTFOLIO_STORE)) {
+            db.createObjectStore(PORTFOLIO_STORE, { keyPath: 'id' });
           }
         };
         req.onsuccess = () => resolve(req.result);
@@ -4437,24 +4804,263 @@
     function buildExportPayload() {
       return {
         ...DATA,
+        portfolio_name: _activePortfolioName,
         settings: { rfr: settingsRFR, inflation: settingsInflation },
         taxes: taxData
       };
     }
 
-    async function saveSafetySnapshot(reason = 'Auto', pinned = false) {
-      if (!DATA || !DATA.accounts || !DATA.accounts.length) return null;
+    async function listPortfoliosFromIDB() {
       try {
         const db = await openSnapshotDB();
-        const payload = JSON.parse(JSON.stringify(buildExportPayload()));
+        const items = await new Promise((resolve, reject) => {
+          const tx = db.transaction(PORTFOLIO_STORE, 'readonly');
+          const req = tx.objectStore(PORTFOLIO_STORE).getAll();
+          req.onsuccess = () => resolve(req.result || []);
+          req.onerror = () => reject(req.error);
+        });
+        items.sort((a, b) => (b.updated_at || '').localeCompare(a.updated_at || ''));
+        _portfoliosCache = items;
+        return items;
+      } catch (_) {
+        return _portfoliosCache;
+      }
+    }
+
+    function computePortfolioTotalPV(dataObj) {
+      if (!dataObj || !Array.isArray(dataObj.accounts)) return 0;
+      return dataObj.accounts.reduce((s, a) => {
+        if (!a.rows || !a.rows.length) return s;
+        const last = a.rows[a.rows.length - 1];
+        return s + (Number(last.total_pv ?? (Number(last.pv || 0) + Number(last.free_cash || 0))) || 0);
+      }, 0);
+    }
+
+    async function flushCurrentPortfolioToIDB() {
+      if (!DATA || !Array.isArray(DATA.accounts)) return null;
+      if (!_activePortfolioId) _activePortfolioId = `pf_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+      const record = {
+        id: _activePortfolioId,
+        name: _activePortfolioName || 'My Portfolio',
+        is_default_unnamed: Boolean(_activePortfolioDefaultUnnamed),
+        data: JSON.parse(JSON.stringify(DATA)),
+        active_accounts: Array.from(activeAccounts),
+        settings: { rfr: settingsRFR, inflation: settingsInflation },
+        taxes: JSON.parse(JSON.stringify(taxData || {})),
+        last_backup_at: _activePortfolioLastBackupAt || null,
+        dirty: Boolean(_activePortfolioDirty),
+        account_count: DATA.accounts.length,
+        total_pv: Math.round(computePortfolioTotalPV(DATA)),
+        updated_at: new Date().toISOString()
+      };
+      try {
+        localStorage.setItem('active_portfolio_id', record.id);
+        localStorage.setItem('portfolio_active_name', record.name);
+        localStorage.setItem('portfolio_dirty', record.dirty ? '1' : '0');
+        localStorage.setItem('portfolio_default_unnamed', record.is_default_unnamed ? '1' : '0');
+        if (record.last_backup_at) localStorage.setItem('portfolio_last_backup_at', record.last_backup_at);
+        else localStorage.removeItem('portfolio_last_backup_at');
+        const db = await openSnapshotDB();
+        await new Promise((resolve, reject) => {
+          const tx = db.transaction(PORTFOLIO_STORE, 'readwrite');
+          tx.objectStore(PORTFOLIO_STORE).put(record);
+          tx.oncomplete = resolve;
+          tx.onerror = () => reject(tx.error);
+        });
+        await listPortfoliosFromIDB();
+        refreshPortfolioSwitcherUI();
+      } catch (e) {
+        console.warn('Portfolio IDB sync skipped:', e);
+      }
+      return record;
+    }
+
+    function schedulePortfolioFlush() {
+      clearTimeout(_pfSaveTimer);
+      _pfSaveTimer = setTimeout(() => { flushCurrentPortfolioToIDB(); }, 250);
+    }
+
+    function markPortfolioDirty() {
+      if (!DATA) return;
+      _activePortfolioDirty = true;
+      try { localStorage.setItem('portfolio_dirty', '1'); } catch (_) {}
+      updateBackupReminderUI();
+      refreshPortfolioSwitcherUI();
+      schedulePortfolioFlush();
+    }
+
+    function clearPortfolioDirty(label = '') {
+      _activePortfolioDirty = false;
+      _activePortfolioLastBackupAt = new Date().toISOString();
+      try {
+        localStorage.setItem('portfolio_dirty', '0');
+        localStorage.setItem('portfolio_last_backup_at', _activePortfolioLastBackupAt);
+      } catch (_) {}
+      updateBackupReminderUI(label);
+      refreshPortfolioSwitcherUI();
+      schedulePortfolioFlush();
+    }
+
+    window.addEventListener('beforeunload', e => {
+      if (_activePortfolioDirty && DATA && DATA.accounts && DATA.accounts.length) {
+        e.preventDefault();
+        e.returnValue = '';
+      }
+    });
+
+    async function maybePromptRenameDefaultPortfolio() {
+      if (!_activePortfolioDefaultUnnamed) return;
+      const entered = prompt('Before switching, give your current portfolio a name (e.g. Personal, Dhruv):', _activePortfolioName || 'My Portfolio');
+      if (entered && entered.trim()) {
+        _activePortfolioName = entered.trim();
+      }
+      _activePortfolioDefaultUnnamed = false;
+      await flushCurrentPortfolioToIDB();
+    }
+
+    function refreshPortfolioSwitcherUI() {
+      const wrap = document.getElementById('portfolioMenuWrap');
+      const lbl = document.getElementById('activePortfolioLabel');
+      const dot = document.getElementById('pfSwitcherDirtyDot');
+      const dd = document.getElementById('portfolioDropdown');
+      const hasData = Boolean(DATA && DATA.accounts);
+      if (wrap) wrap.style.display = hasData ? 'inline-flex' : 'none';
+      if (lbl) lbl.textContent = _activePortfolioName || 'My Portfolio';
+      if (dot) dot.style.display = _activePortfolioDirty ? 'inline-block' : 'none';
+      const hubTag = document.getElementById('dataHubPortfolioTag');
+      if (hubTag) hubTag.textContent = _activePortfolioName || 'My Portfolio';
+      const dangerName = document.getElementById('dangerPfName');
+      if (dangerName) dangerName.textContent = _activePortfolioName || 'this portfolio';
+
+      if (dd) {
+        const list = _portfoliosCache.length ? _portfoliosCache : (hasData ? [{
+          id: _activePortfolioId || 'local',
+          name: _activePortfolioName,
+          account_count: DATA.accounts.length,
+          total_pv: Math.round(computePortfolioTotalPV(DATA)),
+          dirty: _activePortfolioDirty
+        }] : []);
+        const rowsHtml = list.map(p => {
+          const isCur = p.id === _activePortfolioId;
+          return `<button type="button" class="pf-item ${isCur ? 'active' : ''}" onclick="closePortfolioMenu();switchPortfolio('${escHtml(p.id)}')">
+            <div style="min-width:0;">
+              <div style="font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escHtml(p.name)}${p.dirty ? ' <span style="color:var(--accent4);">●</span>' : ''}</div>
+              <span class="pf-item-meta">${p.account_count || 0} acc · ${fmt(p.total_pv || 0)}</span>
+            </div>
+            ${isCur ? '<span style="color:var(--accent2);font-weight:700;">✓</span>' : ''}
+          </button>`;
+        }).join('');
+        dd.innerHTML = rowsHtml + `
+          <div class="pf-divider"></div>
+          <button type="button" class="pf-item" onclick="closePortfolioMenu();createNewPortfolio()"><span>+ New Portfolio</span></button>
+          <button type="button" class="pf-item" onclick="closePortfolioMenu();renameActivePortfolio()"><span>✎ Rename "${escHtml(_activePortfolioName)}"</span></button>
+          <button type="button" class="pf-item" onclick="closePortfolioMenu();openDataHubModal('import')"><span>↓ Import File…</span></button>
+        `;
+      }
+    }
+
+    function togglePortfolioMenu(e) {
+      if (e) e.stopPropagation();
+      const dd = document.getElementById('portfolioDropdown');
+      if (!dd) return;
+      listPortfoliosFromIDB().then(() => {
+        refreshPortfolioSwitcherUI();
+        dd.classList.toggle('open');
+      });
+    }
+    function closePortfolioMenu() {
+      const dd = document.getElementById('portfolioDropdown');
+      if (dd) dd.classList.remove('open');
+    }
+
+    function applyPortfolioRecord(rec) {
+      _activePortfolioId = rec.id;
+      _activePortfolioName = rec.name || 'My Portfolio';
+      _activePortfolioDefaultUnnamed = Boolean(rec.is_default_unnamed);
+      _activePortfolioDirty = Boolean(rec.dirty);
+      _activePortfolioLastBackupAt = rec.last_backup_at || null;
+      DATA = JSON.parse(JSON.stringify(rec.data));
+      settingsRFR = Number.isFinite(rec.settings?.rfr) ? rec.settings.rfr : 7;
+      settingsInflation = Number.isFinite(rec.settings?.inflation) ? rec.settings.inflation : 0;
+      taxData = (rec.taxes && typeof rec.taxes === 'object') ? JSON.parse(JSON.stringify(rec.taxes)) : {};
+      persistSettings();
+      localStorage.setItem('portfolio_tax_data', JSON.stringify(taxData));
+      const invNames = getInvestAccounts(DATA.accounts).map(a => a.name);
+      const savedAct = Array.isArray(rec.active_accounts) ? rec.active_accounts.filter(n => invNames.includes(n)) : [];
+      activeAccounts = new Set(savedAct.length ? savedAct : invNames);
+      if (!activeAccounts.size && DATA.accounts.length) activeAccounts.add(DATA.accounts[0].name);
+      document.getElementById('inputRFR').value = settingsRFR;
+      document.getElementById('inputInflation').value = settingsInflation;
+      localStorage.setItem('active_portfolio_id', _activePortfolioId);
+      localStorage.setItem('portfolio_active_name', _activePortfolioName);
+      localStorage.setItem('portfolio_dirty', _activePortfolioDirty ? '1' : '0');
+      localStorage.setItem('portfolio_default_unnamed', _activePortfolioDefaultUnnamed ? '1' : '0');
+      if (_activePortfolioLastBackupAt) localStorage.setItem('portfolio_last_backup_at', _activePortfolioLastBackupAt);
+      else localStorage.removeItem('portfolio_last_backup_at');
+      _accEditUnlocked = false;
+      selectedAccountIdx = 0;
+      recalcAll();
+      document.getElementById('importOverlay').style.display = 'none';
+      init();
+      refreshPortfolioSwitcherUI();
+      updateBackupReminderUI();
+    }
+
+    async function switchPortfolio(targetId) {
+      if (!targetId || targetId === _activePortfolioId) return;
+      await flushCurrentPortfolioToIDB();
+      const all = await listPortfoliosFromIDB();
+      const target = all.find(p => p.id === targetId);
+      if (!target) { alert('Portfolio not found in browser storage.'); return; }
+      applyPortfolioRecord(target);
+    }
+
+    async function createNewPortfolio() {
+      await maybePromptRenameDefaultPortfolio();
+      const entered = prompt('Name for the new portfolio (e.g. Spouse, Parents, Long Term):');
+      if (!entered || !entered.trim()) return;
+      await flushCurrentPortfolioToIDB();
+      const newRec = {
+        id: `pf_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+        name: entered.trim(),
+        is_default_unnamed: false,
+        data: { generated_at: new Date().toLocaleString('en-IN'), accounts: [{ name: 'My Account', type: 'investment', rows: [{ date: getLocalTodayISO(), epoch_ms: Date.now(), cashflow: 0, free_cash: 0, invested: 0, pv: 0 }] }], benchmarks: [] },
+        active_accounts: ['My Account'],
+        settings: { rfr: 7, inflation: 0 },
+        taxes: {},
+        last_backup_at: null,
+        dirty: true,
+        updated_at: new Date().toISOString()
+      };
+      applyPortfolioRecord(newRec);
+      await flushCurrentPortfolioToIDB();
+      switchTab('accounts');
+    }
+
+    async function renameActivePortfolio() {
+      if (!_activePortfolioId) return;
+      const entered = prompt(`Rename portfolio "${_activePortfolioName}" to:`, _activePortfolioName);
+      if (!entered || !entered.trim() || entered.trim() === _activePortfolioName) return;
+      _activePortfolioName = entered.trim();
+      _activePortfolioDefaultUnnamed = false;
+      await flushCurrentPortfolioToIDB();
+      updateBackupReminderUI();
+    }
+
+    async function saveSafetySnapshot(reason = 'Auto', pinned = false, targetOverride = null) {
+      const snapData = targetOverride ? targetOverride.data : (DATA ? buildExportPayload() : null);
+      if (!snapData || !snapData.accounts || !snapData.accounts.length) return null;
+      const pfId = targetOverride ? targetOverride.id : (_activePortfolioId || 'pf_default');
+      const pfName = targetOverride ? targetOverride.name : (_activePortfolioName || 'My Portfolio');
+      try {
+        const db = await openSnapshotDB();
+        const payload = JSON.parse(JSON.stringify(snapData));
         const totalRows = payload.accounts.reduce((s, a) => s + (a.rows ? a.rows.length : 0), 0);
-        const totalPV = payload.accounts.reduce((s, a) => {
-          if (!a.rows || !a.rows.length) return s;
-          const last = a.rows[a.rows.length - 1];
-          return s + (Number(last.total_pv ?? (Number(last.pv || 0) + Number(last.free_cash || 0))) || 0);
-        }, 0);
+        const totalPV = computePortfolioTotalPV(payload);
         const snap = {
           id: `snap_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+          portfolio_id: pfId,
+          portfolio_name: pfName,
           created_at: new Date().toISOString(),
           reason,
           pinned: Boolean(pinned),
@@ -4464,7 +5070,7 @@
           payload
         };
 
-        // Write-before-prune: insert new snapshot completely before evicting any older auto snapshot
+        // Write-before-prune: insert new snapshot completely before evicting older items in THIS portfolio only
         await new Promise((resolve, reject) => {
           const tx = db.transaction(SNAPSHOT_STORE, 'readwrite');
           tx.objectStore(SNAPSHOT_STORE).put(snap);
@@ -4473,8 +5079,9 @@
         });
 
         const all = await listSafetySnapshots();
-        const autos = all.filter(s => !s.pinned);
-        const pins = all.filter(s => s.pinned);
+        const mine = all.filter(s => (s.portfolio_id || 'pf_legacy') === pfId);
+        const autos = mine.filter(s => !s.pinned);
+        const pins = mine.filter(s => s.pinned);
         const toDelete = [
           ...autos.slice(MAX_AUTO_SNAPSHOTS),
           ...pins.slice(MAX_PINNED_SNAPSHOTS)
@@ -4501,11 +5108,46 @@
         return await new Promise((resolve, reject) => {
           const tx = db.transaction(SNAPSHOT_STORE, 'readonly');
           const req = tx.objectStore(SNAPSHOT_STORE).getAll();
-          req.onsuccess = () => resolve((req.result || []).sort((a, b) => b.created_at.localeCompare(a.created_at)));
+          req.onsuccess = () => resolve((req.result || []).sort((a, b) => (b.created_at || '').localeCompare(a.created_at || '')));
           req.onerror = () => reject(req.error);
         });
       } catch (_) {
         return [];
+      }
+    }
+
+    async function toggleSnapshotPin(id) {
+      try {
+        const db = await openSnapshotDB();
+        const all = await listSafetySnapshots();
+        const snap = all.find(s => s.id === id);
+        if (!snap) return;
+        snap.pinned = !snap.pinned;
+        await new Promise((resolve, reject) => {
+          const tx = db.transaction(SNAPSHOT_STORE, 'readwrite');
+          tx.objectStore(SNAPSHOT_STORE).put(snap);
+          tx.oncomplete = resolve;
+          tx.onerror = () => reject(tx.error);
+        });
+        renderBackupHistoryUI();
+      } catch (e) {
+        alert('Could not update pin: ' + e.message);
+      }
+    }
+
+    async function deleteSafetySnapshot(id) {
+      try {
+        if (!confirm('Delete this saved browser snapshot permanently?')) return;
+        const db = await openSnapshotDB();
+        await new Promise((resolve, reject) => {
+          const tx = db.transaction(SNAPSHOT_STORE, 'readwrite');
+          tx.objectStore(SNAPSHOT_STORE).delete(id);
+          tx.oncomplete = resolve;
+          tx.onerror = () => reject(tx.error);
+        });
+        renderBackupHistoryUI();
+      } catch (e) {
+        alert('Could not delete snapshot: ' + e.message);
       }
     }
 
@@ -4514,96 +5156,114 @@
         const all = await listSafetySnapshots();
         const snap = all.find(s => s.id === id);
         if (!snap || !snap.payload || !Array.isArray(snap.payload.accounts)) return;
+        const targetName = snap.portfolio_name || _activePortfolioName || 'My Portfolio';
+        const targetId = snap.portfolio_id || _activePortfolioId;
         const when = new Date(snap.created_at).toLocaleString('en-IN');
-        if (!confirm(`Restore "${snap.reason}" from ${when} (${snap.account_count} accounts, ${snap.row_count} rows, ${fmt(snap.total_pv)})?\n\nA pinned Pre-Restore checkpoint of your current state will be saved first.`)) return;
-        await saveSafetySnapshot('Pre-Restore', true);
-        DATA = JSON.parse(JSON.stringify(snap.payload));
-        if (DATA.settings && typeof DATA.settings === 'object') {
-          if (Number.isFinite(DATA.settings.rfr)) settingsRFR = DATA.settings.rfr;
-          if (Number.isFinite(DATA.settings.inflation)) settingsInflation = DATA.settings.inflation;
-          persistSettings();
+        if (!confirm(`Restore "${snap.reason}" into "${targetName}" (${when} · ${snap.account_count} acc · ${fmt(snap.total_pv)})?\n\nA pinned Pre-Restore checkpoint will be saved first.`)) return;
+
+        // Always save current state before switching/restoring
+        await flushCurrentPortfolioToIDB();
+        if (targetId && targetId !== _activePortfolioId) {
+          const pfs = await listPortfoliosFromIDB();
+          const tpf = pfs.find(p => p.id === targetId);
+          if (tpf) {
+            await saveSafetySnapshot('Pre-Restore', true, { id: tpf.id, name: tpf.name, data: tpf.data });
+          }
+          _activePortfolioId = targetId;
+          _activePortfolioName = targetName;
+        } else {
+          await saveSafetySnapshot('Pre-Restore', true);
         }
-        if (DATA.taxes && typeof DATA.taxes === 'object') {
-          taxData = DATA.taxes;
-          localStorage.setItem('portfolio_tax_data', JSON.stringify(taxData));
-        }
-        activeAccounts = new Set(getInvestAccounts(DATA.accounts).map(a => a.name));
-        if (!activeAccounts.size && DATA.accounts.length) activeAccounts.add(DATA.accounts[0].name);
-        loadSettings();
-        recalcAll();
-        document.getElementById('importOverlay').style.display = 'none';
-        init();
-        closeModal('exportBackupModal');
-        closeModal('shareSnapshotModal');
-        const st = document.getElementById('backupActionStatus');
-        if (st) st.textContent = `✓ Restored snapshot from ${when}`;
+
+        const restored = JSON.parse(JSON.stringify(snap.payload));
+        const pfRec = {
+          id: targetId || `pf_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+          name: targetName,
+          is_default_unnamed: false,
+          data: restored,
+          active_accounts: getInvestAccounts(restored.accounts).map(a => a.name),
+          settings: restored.settings && typeof restored.settings === 'object' ? { rfr: restored.settings.rfr ?? 7, inflation: restored.settings.inflation ?? 0 } : { rfr: settingsRFR, inflation: settingsInflation },
+          taxes: restored.taxes && typeof restored.taxes === 'object' ? restored.taxes : {},
+          last_backup_at: _activePortfolioLastBackupAt,
+          dirty: true,
+          updated_at: new Date().toISOString()
+        };
+        applyPortfolioRecord(pfRec);
+        await flushCurrentPortfolioToIDB();
+        closeModal('dataHubModal');
+        const st = document.getElementById('historyActionStatus');
+        if (st) st.textContent = `✓ Restored "${snap.reason}" into ${targetName}`;
       } catch (e) {
         alert('Could not restore snapshot: ' + e.message);
       }
     }
 
     function markFileBackupDone(label = '') {
-      try { localStorage.setItem('portfolio_last_backup_at', new Date().toISOString()); } catch (_) {}
-      updateBackupReminderUI(label);
+      clearPortfolioDirty(label);
     }
 
     function updateBackupReminderUI(extraStatus = '') {
       const dot = document.getElementById('navBackupDot');
+      const banner = document.getElementById('backupStatusBanner');
       const el = document.getElementById('lastBackupStatus');
-      const raw = localStorage.getItem('portfolio_last_backup_at');
+      const meta = document.getElementById('backupScopeMeta');
+      const jsonDesc = document.getElementById('backupJsonDesc');
+      const raw = _activePortfolioLastBackupAt || localStorage.getItem('portfolio_last_backup_at');
       let days = Infinity;
-      let text = 'Last file backup: Never';
+      let text = 'No file backup saved yet';
       if (raw) {
         days = Math.floor((Date.now() - new Date(raw).getTime()) / 86400000);
-        text = days <= 0 ? 'Last file backup: Today' : `Last file backup: ${days}d ago`;
+        text = days <= 0 ? 'Backed up today' : `Last file backup: ${days}d ago`;
       }
       if (extraStatus) text += ` (${extraStatus})`;
+      const needsBackup = Boolean(DATA && DATA.accounts && DATA.accounts.length && (_activePortfolioDirty || days > 14));
       if (el) {
-        el.textContent = text;
-        el.style.color = days > 14 ? 'var(--accent4)' : 'var(--accent2)';
+        el.innerHTML = _activePortfolioDirty
+          ? `● Unsaved edits for <strong>${escHtml(_activePortfolioName)}</strong> — save a backup before closing`
+          : `✓ <strong>${escHtml(_activePortfolioName)}</strong> · ${escHtml(text)}`;
       }
-      if (dot) {
-        const hasData = Boolean(DATA && DATA.accounts && DATA.accounts.length);
-        dot.style.display = (hasData && days > 14) ? 'inline-block' : 'none';
+      if (meta && DATA) {
+        meta.textContent = `${DATA.accounts.length} acc · ${fmt(computePortfolioTotalPV(DATA))}`;
+      }
+      if (banner) {
+        banner.classList.toggle('is-dirty', _activePortfolioDirty);
+        banner.classList.toggle('is-clean', !_activePortfolioDirty && Boolean(raw));
+      }
+      if (jsonDesc && DATA) {
+        jsonDesc.textContent = `All ${DATA.accounts.length} accounts + settings + taxes. Saves directly as ${slugifyFile(_activePortfolioName)}-${getLocalTodayISO()}.json.`;
+      }
+      if (dot) dot.style.display = needsBackup ? 'inline-block' : 'none';
+    }
+
+    async function saveBackupJSONDirect() {
+      if (!DATA) return;
+      const fullName = `${slugifyFile(_activePortfolioName)}-${getLocalTodayISO()}.json`;
+      const blob = new Blob([JSON.stringify(buildExportPayload(), null, 2)], { type: 'application/json' });
+      const res = await writeBlobWithPickerOrDownload(blob, fullName, 'application/json', 'json', 'Asset Analyzer JSON Backup');
+      const st = document.getElementById('backupActionStatus');
+      if (res.ok) {
+        markFileBackupDone(res.method === 'finder' ? 'saved JSON' : 'downloaded');
+        if (st) st.textContent = `✓ Saved ${res.name} (${DATA.accounts.length} accounts)`;
+      } else if (st) {
+        st.textContent = 'Save cancelled.';
       }
     }
 
-    async function saveToLinkedFile() {
-      const st = document.getElementById('backupActionStatus');
-      const lf = document.getElementById('linkedFileStatus');
+    async function exportExcelDirect() {
       if (!DATA) return;
-      if (!window.showSaveFilePicker) {
-        downloadJSON();
-        if (st) st.textContent = 'Direct file linking requires desktop Chrome/Edge — downloaded JSON backup instead.';
-        return;
-      }
-      try {
-        if (!_linkedFileHandle) {
-          _linkedFileHandle = await window.showSaveFilePicker({
-            suggestedName: 'asset-analyzer-backup.json',
-            types: [{ description: 'Asset Analyzer JSON', accept: { 'application/json': ['.json'] } }]
-          });
-        }
-        const writable = await _linkedFileHandle.createWritable();
-        await writable.write(JSON.stringify(buildExportPayload(), null, 2));
-        await writable.close();
-        if (lf) lf.textContent = `Linked: ${_linkedFileHandle.name}`;
-        if (st) st.textContent = `✓ Saved directly to ${_linkedFileHandle.name}`;
-        markFileBackupDone('linked file');
-      } catch (e) {
-        if (e.name !== 'AbortError' && st) st.textContent = 'File save failed: ' + e.message;
-      }
+      const fullName = `${slugifyFile(_activePortfolioName)}-${getLocalTodayISO()}.xlsx`;
+      await writeFullExcelFile(fullName);
     }
 
     async function shareBackupJSON() {
       const st = document.getElementById('backupActionStatus');
       if (!DATA) return;
-      const fname = `asset_analyzer_backup_${getLocalTodayISO()}.json`;
+      const fname = `${slugifyFile(_activePortfolioName)}-${getLocalTodayISO()}.json`;
       const blob = new Blob([JSON.stringify(buildExportPayload(), null, 2)], { type: 'application/json' });
       const file = new File([blob], fname, { type: 'application/json' });
       if (navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
         try {
-          await navigator.share({ title: 'Asset Analyzer Backup', files: [file] });
+          await navigator.share({ title: `${_activePortfolioName} Backup`, files: [file] });
           markFileBackupDone('shared');
           if (st) st.textContent = '✓ Backup shared.';
           return;
@@ -4611,36 +5271,60 @@
           if (e.name === 'AbortError') return;
         }
       }
-      downloadJSON();
-      if (st) st.textContent = 'Share sheet unavailable here — downloaded JSON backup instead.';
+      await saveBackupJSONDirect();
     }
 
     async function createManualSnapshot() {
-      const st = document.getElementById('backupActionStatus');
-      const snap = await saveSafetySnapshot('Manual Pin', true);
-      if (st) st.textContent = snap ? '✓ Pinned manual snapshot.' : 'Could not save snapshot (IndexedDB unavailable).';
+      const label = prompt('Optional label for this pinned checkpoint:', 'Manual Pin');
+      if (label === null) return;
+      const cleanLabel = label.trim() || 'Manual Pin';
+      const st = document.getElementById('historyActionStatus');
+      const snap = await saveSafetySnapshot(cleanLabel, true);
+      if (st) st.textContent = snap ? `✓ Pinned "${cleanLabel}" for ${_activePortfolioName}` : 'Could not save snapshot (IndexedDB unavailable).';
       renderBackupHistoryUI();
     }
 
     async function renderBackupHistoryUI() {
       updateBackupReminderUI();
-      const lf = document.getElementById('linkedFileStatus');
-      if (lf) lf.textContent = _linkedFileHandle ? `Linked: ${_linkedFileHandle.name}` : (window.showSaveFilePicker ? 'No linked file yet' : 'Mobile/Safari: use Download or Share');
+      const sel = document.getElementById('historyScopeSelect');
       const listEl = document.getElementById('snapshotHistoryList');
       if (!listEl) return;
-      const snaps = await listSafetySnapshots();
-      if (!snaps.length) {
-        listEl.innerHTML = `<div style="color:var(--muted);font-size:11.5px;padding:10px;">No snapshots yet. Pre-edit, pre-import, pre-reset, and manual snapshots appear here automatically.</div>`;
+      const [snaps, pfs] = await Promise.all([listSafetySnapshots(), listPortfoliosFromIDB()]);
+
+      if (sel) {
+        const prevVal = sel.value || _activePortfolioId || '__all__';
+        const known = new Map();
+        if (_activePortfolioId) known.set(_activePortfolioId, _activePortfolioName);
+        pfs.forEach(p => known.set(p.id, p.name));
+        snaps.forEach(s => { if (s.portfolio_id && !known.has(s.portfolio_id)) known.set(s.portfolio_id, s.portfolio_name || 'Portfolio'); });
+        sel.innerHTML = [...known.entries()].map(([id, name]) =>
+          `<option value="${escHtml(id)}">${escHtml(name)}${id === _activePortfolioId ? ' (Active)' : ''}</option>`
+        ).join('') + `<option value="__all__">All Portfolios</option>`;
+        sel.value = (prevVal === '__all__' || known.has(prevVal)) ? prevVal : (_activePortfolioId || '__all__');
+      }
+
+      const scope = sel ? sel.value : (_activePortfolioId || '__all__');
+      const filtered = scope === '__all__'
+        ? snaps
+        : snaps.filter(s => (s.portfolio_id || _activePortfolioId) === scope);
+
+      if (!filtered.length) {
+        listEl.innerHTML = `<div style="color:var(--muted);font-size:11.5px;padding:12px;text-align:center;">No history for this portfolio yet. Auto-saves appear before edits, entries, taxes &amp; imports.</div>`;
         return;
       }
-      listEl.innerHTML = snaps.map(s => {
+      listEl.innerHTML = filtered.map(s => {
         const dt = new Date(s.created_at).toLocaleString('en-IN', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
+        const pfTag = scope === '__all__' ? `<span class="snapshot-pf-tag">${escHtml(s.portfolio_name || 'Portfolio')}</span>` : '';
         return `<div class="snapshot-item">
-          <div>
-            <strong>${s.reason}</strong> ${s.pinned ? '<span class="snapshot-pin">PINNED</span>' : ''}
-            <div style="color:var(--muted);font-size:10.5px;">${dt} · ${s.account_count} acc · ${s.row_count} rows · ${fmt(s.total_pv)}</div>
+          <div style="min-width:0;">
+            <strong>${escHtml(s.reason)}</strong> ${s.pinned ? '<span class="snapshot-pin">PINNED</span>' : ''}${pfTag}
+            <div style="color:var(--muted);font-size:10px;margin-top:2px;">${dt} · ${s.account_count} acc · ${s.row_count} rows · ${fmt(s.total_pv)}</div>
           </div>
-          <button type="button" class="entry-mini-btn" onclick="restoreSafetySnapshot('${s.id}')">Restore</button>
+          <div class="snapshot-actions">
+            <button type="button" class="entry-mini-btn" onclick="toggleSnapshotPin('${escHtml(s.id)}')" title="${s.pinned ? 'Unpin snapshot' : 'Pin to protect from auto-cleanup'}">${s.pinned ? 'Unpin' : 'Pin'}</button>
+            <button type="button" class="entry-mini-btn" onclick="restoreSafetySnapshot('${escHtml(s.id)}')">Restore</button>
+            <button type="button" class="entry-mini-btn" style="color:var(--red);" onclick="deleteSafetySnapshot('${escHtml(s.id)}')" title="Delete snapshot">×</button>
+          </div>
         </div>`;
       }).join('');
     }
@@ -4649,21 +5333,32 @@
       const statusEl = document.getElementById('resetCheckpointStatus');
       const inp = document.getElementById('resetConfirmInput');
       const btn = document.getElementById('btnConfirmReset');
-      if (inp) inp.value = '';
+      const tokenEl = document.getElementById('resetConfirmToken');
+      const titleEl = document.getElementById('resetModalTitle');
+      const descEl = document.getElementById('resetModalDesc');
+      const pfs = await listPortfoliosFromIDB();
+      const hasOthers = pfs.length > 1;
+      const token = hasOthers ? (_activePortfolioName || 'RESET') : 'RESET';
+      if (tokenEl) tokenEl.textContent = token;
+      if (inp) { inp.value = ''; inp.placeholder = `Type ${token}`; inp.dataset.expected = token; }
       if (btn) btn.disabled = true;
+      if (titleEl) titleEl.textContent = hasOthers ? `Delete "${_activePortfolioName}"` : 'Reset Workspace';
+      if (descEl) descEl.textContent = hasOthers
+        ? `Removes "${_activePortfolioName}" from this browser. Your other ${pfs.length - 1} portfolio(s) stay safe.`
+        : 'Clears this browser workspace so you can import a fresh file or start clean.';
       if (statusEl) {
-        statusEl.textContent = 'Saving pinned Pre-Reset safety checkpoint…';
+        statusEl.textContent = 'Saving pinned safety checkpoint…';
         statusEl.style.color = 'var(--muted)';
       }
       document.getElementById('resetConfirmModal').classList.add('open');
       if (DATA && DATA.accounts && DATA.accounts.length) {
-        const snap = await saveSafetySnapshot('Pre-Reset', true);
+        const snap = await saveSafetySnapshot('Pre-Delete', true);
         if (statusEl) {
           if (snap) {
-            statusEl.textContent = `✓ Pinned safety checkpoint saved (${snap.account_count} accounts, ${fmt(snap.total_pv)}). Still recommended to download a JSON file for off-device safety.`;
+            statusEl.textContent = `✓ Pinned safety checkpoint saved (${snap.account_count} accounts, ${fmt(snap.total_pv)}). Still save a .json backup for off-device safety.`;
             statusEl.style.color = 'var(--accent2)';
           } else {
-            statusEl.textContent = '⚠ IndexedDB unavailable — please click "Download JSON Backup First" before resetting!';
+            statusEl.textContent = '⚠ IndexedDB unavailable — save a JSON backup first!';
             statusEl.style.color = 'var(--accent4)';
           }
         }
@@ -4673,16 +5368,40 @@
     }
 
     function onResetConfirmInput() {
-      const val = (document.getElementById('resetConfirmInput')?.value || '').trim().toUpperCase();
+      const inp = document.getElementById('resetConfirmInput');
+      const expected = (inp?.dataset.expected || 'RESET').trim().toUpperCase();
+      const val = (inp?.value || '').trim().toUpperCase();
       const btn = document.getElementById('btnConfirmReset');
-      if (btn) btn.disabled = val !== 'RESET';
+      if (btn) btn.disabled = val !== expected;
     }
 
-    function executeSafeReset() {
-      localStorage.removeItem('portfolio_data');
-      localStorage.removeItem('portfolio_active_accounts');
+    async function executeSafeReset() {
+      const delId = _activePortfolioId;
+      try {
+        if (delId) {
+          const db = await openSnapshotDB();
+          await new Promise(resolve => {
+            const tx = db.transaction(PORTFOLIO_STORE, 'readwrite');
+            tx.objectStore(PORTFOLIO_STORE).delete(delId);
+            tx.oncomplete = resolve;
+            tx.onerror = resolve;
+          });
+        }
+      } catch (_) {}
+      const remaining = (await listPortfoliosFromIDB()).filter(p => p.id !== delId);
       closeModal('resetConfirmModal');
-      location.reload();
+      closeModal('dataHubModal');
+      _activePortfolioDirty = false;
+      if (remaining.length > 0) {
+        applyPortfolioRecord(remaining[0]);
+      } else {
+        localStorage.removeItem('portfolio_data');
+        localStorage.removeItem('portfolio_active_accounts');
+        localStorage.removeItem('active_portfolio_id');
+        localStorage.removeItem('portfolio_dirty');
+        localStorage.removeItem('portfolio_active_name');
+        location.reload();
+      }
     }
     const baseScales = {
       x: { grid: { color: gridColor, drawBorder: false }, ticks: { maxTicksLimit: 9, color: '#94a3b8' } },
@@ -5243,6 +5962,7 @@
       if (DATA) {
         localStorage.setItem('portfolio_data', JSON.stringify(DATA));
         localStorage.setItem('portfolio_active_accounts', JSON.stringify(Array.from(activeAccounts)));
+        schedulePortfolioFlush();
       }
     }
 
@@ -5287,6 +6007,7 @@
       // Rerun analytics (Sharpe & FD benchmark use settingsRFR) then redraw active tab cleanly
       if (DATA) {
         recalcAll();
+        markPortfolioDirty();
         markAllTabsDirty();
         const curTab = document.querySelector('.tab-btn.active')?.dataset.tab || 'overview';
         renderTabIfNeeded(curTab, true);
@@ -5331,102 +6052,290 @@
       });
     }
 
+    const hubFileEl = document.getElementById('hubFileUpload');
+    if (hubFileEl) hubFileEl.addEventListener('change', e => {
+      const file = e.target.files[0];
+      e.target.value = '';
+      if (file) stageImportInHub(file);
+    });
+    const hubDz = document.getElementById('hubDropzone');
+    if (hubDz) {
+      ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(evt => {
+        hubDz.addEventListener(evt, e => { e.preventDefault(); e.stopPropagation(); });
+      });
+      hubDz.addEventListener('dragover', () => hubDz.classList.add('is-dragover'));
+      hubDz.addEventListener('dragleave', () => hubDz.classList.remove('is-dragover'));
+      hubDz.addEventListener('drop', e => {
+        hubDz.classList.remove('is-dragover');
+        const file = e.dataTransfer.files[0];
+        if (file) stageImportInHub(file);
+      });
+    }
+
     function handleFileUpload(e) {
       const file = e.target.files[0];
+      e.target.value = '';
       if (file) processFile(file);
     }
 
-    function processFile(file) {
-      const errEl = document.getElementById('importError');
-      errEl.style.display = 'none';
-      const reader = new FileReader();
-
-      if (file.name.endsWith('.json')) {
-        reader.onload = async ev => {
-          try {
-            const parsed = JSON.parse(ev.target.result);
-            if (!parsed.accounts) throw new Error("Invalid structure: missing 'accounts' array");
-            if (DATA && DATA.accounts && DATA.accounts.length) {
-              await saveSafetySnapshot('Pre-Import', true);
-            }
-            DATA = parsed;
-            if (DATA.settings && typeof DATA.settings === 'object') {
-              if (typeof DATA.settings.rfr === 'number' && Number.isFinite(DATA.settings.rfr)) settingsRFR = DATA.settings.rfr;
-              if (typeof DATA.settings.inflation === 'number' && Number.isFinite(DATA.settings.inflation)) settingsInflation = DATA.settings.inflation;
-              persistSettings();
-            }
-            if (DATA.taxes && typeof DATA.taxes === 'object') {
-              taxData = DATA.taxes;
-              localStorage.setItem('portfolio_tax_data', JSON.stringify(taxData));
-            }
-            activeAccounts = new Set(getInvestAccounts(DATA.accounts).map(a => a.name));
-            if (!activeAccounts.size && DATA.accounts.length) activeAccounts.add(DATA.accounts[0].name);
-            loadSettings();
-            recalcAll();
-            document.getElementById('importOverlay').style.display = 'none';
-            init();
-          } catch (ex) {
-            errEl.textContent = "Error: " + ex.message;
-            errEl.style.display = 'block';
-          }
-        };
-        reader.readAsText(file);
-      } else {
-        reader.onload = async ev => {
-          try {
-            const XLSXLib = await ensureSheetJS();
-            const data = new Uint8Array(ev.target.result);
-            const workbook = XLSXLib.read(data, { type: 'array' });
-            if (DATA && DATA.accounts && DATA.accounts.length) {
-              await saveSafetySnapshot('Pre-Import', true);
-            }
-            DATA = { accounts: [], benchmarks: [] };
-            workbook.SheetNames.forEach(sheetName => {
-              const lowerName = sheetName.toLowerCase();
-              if (lowerName.includes('summary') || lowerName.includes('readme') || lowerName.includes('instructions') || lowerName.includes('analytics')) return;
-              const ws = workbook.Sheets[sheetName];
-              const jsonRows = XLSXLib.utils.sheet_to_json(ws, { defval: null });
-              if (!jsonRows.length) return;
-              const rows = [];
-              jsonRows.forEach(jr => {
-                const findKey = (possible) => {
-                  for (let k in jr) {
-                    const cleanK = k.toLowerCase().replace('[input] ', '').replace('[calc] ', '').trim();
-                    if (possible.some(p => cleanK.includes(p))) return jr[k];
-                  }
-                  return null;
-                };
-                let rawDate = jr["date"] || jr["Date"] || jr["Date(YYYY-MM-DD)"] || findKey(['date']);
-                if (!rawDate) return;
-                if (typeof rawDate === 'number') { rawDate = new Date(Math.round((rawDate - 25569) * 86400 * 1000)).toISOString().split('T')[0]; }
-                else if (typeof rawDate === 'string' && rawDate.includes('/')) { const parts = rawDate.split('/'); if (parts.length === 3) rawDate = `${parts[2]}-${parts[1].padStart(2, '0')}-${parts[0].padStart(2, '0')}`; }
-                else if (rawDate instanceof Date) { rawDate = rawDate.toISOString().split('T')[0]; }
-                const cf = findKey(['cashflow']) || 0, fc = findKey(['free_cash', 'free cash']) || 0, inv = findKey(['invested']) || 0, pv = findKey(['pv', 'portfolio value']) || 0;
-                rows.push({ date: rawDate, epoch_ms: new Date(rawDate).getTime(), cashflow: Number(cf), free_cash: Number(fc), invested: Number(inv), pv: Number(pv) });
+    function parseImportFileToCandidate(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        if (file.name.toLowerCase().endsWith('.json')) {
+          reader.onload = ev => {
+            try {
+              const parsed = JSON.parse(ev.target.result);
+              if (!parsed || !Array.isArray(parsed.accounts) || !parsed.accounts.length) {
+                throw new Error("Invalid JSON backup: missing non-empty 'accounts' array.");
+              }
+              const suggestedName = (parsed.portfolio_name && String(parsed.portfolio_name).trim()) || cleanNameFromFile(file.name);
+              const totalRows = parsed.accounts.reduce((s, a) => s + (a.rows ? a.rows.length : 0), 0);
+              resolve({
+                fileName: file.name,
+                format: 'json',
+                suggestedName,
+                data: parsed,
+                settings: parsed.settings || null,
+                taxes: parsed.taxes || null,
+                accountCount: parsed.accounts.length,
+                accountNames: parsed.accounts.map(a => a.name),
+                rowCount: totalRows,
+                totalPV: Math.round(computePortfolioTotalPV(parsed))
               });
-              if (rows.length) { rows.sort((a, b) => a.epoch_ms - b.epoch_ms); DATA.accounts.push({ name: sheetName, rows: rows }); }
-            });
-            if (!DATA.accounts.length) throw new Error("No valid account sheets found in the file.");
-            DATA.generated_at = new Date().toLocaleString();
-            activeAccounts = new Set(getInvestAccounts(DATA.accounts).map(a => a.name));
-            recalcAll();
-            document.getElementById('importOverlay').style.display = 'none';
-            init();
-          } catch (ex) {
-            errEl.textContent = "Error: " + ex.message;
-            errEl.style.display = 'block';
-          }
-        };
-        reader.readAsArrayBuffer(file);
+            } catch (err) { reject(err); }
+          };
+          reader.onerror = () => reject(new Error('Could not read file.'));
+          reader.readAsText(file);
+        } else {
+          reader.onload = async ev => {
+            try {
+              const XLSXLib = await ensureSheetJS();
+              const data = new Uint8Array(ev.target.result);
+              const workbook = XLSXLib.read(data, { type: 'array' });
+              const out = { generated_at: new Date().toLocaleString('en-IN'), accounts: [], benchmarks: [] };
+              workbook.SheetNames.forEach(sheetName => {
+                const lowerName = sheetName.toLowerCase();
+                if (lowerName.includes('summary') || lowerName.includes('readme') || lowerName.includes('instructions') || lowerName.includes('analytics')) return;
+                const ws = workbook.Sheets[sheetName];
+                const jsonRows = XLSXLib.utils.sheet_to_json(ws, { defval: null });
+                if (!jsonRows.length) return;
+                const rows = [];
+                jsonRows.forEach(jr => {
+                  const findKey = possible => {
+                    for (let k in jr) {
+                      const cleanK = k.toLowerCase().replace('[input] ', '').replace('[calc] ', '').trim();
+                      if (possible.some(p => cleanK.includes(p))) return jr[k];
+                    }
+                    return null;
+                  };
+                  let rawDate = jr["date"] || jr["Date"] || jr["Date(YYYY-MM-DD)"] || findKey(['date']);
+                  if (!rawDate) return;
+                  if (typeof rawDate === 'number') rawDate = new Date(Math.round((rawDate - 25569) * 86400 * 1000)).toISOString().split('T')[0];
+                  else if (typeof rawDate === 'string' && rawDate.includes('/')) { const parts = rawDate.split('/'); if (parts.length === 3) rawDate = `${parts[2]}-${parts[1].padStart(2, '0')}-${parts[0].padStart(2, '0')}`; }
+                  else if (rawDate instanceof Date) rawDate = rawDate.toISOString().split('T')[0];
+                  const bal = findKey(['balance']);
+                  const cf = findKey(['cashflow']) || 0, fc = findKey(['free_cash', 'free cash']) || 0, inv = findKey(['invested']) || 0;
+                  const pv = bal !== null && findKey(['pv', 'portfolio value']) === null ? bal : (findKey(['pv', 'portfolio value']) || 0);
+                  rows.push({ date: rawDate, epoch_ms: new Date(rawDate).getTime(), cashflow: Number(cf) || 0, free_cash: Number(fc) || 0, invested: Number(inv) || 0, pv: Number(pv) || 0 });
+                });
+                if (rows.length) {
+                  rows.sort((a, b) => a.epoch_ms - b.epoch_ms);
+                  const isCash = jsonRows.some(jr => Object.keys(jr).some(k => k.toLowerCase().includes('balance')));
+                  out.accounts.push(isCash ? { name: sheetName, type: 'cash', yield_pct: 0, rows } : { name: sheetName, type: 'investment', rows });
+                }
+              });
+              if (!out.accounts.length) throw new Error('No valid account sheets found in the file.');
+              const totalRows = out.accounts.reduce((s, a) => s + a.rows.length, 0);
+              resolve({
+                fileName: file.name,
+                format: 'xlsx',
+                suggestedName: cleanNameFromFile(file.name),
+                data: out,
+                settings: null,
+                taxes: null,
+                accountCount: out.accounts.length,
+                accountNames: out.accounts.map(a => a.name),
+                rowCount: totalRows,
+                totalPV: Math.round(computePortfolioTotalPV(out))
+              });
+            } catch (err) { reject(err); }
+          };
+          reader.onerror = () => reject(new Error('Could not read Excel file.'));
+          reader.readAsArrayBuffer(file);
+        }
+      });
+    }
+
+    async function stageImportInHub(file) {
+      const errEl = document.getElementById('hubImportError');
+      const card = document.getElementById('importPreviewCard');
+      if (errEl) { errEl.style.display = 'none'; errEl.textContent = ''; }
+      try {
+        const cand = await parseImportFileToCandidate(file);
+        _pendingImport = cand;
+        const hasCurrent = Boolean(DATA && DATA.accounts && DATA.accounts.length);
+        const chips = cand.accountNames.slice(0, 8).map(n => `<span class="import-acc-chip">${escHtml(n)}</span>`).join('')
+          + (cand.accountNames.length > 8 ? `<span class="import-acc-chip">+${cand.accountNames.length - 8} more</span>` : '');
+        if (card) {
+          card.innerHTML = `
+            <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+              <div>
+                <div style="font-size:14px;font-weight:700;color:var(--text);">Preview: ${escHtml(cand.fileName)}</div>
+                <div style="font-size:11.5px;color:var(--muted);margin-top:2px;">${cand.accountCount} account(s) · ${cand.rowCount} rows · Total ${fmt(cand.totalPV)}</div>
+              </div>
+              <button type="button" class="entry-mini-btn" onclick="cancelPendingImport()">Cancel</button>
+            </div>
+            <div class="import-acc-chips">${chips}</div>
+
+            <div class="import-choice-box recommended">
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                <strong style="font-size:12.5px;color:var(--text);">Open as New Portfolio</strong>
+                <span class="import-rec-badge">Safest · Recommended</span>
+              </div>
+              <div style="font-size:11.5px;color:var(--muted);">Creates a separate profile tab. Zero existing data can be overwritten.</div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <input type="text" id="newImportPfName" class="form-input" style="flex:1;min-width:160px;" value="${escHtml(cand.suggestedName)}" placeholder="Portfolio name (e.g. Spouse)" />
+                <button type="button" class="btn btn-accent" onclick="commitPendingImportAsNew()">Open as New</button>
+              </div>
+            </div>
+
+            ${hasCurrent ? `<div class="import-choice-box">
+              <strong style="font-size:12.5px;color:var(--text);">Update "${escHtml(_activePortfolioName)}"</strong>
+              <div style="font-size:11.5px;color:var(--muted);">Automatically pins a <code>Pre-Import</code> checkpoint before making any change.</div>
+              <div style="display:flex;gap:12px;flex-wrap:wrap;font-size:11.5px;color:var(--text);">
+                <label style="display:inline-flex;align-items:center;gap:5px;cursor:pointer;"><input type="radio" name="hubMergeMode" value="merge" checked /> Add / update matching accounts</label>
+                <label style="display:inline-flex;align-items:center;gap:5px;cursor:pointer;"><input type="radio" name="hubMergeMode" value="replace" /> Replace all accounts</label>
+              </div>
+              <div><button type="button" class="btn" onclick="commitPendingImportIntoCurrent()">Apply Update to "${escHtml(_activePortfolioName)}"</button></div>
+            </div>` : ''}
+          `;
+          card.style.display = 'flex';
+        }
+        const dz = document.getElementById('hubDropzone');
+        if (dz) dz.style.display = 'none';
+      } catch (ex) {
+        _pendingImport = null;
+        if (errEl) { errEl.textContent = 'Error: ' + ex.message; errEl.style.display = 'block'; }
       }
     }
 
-    function startBlank() {
-      DATA = { generated_at: new Date().toLocaleString(), accounts: [{ name: "My Account", type: 'investment', rows: [{ date: getLocalTodayISO(), epoch_ms: Date.now(), cashflow: 0, free_cash: 0, invested: 0, pv: 0 }] }], benchmarks: [] };
-      activeAccounts = new Set(["My Account"]);
+    function cancelPendingImport() {
+      _pendingImport = null;
+      const card = document.getElementById('importPreviewCard');
+      const dz = document.getElementById('hubDropzone');
+      if (card) { card.style.display = 'none'; card.innerHTML = ''; }
+      if (dz) dz.style.display = 'flex';
+    }
+
+    async function commitPendingImportAsNew() {
+      if (!_pendingImport) return;
+      const cand = _pendingImport;
+      const nameInp = document.getElementById('newImportPfName');
+      const chosenName = (nameInp?.value || cand.suggestedName || 'Imported Portfolio').trim();
+      if (DATA && DATA.accounts && DATA.accounts.length) {
+        await maybePromptRenameDefaultPortfolio();
+        await flushCurrentPortfolioToIDB();
+      }
+      const pfRec = {
+        id: `pf_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+        name: chosenName,
+        is_default_unnamed: false,
+        data: cand.data,
+        active_accounts: getInvestAccounts(cand.data.accounts).map(a => a.name),
+        settings: cand.settings && typeof cand.settings === 'object' ? { rfr: cand.settings.rfr ?? 7, inflation: cand.settings.inflation ?? 0 } : { rfr: 7, inflation: 0 },
+        taxes: cand.taxes && typeof cand.taxes === 'object' ? cand.taxes : {},
+        last_backup_at: cand.format === 'json' ? new Date().toISOString() : null,
+        dirty: cand.format !== 'json',
+        updated_at: new Date().toISOString()
+      };
+      cancelPendingImport();
+      applyPortfolioRecord(pfRec);
+      await flushCurrentPortfolioToIDB();
+      closeModal('dataHubModal');
+    }
+
+    async function commitPendingImportIntoCurrent() {
+      if (!_pendingImport || !DATA) return;
+      const cand = _pendingImport;
+      const mode = document.querySelector('input[name="hubMergeMode"]:checked')?.value || 'merge';
+      await saveSafetySnapshot('Pre-Import', true);
+      if (mode === 'replace') {
+        DATA = JSON.parse(JSON.stringify(cand.data));
+        if (cand.settings && typeof cand.settings === 'object') {
+          if (Number.isFinite(cand.settings.rfr)) settingsRFR = cand.settings.rfr;
+          if (Number.isFinite(cand.settings.inflation)) settingsInflation = cand.settings.inflation;
+          persistSettings();
+        }
+        if (cand.taxes && typeof cand.taxes === 'object') {
+          taxData = cand.taxes;
+          localStorage.setItem('portfolio_tax_data', JSON.stringify(taxData));
+        }
+      } else {
+        // Merge: update matching account names cleanly, keep all untouched accounts safe
+        cand.data.accounts.forEach(inc => {
+          const idx = DATA.accounts.findIndex(a => a.name.toLowerCase() === inc.name.toLowerCase());
+          if (idx >= 0) DATA.accounts[idx] = JSON.parse(JSON.stringify(inc));
+          else DATA.accounts.push(JSON.parse(JSON.stringify(inc)));
+        });
+        DATA.generated_at = new Date().toLocaleString('en-IN');
+      }
+      activeAccounts = new Set(getInvestAccounts(DATA.accounts).map(a => a.name));
+      if (!activeAccounts.size && DATA.accounts.length) activeAccounts.add(DATA.accounts[0].name);
+      cancelPendingImport();
+      loadSettings();
       recalcAll();
-      document.getElementById('importOverlay').style.display = 'none';
+      markPortfolioDirty();
       init();
+      closeModal('dataHubModal');
+    }
+
+    async function processFile(file) {
+      const errEl = document.getElementById('importError');
+      errEl.style.display = 'none';
+      if (DATA && DATA.accounts && DATA.accounts.length) {
+        // Safety guard: never silently overwrite an existing portfolio from Welcome dropzone
+        closeImportOverlay();
+        openDataHubModal('import');
+        stageImportInHub(file);
+        return;
+      }
+      try {
+        const cand = await parseImportFileToCandidate(file);
+        const pfRec = {
+          id: `pf_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+          name: cand.suggestedName,
+          is_default_unnamed: false,
+          data: cand.data,
+          active_accounts: getInvestAccounts(cand.data.accounts).map(a => a.name),
+          settings: cand.settings && typeof cand.settings === 'object' ? { rfr: cand.settings.rfr ?? 7, inflation: cand.settings.inflation ?? 0 } : { rfr: 7, inflation: 0 },
+          taxes: cand.taxes && typeof cand.taxes === 'object' ? cand.taxes : {},
+          last_backup_at: cand.format === 'json' ? new Date().toISOString() : null,
+          dirty: cand.format !== 'json',
+          updated_at: new Date().toISOString()
+        };
+        applyPortfolioRecord(pfRec);
+        await flushCurrentPortfolioToIDB();
+      } catch (ex) {
+        errEl.textContent = 'Error: ' + ex.message;
+        errEl.style.display = 'block';
+      }
+    }
+
+    async function startBlank() {
+      const newRec = {
+        id: `pf_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+        name: 'My Portfolio',
+        is_default_unnamed: true,
+        data: { generated_at: new Date().toLocaleString('en-IN'), accounts: [{ name: 'My Account', type: 'investment', rows: [{ date: getLocalTodayISO(), epoch_ms: Date.now(), cashflow: 0, free_cash: 0, invested: 0, pv: 0 }] }], benchmarks: [] },
+        active_accounts: ['My Account'],
+        settings: { rfr: 7, inflation: 0 },
+        taxes: {},
+        last_backup_at: null,
+        dirty: false,
+        updated_at: new Date().toISOString()
+      };
+      applyPortfolioRecord(newRec);
+      await flushCurrentPortfolioToIDB();
     }
 
     async function downloadSampleExcel() {
@@ -5556,7 +6465,7 @@
 
     function downloadJSON() {
       if (!DATA) return;
-      openSaveAsModal('json', 'data');
+      saveBackupJSONDirect();
     }
 
     function toggleImportGuide() {
@@ -5602,50 +6511,111 @@
       }
     }
 
-    function openExportBackupModal() {
+    function setDataHubTab(tab = 'backup') {
+      document.querySelectorAll('#dataHubTabs .share-tab-btn').forEach(b => b.classList.toggle('active', b.dataset.dtab === tab));
+      ['backup', 'import', 'history'].forEach(t => {
+        const el = document.getElementById('dataPane-' + t);
+        if (el) el.style.display = t === tab ? '' : 'none';
+      });
+      if (tab === 'backup') updateBackupReminderUI();
+      if (tab === 'history') renderBackupHistoryUI();
+    }
+
+    function openDataHubModal(tab = 'backup') {
       const hasData = Boolean(DATA && DATA.accounts && DATA.accounts.length);
       const act = document.getElementById('exportBackupActions');
       const pinBtn = document.getElementById('btnManualPinSnap');
+      const shareBtn = document.getElementById('btnShareBackupJson');
+      const danger = document.getElementById('hubDangerFooter');
       const st = document.getElementById('backupActionStatus');
+      const hst = document.getElementById('historyActionStatus');
       if (act) act.style.display = hasData ? '' : 'none';
       if (pinBtn) pinBtn.style.display = hasData ? '' : 'none';
+      if (danger) danger.style.display = hasData ? 'flex' : 'none';
+      if (shareBtn) shareBtn.style.display = (hasData && navigator.share && navigator.canShare) ? '' : 'none';
       if (st) st.textContent = '';
-      renderBackupHistoryUI();
-      document.getElementById('exportBackupModal').classList.add('open');
+      if (hst) hst.textContent = '';
+      const tag = document.getElementById('dataHubPortfolioTag');
+      if (tag) tag.textContent = _activePortfolioName || 'My Portfolio';
+      cancelPendingImport();
+      document.getElementById('dataHubModal').classList.add('open');
+      setDataHubTab(tab);
+    }
+
+    function openExportBackupModal(tab = 'backup') {
+      openDataHubModal(tab);
     }
 
     function openWelcomeRestore() {
-      openExportBackupModal();
+      openDataHubModal('history');
     }
 
-    window.addEventListener('load', () => {
+    async function migrateLegacyToPortfoliosIfNeeded() {
+      const existing = await listPortfoliosFromIDB();
+      const cached = localStorage.getItem('portfolio_data');
+      const savedId = localStorage.getItem('active_portfolio_id');
+      if (existing.length > 0) {
+        const target = existing.find(p => p.id === savedId) || existing[0];
+        applyPortfolioRecord(target);
+        return true;
+      }
+      if (cached) {
+        try {
+          const parsed = JSON.parse(cached);
+          const invNames = getInvestAccounts(parsed.accounts || []).map(a => a.name);
+          const cachedActRaw = localStorage.getItem('portfolio_active_accounts');
+          let actArr = invNames;
+          if (cachedActRaw) {
+            const arr = JSON.parse(cachedActRaw).filter(n => invNames.includes(n));
+            if (arr.length) actArr = arr;
+          }
+          const rec = {
+            id: savedId || `pf_migrated_${Date.now()}`,
+            name: localStorage.getItem('portfolio_active_name') || 'My Portfolio',
+            is_default_unnamed: localStorage.getItem('portfolio_default_unnamed') !== '0',
+            data: parsed,
+            active_accounts: actArr,
+            settings: { rfr: settingsRFR, inflation: settingsInflation },
+            taxes: taxData || {},
+            last_backup_at: localStorage.getItem('portfolio_last_backup_at') || null,
+            dirty: localStorage.getItem('portfolio_dirty') === '1',
+            updated_at: new Date().toISOString()
+          };
+          applyPortfolioRecord(rec);
+          await flushCurrentPortfolioToIDB();
+          // Tag any legacy v1 snapshots with this migrated portfolio ID so History stays intact
+          try {
+            const db = await openSnapshotDB();
+            const snaps = await listSafetySnapshots();
+            const untagged = snaps.filter(s => !s.portfolio_id);
+            if (untagged.length) {
+              await new Promise(resolve => {
+                const tx = db.transaction(SNAPSHOT_STORE, 'readwrite');
+                const store = tx.objectStore(SNAPSHOT_STORE);
+                untagged.forEach(s => { s.portfolio_id = rec.id; s.portfolio_name = rec.name; store.put(s); });
+                tx.oncomplete = resolve;
+                tx.onerror = resolve;
+              });
+            }
+          } catch (_) {}
+          return true;
+        } catch (e) {
+          console.error('Cached data corrupt', e);
+        }
+      }
+      return false;
+    }
+
+    window.addEventListener('load', async () => {
       applyChartDefaults();
       loadSettings(); // load RFR, inflation, taxData FIRST before any rendering
       loadExternalBenchmarks();
-      const cached = localStorage.getItem('portfolio_data');
-      const cachedActive = localStorage.getItem('portfolio_active_accounts');
-      if (cached) {
-        try {
-          DATA = JSON.parse(cached);
-          const invNames = getInvestAccounts(DATA.accounts).map(a => a.name);
-          if (cachedActive) {
-            const arr = JSON.parse(cachedActive).filter(n => invNames.includes(n));
-            activeAccounts = new Set(arr.length ? arr : invNames);
-          } else {
-            activeAccounts = new Set(invNames);
-          }
-          recalcAll();
-          document.getElementById('importOverlay').style.display = 'none';
-          init();
-        } catch (e) {
-          console.error("Cached data corrupt", e);
-          syncImportOverlayState();
-          document.getElementById('importOverlay').style.display = 'flex';
-        }
-      } else {
+      const loaded = await migrateLegacyToPortfoliosIfNeeded();
+      if (!loaded) {
         syncImportOverlayState();
         document.getElementById('importOverlay').style.display = 'flex';
       }
+      refreshPortfolioSwitcherUI();
       updateBackupReminderUI();
       syncGlobalMaskUI();
       refreshWelcomeRestoreShortcut();
@@ -6330,11 +7300,21 @@
             }
           ]
         };
+        if (DATA && DATA.accounts && DATA.accounts.length) flushCurrentPortfolioToIDB();
+        _activePortfolioId = `pf_sample_${Date.now()}`;
+        _activePortfolioName = 'Sample Portfolio';
+        _activePortfolioDefaultUnnamed = false;
+        _activePortfolioDirty = false;
+        _activePortfolioLastBackupAt = null;
+        activeAccounts = new Set();
         DATA = json;
         DATA.accounts.forEach(a => activeAccounts.add(a.name));
         recalcAll();
         document.getElementById('importOverlay').style.display = 'none';
         init();
+        flushCurrentPortfolioToIDB();
+        refreshPortfolioSwitcherUI();
+        updateBackupReminderUI();
       } catch (err) {
         errEl.textContent = "Error: " + err.message;
         errEl.style.display = 'block';
@@ -6410,7 +7390,10 @@
       if (!silent) {
         const s = document.getElementById('taxSaveStatus');
         s.textContent = '✓ Saved'; setTimeout(() => s.textContent = '', 2500);
-        if (DATA && DATA.accounts && DATA.accounts.length) saveSafetySnapshot('Tax Edit', false);
+        if (DATA && DATA.accounts && DATA.accounts.length) {
+          saveSafetySnapshot('Tax Edit', false);
+          markPortfolioDirty();
+        }
       }
       buildTaxTab();
     }
@@ -6718,6 +7701,7 @@
       if (!isCash) activeAccounts.add(name);
       selectedAccountIdx = DATA.accounts.length - 1;
       recalcAll();
+      markPortfolioDirty();
       closeModal('addAccountModal');
       const curTab = document.querySelector('.tab-btn.active')?.dataset.tab || 'overview';
       init();
@@ -6741,6 +7725,7 @@
       if (wasActive && !isCashAccount(acc)) activeAccounts.add(trimmed);
       DATA.generated_at = new Date().toLocaleString('en-IN');
       recalcAll();
+      markPortfolioDirty();
       init();
       switchTab('accounts');
     }
@@ -6760,6 +7745,7 @@
       DATA.generated_at = new Date().toLocaleString('en-IN');
       _accEditUnlocked = false;
       recalcAll();
+      markPortfolioDirty();
       init();
       switchTab('accounts');
     }
@@ -7044,6 +8030,7 @@
 
       DATA.generated_at = new Date().toLocaleString('en-IN');
       recalcAll();
+      markPortfolioDirty();
       closeModal('addEntryModal');
       const curTab = document.querySelector('.tab-btn.active')?.dataset.tab || 'overview';
       init();
@@ -8664,6 +9651,7 @@
       if (!acc || !isCashAccount(acc)) return;
       acc.yield_pct = Math.max(0, Math.min(50, parseFloat(val) || 0));
       recalcAll();
+      markPortfolioDirty();
       markAllTabsDirty();
       buildAccountsPage();
     }
@@ -9003,6 +9991,7 @@
       DATA.generated_at = new Date().toLocaleString('en-IN');
       _accEditUnlocked = false;
       recalcAll();
+      markPortfolioDirty();
       init();
       switchTab('accounts');
     }
@@ -9269,7 +10258,7 @@
     // ═══════════════════════════════════════════════════════════════
     function exportExcel() {
       if (!DATA) return;
-      openSaveAsModal('xlsx', 'data');
+      exportExcelDirect();
     }
 
     async function writeFullExcelFile(fullName) {
@@ -9378,6 +10367,8 @@
     document.addEventListener('click', e => {
       const wrap = document.getElementById('navMenuWrap');
       if (wrap && !wrap.contains(e.target)) closeNavMenu();
+      const pfWrap = document.getElementById('portfolioMenuWrap');
+      if (pfWrap && !pfWrap.contains(e.target)) closePortfolioMenu();
     });
 
     let _deferredInstallPrompt = null;
