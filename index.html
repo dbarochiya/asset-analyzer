@@ -4778,6 +4778,27 @@
 
     const escHtml = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
     const slugifyFile = s => String(s || 'portfolio').toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'portfolio';
+    function parseFlexibleTime(raw) {
+      if (!raw) return null;
+      if (typeof raw === 'number' && Number.isFinite(raw)) return raw;
+      const str = String(raw).trim();
+      const isoTry = /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}(:\d{2})?$/.test(str) ? str.replace(' ', 'T') : str;
+      const ms = Date.parse(isoTry);
+      return Number.isFinite(ms) ? ms : null;
+    }
+    function formatDisplayTime(raw) {
+      if (!raw) return 'Unknown';
+      const ms = parseFlexibleTime(raw);
+      if (ms !== null) {
+        return new Date(ms).toLocaleString('en-IN', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+      }
+      return String(raw);
+    }
+    function getLatestRowDate(dataObj) {
+      let latest = '';
+      (dataObj?.accounts || []).forEach(a => (a.rows || []).forEach(r => { if (r.date && r.date > latest) latest = r.date; }));
+      return latest || null;
+    }
     function cleanNameFromFile(fileName) {
       const base = String(fileName || 'Imported Portfolio').replace(/\.(json|xlsx|xls)$/i, '').replace(/[_-]*20\d{2}-\d{2}-\d{2}$/, '').replace(/^(asset[_-]?analyzer[_-]?(backup|full)?[_-]?)/i, '').replace(/[_-]+/g, ' ').trim();
       return base ? base.replace(/\b\w/g, c => c.toUpperCase()) : 'Imported Portfolio';
@@ -4955,6 +4976,7 @@
           <button type="button" class="pf-item" onclick="closePortfolioMenu();createNewPortfolio()"><span>+ New Portfolio</span></button>
           <button type="button" class="pf-item" onclick="closePortfolioMenu();renameActivePortfolio()"><span>✎ Rename "${escHtml(_activePortfolioName)}"</span></button>
           <button type="button" class="pf-item" onclick="closePortfolioMenu();openDataHubModal('import')"><span>↓ Import File…</span></button>
+          <button type="button" class="pf-item" style="color:var(--red);" onclick="closePortfolioMenu();openResetConfirmModal()"><span>Delete "${escHtml(_activePortfolioName)}"…</span></button>
         `;
       }
     }
@@ -5024,7 +5046,7 @@
         id: `pf_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
         name: entered.trim(),
         is_default_unnamed: false,
-        data: { generated_at: new Date().toLocaleString('en-IN'), accounts: [{ name: 'My Account', type: 'investment', rows: [{ date: getLocalTodayISO(), epoch_ms: Date.now(), cashflow: 0, free_cash: 0, invested: 0, pv: 0 }] }], benchmarks: [] },
+        data: { generated_at: new Date().toISOString(), accounts: [{ name: 'My Account', type: 'investment', rows: [{ date: getLocalTodayISO(), epoch_ms: Date.now(), cashflow: 0, free_cash: 0, invested: 0, pv: 0 }] }], benchmarks: [] },
         active_accounts: ['My Account'],
         settings: { rfr: 7, inflation: 0 },
         taxes: {},
@@ -5284,7 +5306,7 @@
       renderBackupHistoryUI();
     }
 
-    async function renderBackupHistoryUI() {
+    async function renderBackupHistoryUI(forceActive = false) {
       updateBackupReminderUI();
       const sel = document.getElementById('historyScopeSelect');
       const listEl = document.getElementById('snapshotHistoryList');
@@ -5292,7 +5314,7 @@
       const [snaps, pfs] = await Promise.all([listSafetySnapshots(), listPortfoliosFromIDB()]);
 
       if (sel) {
-        const prevVal = sel.value || _activePortfolioId || '__all__';
+        const prevVal = forceActive ? (_activePortfolioId || '__all__') : (sel.value || _activePortfolioId || '__all__');
         const known = new Map();
         if (_activePortfolioId) known.set(_activePortfolioId, _activePortfolioName);
         pfs.forEach(p => known.set(p.id, p.name));
@@ -6088,12 +6110,18 @@
               if (!parsed || !Array.isArray(parsed.accounts) || !parsed.accounts.length) {
                 throw new Error("Invalid JSON backup: missing non-empty 'accounts' array.");
               }
+              // Preserve the file's real data-edit timestamp instead of stamping import time
+              const sourceTime = parsed.generated_at
+                || (file.lastModified ? new Date(file.lastModified).toISOString() : null)
+                || getLatestRowDate(parsed);
+              parsed.generated_at = sourceTime;
               const suggestedName = (parsed.portfolio_name && String(parsed.portfolio_name).trim()) || cleanNameFromFile(file.name);
               const totalRows = parsed.accounts.reduce((s, a) => s + (a.rows ? a.rows.length : 0), 0);
               resolve({
                 fileName: file.name,
                 format: 'json',
                 suggestedName,
+                sourceTime,
                 data: parsed,
                 settings: parsed.settings || null,
                 taxes: parsed.taxes || null,
@@ -6112,7 +6140,7 @@
               const XLSXLib = await ensureSheetJS();
               const data = new Uint8Array(ev.target.result);
               const workbook = XLSXLib.read(data, { type: 'array' });
-              const out = { generated_at: new Date().toLocaleString('en-IN'), accounts: [], benchmarks: [] };
+              const out = { generated_at: null, accounts: [], benchmarks: [] };
               workbook.SheetNames.forEach(sheetName => {
                 const lowerName = sheetName.toLowerCase();
                 if (lowerName.includes('summary') || lowerName.includes('readme') || lowerName.includes('instructions') || lowerName.includes('analytics')) return;
@@ -6145,11 +6173,15 @@
                 }
               });
               if (!out.accounts.length) throw new Error('No valid account sheets found in the file.');
+              // Use the spreadsheet's real file-modified timestamp (fallback: latest data row date)
+              const sourceTime = (file.lastModified ? new Date(file.lastModified).toISOString() : null) || getLatestRowDate(out);
+              out.generated_at = sourceTime;
               const totalRows = out.accounts.reduce((s, a) => s + a.rows.length, 0);
               resolve({
                 fileName: file.name,
                 format: 'xlsx',
                 suggestedName: cleanNameFromFile(file.name),
+                sourceTime,
                 data: out,
                 settings: null,
                 taxes: null,
@@ -6182,6 +6214,7 @@
               <div>
                 <div style="font-size:14px;font-weight:700;color:var(--text);">Preview: ${escHtml(cand.fileName)}</div>
                 <div style="font-size:11.5px;color:var(--muted);margin-top:2px;">${cand.accountCount} account(s) · ${cand.rowCount} rows · Total ${fmt(cand.totalPV)}</div>
+                <div style="font-size:10px;color:#a5b4fc;margin-top:2px;">Last edited: <strong>${escHtml(formatDisplayTime(cand.sourceTime))}</strong></div>
               </div>
               <button type="button" class="entry-mini-btn" onclick="cancelPendingImport()">Cancel</button>
             </div>
@@ -6277,7 +6310,10 @@
           if (idx >= 0) DATA.accounts[idx] = JSON.parse(JSON.stringify(inc));
           else DATA.accounts.push(JSON.parse(JSON.stringify(inc)));
         });
-        DATA.generated_at = new Date().toLocaleString('en-IN');
+        const curMs = parseFlexibleTime(DATA.generated_at) || 0;
+        const incMs = parseFlexibleTime(cand.sourceTime) || 0;
+        if (incMs > curMs) DATA.generated_at = cand.sourceTime;
+        else if (!DATA.generated_at) DATA.generated_at = cand.sourceTime || new Date().toISOString();
       }
       activeAccounts = new Set(getInvestAccounts(DATA.accounts).map(a => a.name));
       if (!activeAccounts.size && DATA.accounts.length) activeAccounts.add(DATA.accounts[0].name);
@@ -6326,7 +6362,7 @@
         id: `pf_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
         name: 'My Portfolio',
         is_default_unnamed: true,
-        data: { generated_at: new Date().toLocaleString('en-IN'), accounts: [{ name: 'My Account', type: 'investment', rows: [{ date: getLocalTodayISO(), epoch_ms: Date.now(), cashflow: 0, free_cash: 0, invested: 0, pv: 0 }] }], benchmarks: [] },
+        data: { generated_at: new Date().toISOString(), accounts: [{ name: 'My Account', type: 'investment', rows: [{ date: getLocalTodayISO(), epoch_ms: Date.now(), cashflow: 0, free_cash: 0, invested: 0, pv: 0 }] }], benchmarks: [] },
         active_accounts: ['My Account'],
         settings: { rfr: 7, inflation: 0 },
         taxes: {},
@@ -6511,14 +6547,14 @@
       }
     }
 
-    function setDataHubTab(tab = 'backup') {
+    function setDataHubTab(tab = 'backup', resetHistoryScope = false) {
       document.querySelectorAll('#dataHubTabs .share-tab-btn').forEach(b => b.classList.toggle('active', b.dataset.dtab === tab));
       ['backup', 'import', 'history'].forEach(t => {
         const el = document.getElementById('dataPane-' + t);
         if (el) el.style.display = t === tab ? '' : 'none';
       });
       if (tab === 'backup') updateBackupReminderUI();
-      if (tab === 'history') renderBackupHistoryUI();
+      if (tab === 'history') renderBackupHistoryUI(resetHistoryScope);
     }
 
     function openDataHubModal(tab = 'backup') {
@@ -6537,9 +6573,11 @@
       if (hst) hst.textContent = '';
       const tag = document.getElementById('dataHubPortfolioTag');
       if (tag) tag.textContent = _activePortfolioName || 'My Portfolio';
+      const hSel = document.getElementById('historyScopeSelect');
+      if (hSel && _activePortfolioId) hSel.value = _activePortfolioId;
       cancelPendingImport();
       document.getElementById('dataHubModal').classList.add('open');
-      setDataHubTab(tab);
+      setDataHubTab(tab, true);
     }
 
     function openExportBackupModal(tab = 'backup') {
@@ -7350,9 +7388,10 @@
     }
 
     function init() {
-      document.getElementById('generatedAt').textContent = 'Updated: ' + DATA.generated_at;
+      const updatedLabel = 'Updated: ' + formatDisplayTime(DATA.generated_at);
+      document.getElementById('generatedAt').textContent = updatedLabel;
       const mobGen = document.getElementById('generatedAtMobile');
-      if (mobGen) mobGen.textContent = 'Updated: ' + DATA.generated_at;
+      if (mobGen) mobGen.textContent = updatedLabel;
       if (selectedAccountIdx >= DATA.accounts.length) selectedAccountIdx = Math.max(0, DATA.accounts.length - 1);
       applyChartDefaults();
       markAllTabsDirty();
@@ -7697,7 +7736,7 @@
       const newAcc = { name, type: _newAccType, rows, analytics: {} };
       if (isCash) newAcc.yield_pct = yieldPct;
       DATA.accounts.push(newAcc);
-      DATA.generated_at = new Date().toLocaleString('en-IN');
+      DATA.generated_at = new Date().toISOString();
       if (!isCash) activeAccounts.add(name);
       selectedAccountIdx = DATA.accounts.length - 1;
       recalcAll();
@@ -7723,7 +7762,7 @@
       activeAccounts.delete(acc.name);
       acc.name = trimmed;
       if (wasActive && !isCashAccount(acc)) activeAccounts.add(trimmed);
-      DATA.generated_at = new Date().toLocaleString('en-IN');
+      DATA.generated_at = new Date().toISOString();
       recalcAll();
       markPortfolioDirty();
       init();
@@ -7742,7 +7781,7 @@
         activeAccounts.add(invRemaining[0].name);
       }
       selectedAccountIdx = Math.max(0, Math.min(selectedAccountIdx, DATA.accounts.length - 1));
-      DATA.generated_at = new Date().toLocaleString('en-IN');
+      DATA.generated_at = new Date().toISOString();
       _accEditUnlocked = false;
       recalcAll();
       markPortfolioDirty();
@@ -8028,7 +8067,7 @@
         acc.rows.sort((a, b) => a.date.localeCompare(b.date));
       });
 
-      DATA.generated_at = new Date().toLocaleString('en-IN');
+      DATA.generated_at = new Date().toISOString();
       recalcAll();
       markPortfolioDirty();
       closeModal('addEntryModal');
@@ -9988,7 +10027,7 @@
       if (statusEl) statusEl.textContent = 'Saving checkpoint & changes…';
       await saveSafetySnapshot(`Pre-Edit ${DATA.accounts[i].name}`, false);
       DATA.accounts[i].rows = getEditedRawRows(i);
-      DATA.generated_at = new Date().toLocaleString('en-IN');
+      DATA.generated_at = new Date().toISOString();
       _accEditUnlocked = false;
       recalcAll();
       markPortfolioDirty();
@@ -10559,7 +10598,7 @@
 
       reportEl.innerHTML = `
         <h1>Asset Analyzer — Portfolio Report Card</h1>
-        <div class="pr-sub">Generated ${new Date().toLocaleString('en-IN')} · ${active.length === 1 ? active[0].name : `${active.length} Investment Accounts Combined`} · ${fullAgg[0].date.slice(0, 7)} → ${last.date.slice(0, 7)} · Safe Rate ${settingsRFR}% · Inflation ${settingsInflation}%</div>
+        <div class="pr-sub">Generated ${formatDisplayTime(new Date().toISOString())} · ${active.length === 1 ? active[0].name : `${active.length} Investment Accounts Combined`} · ${fullAgg[0].date.slice(0, 7)} → ${last.date.slice(0, 7)} · Safe Rate ${settingsRFR}% · Inflation ${settingsInflation}%</div>
         <div class="pr-kpis">
           <div class="pr-kpi"><div class="k">Portfolio Value</div><div class="v">${maskMoney(last.total_pv)}</div></div>
           <div class="pr-kpi"><div class="k">Net Invested</div><div class="v">${maskMoney(last.total_invested)}</div></div>
