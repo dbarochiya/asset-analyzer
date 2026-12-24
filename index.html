@@ -5508,11 +5508,12 @@
       total_invested: "Cumulative sum of all net cashflows into the account up to this date.",
       total_pv: "Total Portfolio Value = Holdings PV + Free Cash (running).",
       gain_unrealised: "PV − Invested. Paper profit on open positions that haven't been sold.",
-      gain_realised: "Invested + Free Cash − Total Invested. Profit captured from closed/sold positions.",
+      gain_realised: "Invested Cost + Free Cash − Net Cashflow. Realised P&L from sales, dividends & charges. May look slightly negative before withdrawals due to brokerage, STT/taxes, or rounding — already included in Total Gain.",
       gain_total: "Unrealised Gain + Realised Gain. Overall absolute profit/loss.",
-      returns_pct: "Gain Total / Total Invested × 100. Simple percentage return on deployed capital.",
+      returns_pct: "Cumulative (non-annualised) return: Gain Total ÷ Net Deployed Capital (or Gross Inflows if exited).",
       xirr: "XIRR — Annualised Internal Rate of Return accounting for actual timing of cashflows.",
-      monthly_xirr: "XIRR computed assuming you liquidate at today's portfolio value. Shows running annualised return.",
+      monthly_xirr: "Running XIRR (Annualised): XIRR from start through this month's portfolio value.",
+      monthly_xirr_pct: "Running XIRR (Annualised): XIRR from start through this month's portfolio value.",
       nav: "MF-style NAV: starts at 100. Cashflows buy new units at the current NAV so only portfolio performance (not cash injections) moves the NAV — identical to how mutual funds report.",
     };
     const tooltipEl = document.createElement('div');
@@ -9173,7 +9174,7 @@
                 <th>${tip('total_invested', 'Net Inv')}</th>
                 <th>${tip('pv', 'Current PV')}</th>
                 <th>${tip('gain_total', 'Total Gain')}</th>
-                <th>${tip('returns_pct', 'Return %')}</th>
+                <th>${tip('returns_pct', 'Cum. Return %')}</th>
                 <th>${tip('xirr', 'XIRR')}</th>
                 <th>${tip('nav', 'NAV')}</th>
                 <th>Max DD</th>
@@ -9611,7 +9612,7 @@
         { k: 'date', label: 'Date', tip: false }, { k: 'cashflow', label: 'Cashflow', tip: true },
         { k: 'total_invested', label: 'Total Cashflow', tip: true }, { k: 'total_pv', label: 'Total PV', tip: true },
         { k: 'gain_unrealised', label: 'Gain Unreal.', tip: true }, { k: 'gain_realised', label: 'Gain Real.', tip: true },
-        { k: 'gain_total', label: 'Gain Total', tip: true }, { k: 'returns_pct', label: 'Returns %', tip: true },
+        { k: 'gain_total', label: 'Gain Total', tip: true }, { k: 'returns_pct', label: 'Cumulative Return %', tip: true },
         { k: 'monthly_xirr_pct', label: 'Running XIRR (Ann.)', tip: true }, { k: 'nav_monthly_change_pct', label: 'NAV Return %', tip: false }, { k: 'nav', label: 'NAV', tip: true },
       ];
       const hdr = cols.map(c => `<th>${c.tip ? tip(c.k, c.label) : c.label}</th>`).join('');
@@ -9646,8 +9647,8 @@
       const years = Object.keys(byYear).sort();
       const hdr = `<tr>
         <th>Year</th><th>Cashflow</th><th>Year-End PV</th>
-        <th>Gain Total</th><th>Cumulative Return %</th><th>Running XIRR</th><th>NAV (Year-End)</th>
-        <th>Monthly Return % (avg)</th>
+        <th>Gain Total</th><th>Cumulative Return %</th><th>Running XIRR (Ann.)</th><th>NAV (Year-End)</th>
+        <th>Avg NAV Return % / mo</th>
       </tr>`;
 
       // Compute per-year avg pure NAV monthly return (ex-cashflows)
@@ -9937,7 +9938,7 @@
         { k: 'total_invested', label: 'Total Cashflow', tip: true }, { k: 'total_pv', label: 'Total PV', tip: true },
         { k: 'gain_unrealised', label: 'Gain Unreal.', tip: true }, { k: 'gain_realised', label: 'Gain Real.', tip: true },
         { k: 'gain_total', label: 'Gain Total', tip: true }, { k: 'returns_pct', label: 'Cum. Return %', tip: true },
-        { k: 'monthly_xirr', label: 'Running XIRR', tip: true }, { k: 'nav', label: 'NAV', tip: true },
+        { k: 'monthly_xirr', label: 'Running XIRR (Ann.)', tip: true }, { k: 'nav', label: 'NAV', tip: true },
       ];
       const hdr = cols.map(c => `<th>${c.tip ? tip(c.k, c.label) : c.label}</th>`).join('') + (_accEditUnlocked ? `<th></th>` : '');
 
@@ -10356,7 +10357,7 @@
           : [
               '[INPUT] Date', '[INPUT] Cashflow', '[INPUT] Free Cash', '[INPUT] Invested', '[INPUT] PV',
               '[CALC] Total Invested', '[CALC] Total PV', '[CALC] Gain Unrealised', '[CALC] Gain Realised',
-              '[CALC] Gain Total', '[CALC] Returns %', '[CALC] Monthly XIRR %', '[CALC] NAV'
+              '[CALC] Gain Total', '[CALC] Cumulative Return %', '[CALC] Running XIRR (Ann.) %', '[CALC] NAV'
             ];
         const data = isCashAccount(acc)
           ? [headers, ...(acc.rows || []).map(r => [r.date, r.pv])]
@@ -10375,7 +10376,7 @@
       if (invAll.length > 0) {
         const aggregated = calcCombinedRows(invAll);
         const sumHdr = ['Date', 'Cashflow', 'Free Cash', 'Invested', 'PV', 'Total Invested', 'Total PV',
-          'Gain Unrealised', 'Gain Realised', 'Gain Total', 'Returns %', 'NAV'];
+          'Gain Unrealised', 'Gain Realised', 'Gain Total', 'Cumulative Return %', 'NAV'];
         const sumRows = aggregated.map(r => [
           r.date, r.cashflow, r.free_cash, r.invested, r.pv,
           r.total_invested, r.total_pv, r.gain_unrealised, r.gain_realised,
@@ -10624,7 +10625,7 @@
         ${snapDataUrl ? `<img class="pr-img" src="${snapDataUrl}" alt="Portfolio visual snapshot" />` : ''}
         <h3 style="font-size:12px;margin:8px 0 4px;">Account Breakdown</h3>
         <table>
-          <thead><tr><th>Account</th><th>Net Inv</th><th>Total PV</th><th>Gain</th><th>Return %</th><th>XIRR</th><th>NAV</th><th>Max DD</th></tr></thead>
+          <thead><tr><th>Account</th><th>Net Inv</th><th>Total PV</th><th>Gain</th><th>Cum. Return %</th><th>XIRR</th><th>NAV</th><th>Max DD</th></tr></thead>
           <tbody>${accRowsHtml}</tbody>
         </table>
         ${taxHtml}
