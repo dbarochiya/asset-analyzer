@@ -852,6 +852,36 @@
       margin-bottom: 14px;
     }
 
+    .chart-indices-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: var(--r-pill);
+      border: 1px solid var(--border);
+      background: rgba(15, 23, 42, .65);
+      color: var(--text);
+      font-size: 11px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: border-color .15s ease, background .15s ease;
+    }
+
+    .chart-indices-status:hover {
+      border-color: var(--border-strong);
+      background: var(--surface-2);
+    }
+
+    .cf-inline-key {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 10px;
+      color: var(--muted);
+      white-space: nowrap;
+      padding: 0 2px;
+    }
+
     .compare-table {
       width: 100%;
       border-collapse: collapse;
@@ -4219,11 +4249,17 @@
               title="Show individual account curves alongside Combined on Portfolio Value, NAV Progression &amp; XIRR Progression">+ Individual Accounts</button>
             <button type="button" class="chart-toggle-btn active" id="btnCfMarkers" onclick="toggleCashflowMarkers()"
               title="Highlight deposit (▲) and withdrawal (▼) months on Portfolio Value &amp; NAV Progression">▲ Cashflows</button>
+            <span class="cf-inline-key" id="cfInlineKey" title="Green ▲ = net deposit month · Amber ▼ = net withdrawal month"><span style="color:var(--green)">▲</span> In <span style="color:var(--accent4)">▼</span> Out</span>
           </div>
           <span class="chart-controls-divider" style="width:1px;height:18px;background:var(--border);margin:0 4px;"></span>
           <div class="chart-controls-indices">
             <span style="font-size:10px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.05em;">Indices</span>
-            <div class="chart-toolbar" id="chartBmarkChips"></div>
+            <button type="button" class="chart-indices-status" id="chartActiveIndicesBtn"
+              onclick="document.getElementById('perfMatrixCard')?.scrollIntoView({behavior:'smooth',block:'start'})"
+              title="Synced with Performance Matrix — click to toggle indices above">
+              <span id="chartActiveIndicesLabel">Nifty 50 · FD</span>
+              <span style="opacity:.72;font-size:10px;">↑ Edit</span>
+            </button>
           </div>
         </div>
         <div class="tf-pills" id="tfPills" title="Filter chart history timeframe (rebases NAV Progression to 100 at window start)">
@@ -5555,12 +5591,15 @@
     // ═══════════════════════════════════════════════════════════════
     //  CLIENT-SIDE FORMULA ENGINE
     // ═══════════════════════════════════════════════════════════════
+    const DAYS_PER_YEAR = 365;
+    const MS_PER_YEAR = DAYS_PER_YEAR * 24 * 3600 * 1000;
+
     function calcXIRR(rows) {
       if (!rows || rows.length < 2) return null;
       const dates = rows.map(r => new Date(r.date).getTime());
       const cashflows = rows.map(r => -(r.cashflow || 0));
       cashflows[cashflows.length - 1] += (rows[rows.length - 1].total_pv || 0);
-      const tfs = dates.map(d => (d - dates[0]) / 86400000 / 365);
+      const tfs = dates.map(d => (d - dates[0]) / 86400000 / DAYS_PER_YEAR);
       if (tfs[tfs.length - 1] <= 0) return null;
       const hasPos = cashflows.some(c => c > 0);
       const hasNeg = cashflows.some(c => c < 0);
@@ -5793,7 +5832,7 @@
       nonEmpty.forEach(acc => {
         const a = acc.analytics;
         const start = new Date(a.start_date), end = new Date(a.end_date);
-        const years = (end - start) / (365.25 * 24 * 3600 * 1000);
+        const years = (end - start) / MS_PER_YEAR;
         const cagr = years > 0 ? (Math.pow(a.final_nav / 100, 1 / years) - 1) * 100 : 0;
 
         ins.push(`📈 Best month for ${a.name}: ${a.best_month.date.slice(0, 7)} (${fmtp(a.best_month.monthly_return_pct)} that month)`);
@@ -5810,7 +5849,7 @@
       const comb = DATA.combined;
       if (comb && comb.rows && comb.rows.length) {
         const start = new Date(comb.rows[0].date), end = new Date(comb.rows[comb.rows.length - 1].date);
-        const years = (end - start) / (365.25 * 24 * 3600 * 1000);
+        const years = (end - start) / MS_PER_YEAR;
         const cagr = years > 0 ? (Math.pow(comb.final_nav / 100, 1 / years) - 1) * 100 : 0;
         ins.push(`💼 Combined Portfolio: Invested ${fmt(comb.final_total_invested)} → Value ${fmt(comb.final_total_pv)}`);
         ins.push(`📈 Portfolio Return: ${fmtp(comb.final_returns_pct)} | CAGR: ${fmtp(cagr)}`);
@@ -5969,7 +6008,7 @@
         const finalNav = prog[coveredDates[coveredDates.length - 1]];
         const startDt = new Date(coveredDates[0]);
         const endDt = new Date(coveredDates[coveredDates.length - 1]);
-        const years = Math.max(0.01, (endDt - startDt) / (1000 * 60 * 60 * 24 * 365.25));
+        const years = Math.max(0.01, (endDt - startDt) / MS_PER_YEAR);
         const cagr = (Math.pow(finalNav / 100, 1 / years) - 1) * 100;
 
         results.push({ name, final_nav: finalNav, cagr_pct: cagr, nav_progression: prog });
@@ -5980,10 +6019,10 @@
       const fdProg = {};
       const startDt = new Date(startDay);
       combinedRows.forEach(r => {
-        const years = (new Date(r.date) - startDt) / (1000 * 60 * 60 * 24 * 365.25);
+        const years = (new Date(r.date) - startDt) / MS_PER_YEAR;
         fdProg[r.date] = Math.pow(1 + fdRate / 100, years) * 100;
       });
-      const totalYears = Math.max(0.01, (new Date(endDay) - startDt) / (1000 * 60 * 60 * 24 * 365.25));
+      const totalYears = Math.max(0.01, (new Date(endDay) - startDt) / MS_PER_YEAR);
       results.push({
         name: `Fixed Deposit (${fdRate}%)`,
         final_nav: Math.pow(1 + fdRate / 100, totalYears) * 100,
@@ -7527,8 +7566,8 @@
         const cf = adjustedRows.map(r => -(r.cashflow || 0) - r._taxAdj);
         cf[cf.length - 1] += (adjustedRows[adjustedRows.length - 1].total_pv || 0);
         const ts = adjustedRows.map(r => new Date(r.date).getTime());
-        const xnpv = rate => cf.reduce((s, c, i) => s + c / Math.pow(1 + rate, (ts[i] - ts[0]) / 86400000 / 365), 0);
-        const dxnpv = rate => cf.reduce((s, c, i) => { const tf = (ts[i] - ts[0]) / 86400000 / 365; return s - tf * c / Math.pow(1 + rate, tf + 1); }, 0);
+        const xnpv = rate => cf.reduce((s, c, i) => s + c / Math.pow(1 + rate, (ts[i] - ts[0]) / 86400000 / DAYS_PER_YEAR), 0);
+        const dxnpv = rate => cf.reduce((s, c, i) => { const tf = (ts[i] - ts[0]) / 86400000 / DAYS_PER_YEAR; return s - tf * c / Math.pow(1 + rate, tf + 1); }, 0);
         let rate = 0.1;
         for (let i = 0; i < 100; i++) {
           const val = xnpv(rate), dval = dxnpv(rate);
@@ -7565,7 +7604,7 @@
         const amount = taxData[yr] || 0;
         if (!amount) return null;
         const taxDate = new Date(`${yr}-04-01`); // Approx tax payment (end of FY)
-        const yearsHeld = Math.max(0, (lastDate - taxDate) / (365.25 * 24 * 3600 * 1000));
+        const yearsHeld = Math.max(0, (lastDate - taxDate) / MS_PER_YEAR);
         const grown = rfr > 0 ? amount * Math.pow(1 + rfr / 100, yearsHeld) : amount;
         return { yr, amount, grown, yearsHeld };
       }).filter(Boolean);
@@ -8249,7 +8288,7 @@
       if (active.length === 1) {
         const a = active[0].analytics;
         const start = new Date(a.start_date), end = new Date(a.end_date);
-        const years = (end - start) / (365.25 * 24 * 3600 * 1000);
+        const years = (end - start) / MS_PER_YEAR;
         cagr = years > 0 ? (Math.pow((a.final_nav || 100) / 100, 1 / years) - 1) * 100 : 0;
         xirr = a.xirr_pct;
         scopeLabel = active[0].name;
@@ -8258,7 +8297,7 @@
         if (aggregated.length) {
           const last = aggregated[aggregated.length - 1];
           const start = new Date(aggregated[0].date), end = new Date(last.date);
-          const years = (end - start) / (365.25 * 24 * 3600 * 1000);
+          const years = (end - start) / MS_PER_YEAR;
           cagr = years > 0 ? (Math.pow((last.nav || 100) / 100, 1 / years) - 1) * 100 : 0;
           xirr = last.monthly_xirr_pct;
           scopeLabel = 'Combined Selection';
@@ -8319,7 +8358,7 @@
         finalNav = a.final_nav || 100;
         const start = new Date(a.start_date);
         const end = new Date(a.end_date);
-        years = (end - start) / (365 * 24 * 3600 * 1000);
+        years = (end - start) / MS_PER_YEAR;
       } else {
         const aggregated = calcCombinedRows(active);
         if (aggregated.length) {
@@ -8338,7 +8377,7 @@
           finalNav = last.nav || 100;
           const start = new Date(aggregated[0].date);
           const end = new Date(last.date);
-          years = (end - start) / (365 * 24 * 3600 * 1000);
+          years = (end - start) / MS_PER_YEAR;
         }
       }
       const retDenom = totInv > 0.01 ? totInv : grossIn;
@@ -8358,7 +8397,7 @@
 
       document.getElementById('kpiGrid').innerHTML = [
         kpiCard('total_invested', 'Net Cashflow (Inv)', fmt(totInv), isExited ? `Fully exited · In: ${fmtCompact(grossIn)}` : 'overall invested', 'neutral'),
-        kpiCard('invested', 'Invested Capital (Cost)', fmt(totInvestedCost), 'actual amount in market', 'neutral'),
+        kpiCard('invested', 'Invested Cost', fmt(totInvestedCost), 'actual amount in market', 'neutral'),
         kpiCard('pv', 'Portfolio Value (PV)', fmt(totPV), isExited ? 'Position closed · Realised' : `Assets: ${fmt(totPV - totFC)} | Cash: ${fmt(totFC)}`, 'neutral'),
         kpiCard('gain_total', 'Total Gain', fmt(totGain), `Realised: ${fmt(totRealised)} | Unrealised: ${fmt(totUnrealised)}${isExited ? ` (${fmtp(ret)})` : ''}`, cls(totGain)),
         kpiCard('xirr', 'Portfolio XIRR', fmtp(portXirr), xirrSub, cls(portXirr)),
@@ -8448,12 +8487,17 @@
       _showCashflowMarkers = !_showCashflowMarkers;
       const btn = document.getElementById('btnCfMarkers');
       if (btn) btn.classList.toggle('active', _showCashflowMarkers);
+      const keyEl = document.getElementById('cfInlineKey');
+      if (keyEl) keyEl.style.display = _showCashflowMarkers ? '' : 'none';
       trackEvent('cf_markers_toggled', { visible: _showCashflowMarkers ? 1 : 0 });
       ['chartPV', 'chartNAV'].forEach(cid => {
         const ch = chartInstances[cid];
         if (!ch) return;
-        ch.data.datasets.forEach(ds => {
-          if (ds._isCfMarker) ds.hidden = !_showCashflowMarkers;
+        ch.data.datasets.forEach((ds, idx) => {
+          if (ds._isCfMarker) {
+            ds.hidden = !_showCashflowMarkers;
+            ch.setDatasetVisibility(idx, _showCashflowMarkers);
+          }
         });
         ch.update('none');
       });
@@ -8465,9 +8509,10 @@
       if (btn) btn.classList.toggle('active', _investedVisible);
       const chart = chartInstances['chartPV'];
       if (!chart) return;
-      chart.data.datasets.forEach(ds => {
+      chart.data.datasets.forEach((ds, idx) => {
         if (ds._isInvestedLine) {
           ds.hidden = !_investedVisible;
+          chart.setDatasetVisibility(idx, _investedVisible);
         }
       });
       chart.update();
@@ -8476,7 +8521,7 @@
     let _globalTimeframe = 'ALL';
     let _showIndividualInCharts = false;
     let _xirrChartMode = 'auto'; // 'auto' | 'inception' | 'rolling12'
-    const _activeChartBenchmarks = new Set(['Nifty 50', 'Fixed Deposit']);
+    const _activeBenchmarks = new Set(['Nifty 50', 'Fixed Deposit']);
     const _hiddenChartDatasets = {}; // chartId -> Set<datasetLabel>
     const BENCHMARK_COLORS = {
       'Nifty 50': '#f59e0b',
@@ -8491,10 +8536,23 @@
       const compact = typeof window !== 'undefined' && window.innerWidth <= 640;
       return {
         position: 'top',
-        labels: { usePointStyle: true, boxWidth: 8, padding: compact ? 10 : 14, font: { size: compact ? 10.5 : 12 } },
+        labels: {
+          usePointStyle: true,
+          pointStyleWidth: 10,
+          boxWidth: 8,
+          boxHeight: 8,
+          padding: compact ? 10 : 16,
+          font: { size: compact ? 10.5 : 12 },
+          filter(item, chartData) {
+            const ds = chartData?.datasets?.[item.datasetIndex];
+            return !ds || (!ds._isCfMarker && !ds._isInvestedLine);
+          }
+        },
         onClick(e, legendItem, legend) {
           const index = legendItem.datasetIndex;
           const ci = legend.chart;
+          const ds = ci.data?.datasets?.[index];
+          if (ds && (ds._isBenchmark || ds._isCfMarker || ds._isInvestedLine)) return;
           if (ci.isDatasetVisible(index)) {
             ci.hide(index);
             legendItem.hidden = true;
@@ -8518,6 +8576,11 @@
       if (existing && instant) {
         existing.data = data;
         existing.options = options;
+        if (data && Array.isArray(data.datasets)) {
+          data.datasets.forEach((ds, idx) => {
+            existing.setDatasetVisibility(idx, !ds.hidden);
+          });
+        }
         existing.update('none');
         return;
       }
@@ -8561,9 +8624,39 @@
       updateOverviewCharts(['chartXIRR'], true);
     }
 
-    function toggleChartBenchmark(key) {
-      if (_activeChartBenchmarks.has(key)) _activeChartBenchmarks.delete(key);
-      else _activeChartBenchmarks.add(key);
+    function syncActiveIndicesLabel(activeBenchmarks) {
+      const lbl = document.getElementById('chartActiveIndicesLabel');
+      if (!lbl) return;
+      const names = (activeBenchmarks || [])
+        .filter(b => _activeBenchmarks.has(getBenchmarkKey(b.name)))
+        .map(b => getBenchmarkKey(b.name) === 'Fixed Deposit' ? 'FD' : getBenchmarkKey(b.name));
+      lbl.textContent = names.length ? names.join(' · ') : 'None';
+    }
+
+    function toggleBenchmark(key) {
+      if (_activeBenchmarks.has(key)) _activeBenchmarks.delete(key);
+      else _activeBenchmarks.add(key);
+      if (!DATA) return;
+      const active = DATA.accounts.filter(a => activeAccounts.has(a.name) && a.rows && a.rows.length > 0);
+      buildPerformanceMatrix(active);
+      updateOverviewCharts(['chartNAV', 'chartXIRR'], true);
+    }
+
+    function toggleAllBenchmarks() {
+      if (!DATA) return;
+      const active = DATA.accounts.filter(a => activeAccounts.has(a.name) && a.rows && a.rows.length > 0);
+      if (!active.length) return;
+      const combined = active.length === 1 ? active[0].rows : calcCombinedRows(active);
+      const benchmarks = buildBenchmarkSeries(combined);
+      const allOn = benchmarks.every(b => _activeBenchmarks.has(getBenchmarkKey(b.name)));
+      if (allOn) {
+        _activeBenchmarks.clear();
+        _activeBenchmarks.add('Nifty 50');
+        _activeBenchmarks.add('Fixed Deposit');
+      } else {
+        benchmarks.forEach(b => _activeBenchmarks.add(getBenchmarkKey(b.name)));
+      }
+      buildPerformanceMatrix(active);
       updateOverviewCharts(['chartNAV', 'chartXIRR'], true);
     }
 
@@ -8597,6 +8690,8 @@
       if (btnInv) btnInv.classList.toggle('active', _investedVisible);
       const btnCf = document.getElementById('btnCfMarkers');
       if (btnCf) btnCf.classList.toggle('active', _showCashflowMarkers);
+      const cfKeyEl = document.getElementById('cfInlineKey');
+      if (cfKeyEl) cfKeyEl.style.display = _showCashflowMarkers ? '' : 'none';
 
       // Build month -> net cashflow map (IDEA-08 markers on PV & NAV)
       const cfByMonth = {};
@@ -8630,8 +8725,7 @@
       };
 
       const activeBenchmarks = buildBenchmarkSeries(fullAggregated);
-      const chartChipsEl = document.getElementById('chartBmarkChips');
-      if (chartChipsEl) chartChipsEl.innerHTML = renderBenchmarkChipsHtml(activeBenchmarks, _activeChartBenchmarks, 'toggleChartBenchmark');
+      syncActiveIndicesLabel(activeBenchmarks);
 
       // 1. PV Over Time (Combined by default; individual lines opt-in)
       if (shouldRender('chartPV')) {
@@ -8777,7 +8871,7 @@
 
         activeBenchmarks.forEach(b => {
           const key = getBenchmarkKey(b.name);
-          if (!_activeChartBenchmarks.has(key) || !b.nav_progression) return;
+          if (!_activeBenchmarks.has(key) || !b.nav_progression) return;
           const bRaw = {};
           Object.keys(b.nav_progression).forEach(k => { bRaw[k.slice(0, 7)] = b.nav_progression[k]; });
           const bRebased = rebaseSeries(bRaw);
@@ -8786,7 +8880,7 @@
             data: allDates.map(d => d >= startDateMo ? (bRebased[d] ?? null) : null),
             borderColor: BENCHMARK_COLORS[key] || 'rgba(148,163,184,0.75)',
             fill: false, tension: 0.3, borderDash: [4, 3], borderWidth: 1.8, pointRadius: 0, pointHoverRadius: 4, spanGaps: true,
-            hidden: isDatasetHidden('chartNAV', b.name)
+            hidden: false, _isBenchmark: true
           });
         });
 
@@ -8882,7 +8976,7 @@
 
         const xirrDatasets = [];
         const allXirrNumeric = [];
-        const pushXirrDataset = (label, mapObj, color, dashed = false, width = 2.2) => {
+        const pushXirrDataset = (label, mapObj, color, dashed = false, width = 2.2, isBenchmark = false) => {
           const dataArr = allDates.map(d => {
             const v = mapObj[d];
             if (v != null && Number.isFinite(v)) allXirrNumeric.push(v);
@@ -8893,7 +8987,8 @@
             borderColor: color, backgroundColor: 'transparent',
             fill: false, tension: .32, borderDash: dashed ? [4, 3] : [],
             borderWidth: width, pointRadius: dashed ? 0 : 2, pointHoverRadius: 4.5, spanGaps: true,
-            hidden: isDatasetHidden('chartXIRR', label)
+            hidden: isBenchmark ? false : isDatasetHidden('chartXIRR', label),
+            _isBenchmark: isBenchmark
           });
         };
 
@@ -8913,8 +9008,8 @@
 
         activeBenchmarks.forEach(b => {
           const key = getBenchmarkKey(b.name);
-          if (!_activeChartBenchmarks.has(key) || !b.nav_progression) return;
-          pushXirrDataset(b.name, buildXirrSeriesMap(fullAggregated, b.nav_progression), BENCHMARK_COLORS[key] || '#94a3b8', true, 1.8);
+          if (!_activeBenchmarks.has(key) || !b.nav_progression) return;
+          pushXirrDataset(b.name, buildXirrSeriesMap(fullAggregated, b.nav_progression), BENCHMARK_COLORS[key] || '#94a3b8', true, 1.8, true);
         });
 
         const saneXirr = allXirrNumeric.filter(v => v >= -85 && v <= 150);
@@ -8989,7 +9084,6 @@
     //  POWERHOUSE PERFORMANCE MATRIX (NAV + XIRR + GLOBAL INDICES)
     // ═══════════════════════════════════════════════════════════════
     let _perfMatrixMode = 'both'; // 'nav' | 'xirr' | 'both'
-    const _activeMatrixBenchmarks = new Set(['Nifty 50', 'Fixed Deposit']);
 
     function setPerfMatrixMode(mode) {
       _perfMatrixMode = mode;
@@ -8998,31 +9092,6 @@
       });
       if (!DATA) return;
       const active = DATA.accounts.filter(a => activeAccounts.has(a.name) && a.rows && a.rows.length > 0);
-      buildPerformanceMatrix(active);
-    }
-
-    function toggleMatrixBenchmark(key) {
-      if (_activeMatrixBenchmarks.has(key)) _activeMatrixBenchmarks.delete(key);
-      else _activeMatrixBenchmarks.add(key);
-      if (!DATA) return;
-      const active = DATA.accounts.filter(a => activeAccounts.has(a.name) && a.rows && a.rows.length > 0);
-      buildPerformanceMatrix(active);
-    }
-
-    function toggleAllMatrixBenchmarks() {
-      if (!DATA) return;
-      const active = DATA.accounts.filter(a => activeAccounts.has(a.name) && a.rows && a.rows.length > 0);
-      if (!active.length) return;
-      const combined = active.length === 1 ? active[0].rows : calcCombinedRows(active);
-      const benchmarks = buildBenchmarkSeries(combined);
-      const allOn = benchmarks.every(b => _activeMatrixBenchmarks.has(getBenchmarkKey(b.name)));
-      if (allOn) {
-        _activeMatrixBenchmarks.clear();
-        _activeMatrixBenchmarks.add('Nifty 50');
-        _activeMatrixBenchmarks.add('Fixed Deposit');
-      } else {
-        benchmarks.forEach(b => _activeMatrixBenchmarks.add(getBenchmarkKey(b.name)));
-      }
       buildPerformanceMatrix(active);
     }
 
@@ -9061,9 +9130,10 @@
       const benchmarks = buildBenchmarkSeries(combinedRows);
 
       if (chipsEl) {
-        const allOn = benchmarks.length > 0 && benchmarks.every(b => _activeMatrixBenchmarks.has(getBenchmarkKey(b.name)));
-        const allBtn = `<button type="button" class="bmark-chip ${allOn ? 'on' : ''}" onclick="toggleAllMatrixBenchmarks()" title="Toggle all global benchmarks">All Indices</button>`;
-        chipsEl.innerHTML = allBtn + renderBenchmarkChipsHtml(benchmarks, _activeMatrixBenchmarks, 'toggleMatrixBenchmark');
+        const allOn = benchmarks.length > 0 && benchmarks.every(b => _activeBenchmarks.has(getBenchmarkKey(b.name)));
+        const allBtn = `<button type="button" class="bmark-chip ${allOn ? 'on' : ''}" onclick="toggleAllBenchmarks()" title="Toggle all global benchmarks">All Indices</button>`;
+        const syncNote = `<span style="font-size:10px;color:var(--muted);margin-left:auto;white-space:nowrap;">Syncs Matrix &amp; charts</span>`;
+        chipsEl.innerHTML = allBtn + renderBenchmarkChipsHtml(benchmarks, _activeBenchmarks, 'toggleBenchmark') + syncNote;
       }
 
       const fmtPct = (v, suffix = '') => v === null || !Number.isFinite(v)
@@ -9159,7 +9229,7 @@
         bodyHtml += makeEntityRow('🚀 Portfolio (Combined)', combinedRows, 'combined-row');
       }
 
-      const selectedBenchmarks = benchmarks.filter(b => _activeMatrixBenchmarks.has(getBenchmarkKey(b.name)));
+      const selectedBenchmarks = benchmarks.filter(b => _activeBenchmarks.has(getBenchmarkKey(b.name)));
       if (selectedBenchmarks.length) {
         const colSpan = windows.length + 1 + (showEdgeCol ? 1 : 0);
         bodyHtml += `<tr class="benchmark-divider"><td colspan="${colSpan}">Global Benchmarks (Simulated XIRR)</td></tr>`;
@@ -9946,7 +10016,7 @@
 
       const invTotalPV = Math.max(1, getInvestAccounts(DATA.accounts).reduce((s, x) => s + (x.analytics?.final_total_pv || 0), 0));
       const weightPct = hasRows ? ((a.final_total_pv || 0) / invTotalPV * 100).toFixed(1) : '0.0';
-      const yrs = (a.start_date && a.end_date) ? Math.max(0, (new Date(a.end_date) - new Date(a.start_date)) / (365.25 * 86400000)) : 0;
+      const yrs = (a.start_date && a.end_date) ? Math.max(0, (new Date(a.end_date) - new Date(a.start_date)) / MS_PER_YEAR) : 0;
       const cagr = (yrs > 0 && a.final_nav > 0) ? (Math.pow(a.final_nav / 100, 1 / yrs) - 1) * 100 : 0;
 
       const heroKpis = hasRows
@@ -10602,7 +10672,7 @@
       if (!active.length) return 'No investment data loaded yet.';
       const fullAgg = active.length === 1 ? active[0].rows : calcCombinedRows(active);
       const last = fullAgg[fullAgg.length - 1];
-      const yrs = Math.max(0.01, (new Date(last.date) - new Date(fullAgg[0].date)) / (365.25 * 86400000));
+      const yrs = Math.max(0.01, (new Date(last.date) - new Date(fullAgg[0].date)) / MS_PER_YEAR);
       const xirr = active.length === 1 ? active[0].analytics?.xirr_pct : last.monthly_xirr_pct;
       const cagr = (Math.pow((last.nav || 100) / 100, 1 / yrs) - 1) * 100;
       const scopeName = active.length === 1 ? active[0].name : `${active.length} Accounts Combined`;
@@ -10682,7 +10752,7 @@
       if (!active.length) return;
       const fullAgg = active.length === 1 ? active[0].rows : calcCombinedRows(active);
       const last = fullAgg[fullAgg.length - 1];
-      const yrs = Math.max(0.01, (new Date(last.date) - new Date(fullAgg[0].date)) / (365.25 * 86400000));
+      const yrs = Math.max(0.01, (new Date(last.date) - new Date(fullAgg[0].date)) / MS_PER_YEAR);
       const xirr = active.length === 1 ? active[0].analytics?.xirr_pct : last.monthly_xirr_pct;
       const cagr = (Math.pow((last.nav || 100) / 100, 1 / yrs) - 1) * 100;
       const snapDataUrl = document.getElementById('snapshotCanvas')?.toDataURL('image/png') || '';
@@ -10797,7 +10867,7 @@
       const last = fullAgg[fullAgg.length - 1];
       const startDate = fullAgg[0].date;
       const endDate = last.date;
-      const yearsSpan = Math.max(0.01, (new Date(endDate) - new Date(startDate)) / (365.25 * 86400000));
+      const yearsSpan = Math.max(0.01, (new Date(endDate) - new Date(startDate)) / MS_PER_YEAR);
       const totPV = last.total_pv || 0;
       const totInv = last.total_invested || 0;
       const totGain = last.gain_total || 0;
@@ -11006,7 +11076,7 @@
           vals: chartRows.map(r => ((r.nav || 100) / baseNav) * 100)
         });
         const activeBenchmarks = buildBenchmarkSeries(fullAgg);
-        activeBenchmarks.filter(b => _activeChartBenchmarks.has(getBenchmarkKey(b.name))).slice(0, 2).forEach(b => {
+        activeBenchmarks.filter(b => _activeBenchmarks.has(getBenchmarkKey(b.name))).slice(0, 2).forEach(b => {
           const bKey = getBenchmarkKey(b.name);
           const b0 = b.nav_progression[chartRows[0].date] || 100;
           seriesList.push({
