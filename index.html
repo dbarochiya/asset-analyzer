@@ -3990,6 +3990,70 @@
       color: var(--red);
     }
 
+    .import-cur-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 11.5px;
+      color: var(--text);
+      padding: 8px 10px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: rgba(15, 23, 42, .48);
+    }
+
+    .import-cur-row.needs-input {
+      border-color: rgba(245, 158, 11, .55);
+      background: rgba(245, 158, 11, .09);
+    }
+
+    .import-cur-select {
+      width: auto;
+      min-width: 108px;
+      padding: 4px 7px;
+      font-size: 11.5px;
+      border-radius: 7px;
+    }
+
+    .import-cur-select.is-missing {
+      border-color: rgba(245, 158, 11, .7);
+      color: #fde68a;
+    }
+
+    .import-acc-chip-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      max-width: 100%;
+    }
+
+    .import-acc-cur-sel {
+      background: rgba(15, 23, 42, .85);
+      border: 1px solid rgba(148, 163, 184, .32);
+      border-radius: 999px;
+      color: var(--text);
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 3px 6px;
+      cursor: pointer;
+    }
+
+    .import-acc-cur-sel.is-missing {
+      border-color: rgba(245, 158, 11, .75);
+      background: rgba(245, 158, 11, .16);
+      color: #fde68a;
+    }
+
+    .import-cur-warn {
+      font-size: 11px;
+      color: #fcd34d;
+      padding: 6px 9px;
+      border-radius: 8px;
+      background: rgba(245, 158, 11, .1);
+      border: 1px solid rgba(245, 158, 11, .35);
+    }
+
     .import-choice-box {
       border: 1px solid var(--border);
       border-radius: var(--r-md);
@@ -7021,6 +7085,124 @@
       return accounts;
     }
 
+    function _parseExcelReadmeMeta(workbook, XLSXLib) {
+      let baseCurrency = null;
+      const accountMeta = {};
+      if (!workbook || !XLSXLib) return { baseCurrency, accountMeta };
+      const readmeName = (workbook.SheetNames || []).find(n => n.toLowerCase().includes('readme'));
+      if (!readmeName) return { baseCurrency, accountMeta };
+      const rows = XLSXLib.utils.sheet_to_json(workbook.Sheets[readmeName], { header: 1, defval: '' });
+      let inAccMeta = false;
+      rows.forEach(row => {
+        if (!Array.isArray(row) || !row.length) {
+          if (inAccMeta) inAccMeta = false;
+          return;
+        }
+        const c0 = String(row[0] ?? '').trim();
+        const c1 = String(row[1] ?? '').trim();
+        if (/^base currency:?$/i.test(c0)) {
+          baseCurrency = normalizeCurrency(c1) || baseCurrency;
+          return;
+        }
+        if (/^account metadata:?$/i.test(c0)) { inAccMeta = true; return; }
+        if (inAccMeta && c0 && !/^account name$/i.test(c0)) {
+          const cur = normalizeCurrency(row[2]);
+          const fxRaw = parseFloat(row[3]);
+          const liqRaw = String(row[4] ?? '').trim().toLowerCase();
+          accountMeta[c0] = {
+            currency: cur || null,
+            fx_override: Number.isFinite(fxRaw) && fxRaw > 0 ? fxRaw : null,
+            illiquid: liqRaw === 'illiquid' ? true : (liqRaw === 'liquid' ? false : undefined)
+          };
+        }
+      });
+      return { baseCurrency, accountMeta };
+    }
+
+    function getMissingImportCurrencies(cand) {
+      if (!cand || !cand.data || !Array.isArray(cand.data.accounts)) return [];
+      const ov = cand.accountCurrencyOverrides || {};
+      return cand.data.accounts
+        .filter(a => !normalizeCurrency(ov[a.name]))
+        .map(a => a.name);
+    }
+
+    function canCommitImport(cand, mode = 'new') {
+      if (!cand || !cand.data || !Array.isArray(cand.data.accounts) || !cand.data.accounts.length) return false;
+      if (getMissingImportCurrencies(cand).length > 0) return false;
+      if (mode === 'new') return Boolean(normalizeCurrency(cand.baseCurrency));
+      return true;
+    }
+
+    function computePendingImportTotal(cand) {
+      if (!cand || !cand.data || !Array.isArray(cand.data.accounts)) return { total: null, currency: null, reason: 'empty' };
+      const missing = getMissingImportCurrencies(cand);
+      const baseCur = normalizeCurrency(cand.baseCurrency) || (DATA && DATA.accounts?.length ? getBaseCurrency() : null);
+      if (missing.length > 0 || !normalizeCurrency(cand.baseCurrency)) {
+        return { total: null, currency: null, reason: 'missing_currency' };
+      }
+      const ov = cand.accountCurrencyOverrides || {};
+      let sum = 0;
+      for (const a of cand.data.accounts) {
+        if (!a.rows || !a.rows.length) continue;
+        const last = a.rows[a.rows.length - 1];
+        const rawPv = Number(last.total_pv ?? ((Number(last.pv || 0) + Number(last.free_cash || 0)))) || 0;
+        const accCur = normalizeCurrency(ov[a.name]);
+        if (accCur === baseCur) { sum += rawPv; continue; }
+        const rate = getFxRate(accCur, baseCur, String(last.date || '').slice(0, 7), FX_RATES, getAccountFxOverride(a));
+        if (rate === null) return { total: null, currency: baseCur, reason: 'fx_missing' };
+        sum += rawPv * rate;
+      }
+      return { total: Math.round(sum), currency: baseCur, reason: null };
+    }
+
+    function setPendingImportBaseCurrency(cur) {
+      if (!_pendingImport) return;
+      _pendingImport.baseCurrency = normalizeCurrency(cur) || null;
+      const totInfo = computePendingImportTotal(_pendingImport);
+      _pendingImport.totalPV = totInfo.total;
+      renderImportPreviewCard();
+    }
+
+    function setPendingImportAccountCurrency(idx, cur) {
+      if (!_pendingImport || !_pendingImport.data || !Array.isArray(_pendingImport.data.accounts)) return;
+      const acc = _pendingImport.data.accounts[idx];
+      if (!acc) return;
+      const norm = normalizeCurrency(cur) || null;
+      if (!_pendingImport.accountCurrencyOverrides) _pendingImport.accountCurrencyOverrides = {};
+      _pendingImport.accountCurrencyOverrides[acc.name] = norm;
+      if (norm) acc.currency = norm;
+      else delete acc.currency;
+      const totInfo = computePendingImportTotal(_pendingImport);
+      _pendingImport.totalPV = totInfo.total;
+      renderImportPreviewCard();
+    }
+
+    function applyCurrencyToMissingAccounts() {
+      if (!_pendingImport || !_pendingImport.data || !Array.isArray(_pendingImport.data.accounts)) return;
+      const base = normalizeCurrency(_pendingImport.baseCurrency);
+      if (!base) return;
+      if (!_pendingImport.accountCurrencyOverrides) _pendingImport.accountCurrencyOverrides = {};
+      _pendingImport.data.accounts.forEach(acc => {
+        if (!normalizeCurrency(_pendingImport.accountCurrencyOverrides[acc.name])) {
+          _pendingImport.accountCurrencyOverrides[acc.name] = base;
+          acc.currency = base;
+        }
+      });
+      const totInfo = computePendingImportTotal(_pendingImport);
+      _pendingImport.totalPV = totInfo.total;
+      renderImportPreviewCard();
+    }
+
+    function _applyImportCurrenciesToAccounts(accounts, overrides) {
+      return (accounts || []).map(acc => {
+        const clone = JSON.parse(JSON.stringify(acc));
+        const cur = normalizeCurrency(overrides && overrides[acc.name]);
+        if (cur) clone.currency = cur;
+        return clone;
+      });
+    }
+
     function parseImportFileToCandidate(file) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
@@ -7036,9 +7218,17 @@
                 || (file.lastModified ? new Date(file.lastModified).toISOString() : null)
                 || getLatestRowDate(parsed);
               parsed.generated_at = sourceTime;
+              const storedBase = normalizeCurrency(parsed.settings?.currency ?? parsed.currency) || null;
+              const accountCurrencyOverrides = {};
+              const accountStoredCurrencies = {};
+              parsed.accounts.forEach(a => {
+                const c = normalizeCurrency(a && a.currency) || null;
+                accountCurrencyOverrides[a.name] = c;
+                accountStoredCurrencies[a.name] = c;
+              });
               const suggestedName = (parsed.portfolio_name && String(parsed.portfolio_name).trim()) || cleanNameFromFile(file.name);
               const totalRows = parsed.accounts.reduce((s, a) => s + (a.rows ? a.rows.length : 0), 0);
-              resolve({
+              const cand = {
                 fileName: file.name,
                 format: 'json',
                 suggestedName,
@@ -7050,7 +7240,11 @@
                 accountCount: parsed.accounts.length,
                 accountNames: parsed.accounts.map(a => a.name),
                 rowCount: totalRows,
-                totalPV: Math.round(computePortfolioTotalPV(parsed)),
+                hasStoredBaseCurrency: Boolean(storedBase),
+                baseCurrency: storedBase,
+                accountCurrencyOverrides,
+                accountStoredCurrencies,
+                totalPV: null,
                 hasSlashDates: false,
                 dateOrder: 'DMY',
                 dateOrderAmbiguous: false,
@@ -7058,7 +7252,9 @@
                 dateToggleError: '',
                 rawSheets: null,
                 accountTypeOverrides: {}
-              });
+              };
+              cand.totalPV = computePendingImportTotal(cand).total;
+              resolve(cand);
             } catch (err) { reject(err); }
           };
           reader.onerror = () => reject(new Error('Could not read file.'));
@@ -7069,6 +7265,7 @@
               const XLSXLib = await ensureSheetJS();
               const data = new Uint8Array(ev.target.result);
               const workbook = XLSXLib.read(data, { type: 'array' });
+              const readmeMeta = _parseExcelReadmeMeta(workbook, XLSXLib);
               const rawSheets = [];
               const allRawDates = [];
               workbook.SheetNames.forEach(sheetName => {
@@ -7090,25 +7287,40 @@
               const dateDetect = detectSlashDateOrder(allRawDates);
               const accounts = buildAccountsFromRawSheets(rawSheets, dateDetect.order, null);
               if (!accounts.length) throw new Error('No valid account sheets found in the file.');
+              const accountCurrencyOverrides = {};
+              const accountStoredCurrencies = {};
+              accounts.forEach(a => {
+                const meta = readmeMeta.accountMeta[a.name];
+                const c = meta?.currency || null;
+                if (c) a.currency = c;
+                if (meta?.fx_override) a.fx_override = meta.fx_override;
+                if (meta?.illiquid !== undefined) a.illiquid = meta.illiquid;
+                accountCurrencyOverrides[a.name] = c;
+                accountStoredCurrencies[a.name] = c;
+              });
               const out = { generated_at: null, accounts, benchmarks: [] };
               const fileLastModifiedIso = file.lastModified ? new Date(file.lastModified).toISOString() : null;
               // Use the spreadsheet's real file-modified timestamp (fallback: latest data row date)
               const sourceTime = fileLastModifiedIso || getLatestRowDate(out);
               out.generated_at = sourceTime;
               const totalRows = out.accounts.reduce((s, a) => s + a.rows.length, 0);
-              resolve({
+              const cand = {
                 fileName: file.name,
                 format: 'xlsx',
                 suggestedName: cleanNameFromFile(file.name),
                 sourceTime,
                 fileLastModifiedIso,
                 data: out,
-                settings: null,
+                settings: readmeMeta.baseCurrency ? { currency: readmeMeta.baseCurrency } : null,
                 taxes: null,
                 accountCount: out.accounts.length,
                 accountNames: out.accounts.map(a => a.name),
                 rowCount: totalRows,
-                totalPV: Math.round(computePortfolioTotalPV(out)),
+                hasStoredBaseCurrency: Boolean(readmeMeta.baseCurrency),
+                baseCurrency: readmeMeta.baseCurrency || null,
+                accountCurrencyOverrides,
+                accountStoredCurrencies,
+                totalPV: null,
                 hasSlashDates: dateDetect.hasSlashDates,
                 dateOrder: dateDetect.order,
                 dateOrderAmbiguous: dateDetect.ambiguous,
@@ -7116,7 +7328,9 @@
                 dateToggleError: '',
                 rawSheets,
                 accountTypeOverrides: {}
-              });
+              };
+              cand.totalPV = computePendingImportTotal(cand).total;
+              resolve(cand);
             } catch (err) { reject(err); }
           };
           reader.onerror = () => reject(new Error('Could not read Excel file.'));
@@ -7133,10 +7347,43 @@
       const existingMergeMode = document.querySelector('input[name="hubMergeMode"]:checked')?.value || 'merge';
       const pfNameVal = existingName !== undefined ? existingName : cand.suggestedName;
       const hasCurrent = Boolean(DATA && DATA.accounts && DATA.accounts.length);
+      const curOv = cand.accountCurrencyOverrides || {};
+      const missingAccNames = getMissingImportCurrencies(cand);
+      const selectedBase = normalizeCurrency(cand.baseCurrency);
+      const canNew = canCommitImport(cand, 'new');
+      const canCurrent = canCommitImport(cand, 'current');
+      const totInfo = computePendingImportTotal(cand);
+      const totalHtml = totInfo.total !== null
+        ? `Total ${fmt(totInfo.total, totInfo.currency)}`
+        : (totInfo.reason === 'fx_missing'
+          ? `<span style="color:#fcd34d;">Set FX override after import</span>`
+          : `<span style="color:#fcd34d;">Select currency to confirm total</span>`);
+
+      const curOpts = sel => `<option value="">— Select —</option>` + CURRENCY_CODES.map(c => `<option value="${c}" ${c === sel ? 'selected' : ''}>${CURRENCIES[c].label}</option>`).join('');
+      const accCurOpts = sel => `<option value="">—</option>` + CURRENCY_CODES.map(c => `<option value="${c}" ${c === sel ? 'selected' : ''}>${c}</option>`).join('');
+
+      const showBaseRow = !cand.hasStoredBaseCurrency || !selectedBase || missingAccNames.length > 0;
+      const baseCurRowHtml = showBaseRow ? `
+        <div class="import-cur-row ${!selectedBase || missingAccNames.length > 0 ? 'needs-input' : ''}">
+          <span style="font-weight:600;">Portfolio base currency:</span>
+          <select id="importBaseCurrencySelect" class="form-input import-cur-select ${selectedBase ? '' : 'is-missing'}" onchange="setPendingImportBaseCurrency(this.value)">${curOpts(selectedBase)}</select>
+          ${selectedBase && missingAccNames.length > 0 ? `<button type="button" class="entry-mini-btn" onclick="applyCurrencyToMissingAccounts()">Apply ${selectedBase} to missing (${missingAccNames.length})</button>` : ''}
+        </div>
+      ` : '';
+
       const chips = cand.data.accounts.map((acc, idx) => {
         const cash = isCashAccount(acc);
-        return `<button type="button" class="import-acc-chip ${cash ? 'is-cash' : 'is-invest'}" onclick="togglePendingImportAccountType(${idx})" title="Click to toggle account type between Investment and Cash">${escHtml(acc.name)} · <span class="chip-type">${cash ? 'Cash' : 'Investment'}</span></button>`;
+        const accCur = normalizeCurrency(curOv[acc.name]) || '';
+        return `<div class="import-acc-chip-wrap">
+          <button type="button" class="import-acc-chip ${cash ? 'is-cash' : 'is-invest'}" onclick="togglePendingImportAccountType(${idx})" title="Click to toggle account type between Investment and Cash">${escHtml(acc.name)} · <span class="chip-type">${cash ? 'Cash' : 'Investment'}</span></button>
+          <select class="import-acc-cur-sel ${accCur ? '' : 'is-missing'}" aria-label="Currency for ${escHtml(acc.name)}" onchange="setPendingImportAccountCurrency(${idx}, this.value)">${accCurOpts(accCur)}</select>
+        </div>`;
       }).join('');
+
+      const missingWarnHtml = (!canNew || !canCurrent)
+        ? `<div class="import-cur-warn">Missing currency — select base &amp; account currencies before importing.</div>`
+        : '';
+
       const dateToggleHtml = cand.hasSlashDates ? `
         <div class="import-date-row">
           <span style="font-weight:600;">Dates:</span>
@@ -7152,13 +7399,15 @@
         <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px;flex-wrap:wrap;">
           <div>
             <div style="font-size:14px;font-weight:700;color:var(--text);">Preview: ${escHtml(cand.fileName)}</div>
-            <div style="font-size:11.5px;color:var(--muted);margin-top:2px;">${cand.accountCount} account(s) · ${cand.rowCount} rows · Total ${fmt(cand.totalPV, cand.settings?.currency)}</div>
+            <div style="font-size:11.5px;color:var(--muted);margin-top:2px;">${cand.accountCount} account(s) · ${cand.rowCount} rows · ${totalHtml}</div>
             <div style="font-size:10px;color:#a5b4fc;margin-top:2px;">Last edited: <strong>${escHtml(formatDisplayTime(cand.sourceTime))}</strong></div>
           </div>
           <button type="button" class="entry-mini-btn" onclick="cancelPendingImport()">Cancel</button>
         </div>
+        ${baseCurRowHtml}
         ${dateToggleHtml}
-        <div class="import-acc-chips" title="Click any chip to switch between Investment and Cash">${chips}</div>
+        <div class="import-acc-chips" title="Click chip to switch Investment/Cash; pick currency per account">${chips}</div>
+        ${missingWarnHtml}
 
         <div class="import-choice-box recommended">
           <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
@@ -7168,7 +7417,7 @@
           <div style="font-size:11.5px;color:var(--muted);">Creates a separate profile tab. Zero existing data can be overwritten.</div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
             <input type="text" id="newImportPfName" class="form-input" style="flex:1;min-width:160px;" value="${escHtml(pfNameVal)}" placeholder="Portfolio name (e.g. Spouse)" />
-            <button type="button" class="btn btn-accent" onclick="commitPendingImportAsNew()">Open as New</button>
+            <button type="button" class="btn btn-accent" ${canNew ? '' : 'disabled'} onclick="commitPendingImportAsNew()">Open as New</button>
           </div>
         </div>
 
@@ -7179,7 +7428,7 @@
             <label style="display:inline-flex;align-items:center;gap:5px;cursor:pointer;"><input type="radio" name="hubMergeMode" value="merge" ${existingMergeMode !== 'replace' ? 'checked' : ''} /> Add / update matching accounts</label>
             <label style="display:inline-flex;align-items:center;gap:5px;cursor:pointer;"><input type="radio" name="hubMergeMode" value="replace" ${existingMergeMode === 'replace' ? 'checked' : ''} /> Replace all accounts</label>
           </div>
-          <div><button type="button" class="btn" onclick="commitPendingImportIntoCurrent()">Apply Update to "${escHtml(_activePortfolioName)}"</button></div>
+          <div><button type="button" class="btn" ${canCurrent ? '' : 'disabled'} onclick="commitPendingImportIntoCurrent()">Apply Update to "${escHtml(_activePortfolioName)}"</button></div>
         </div>` : ''}
       `;
       card.style.display = 'flex';
@@ -7200,6 +7449,12 @@
       try {
         const reparsedAccounts = buildAccountsFromRawSheets(cand.rawSheets, order, cand.accountTypeOverrides);
         if (!reparsedAccounts.length) throw new Error('No valid account rows found for selected date format.');
+        // Re-apply confirmed/stored currencies onto reparsed accounts
+        const curOv = cand.accountCurrencyOverrides || {};
+        reparsedAccounts.forEach(a => {
+          const c = normalizeCurrency(curOv[a.name]);
+          if (c) a.currency = c;
+        });
         const nextData = { ...cand.data, accounts: reparsedAccounts };
         const nextSourceTime = cand.fileLastModifiedIso || getLatestRowDate(nextData);
         nextData.generated_at = nextSourceTime;
@@ -7208,7 +7463,7 @@
         cand.accountNames = reparsedAccounts.map(a => a.name);
         cand.rowCount = reparsedAccounts.reduce((s, a) => s + a.rows.length, 0);
         cand.sourceTime = nextSourceTime;
-        cand.totalPV = Math.round(computePortfolioTotalPV(nextData));
+        cand.totalPV = computePendingImportTotal(cand).total;
         cand.dateOrder = order;
         cand.dateOrderConfirmed = true;
         cand.dateToggleError = '';
@@ -7254,8 +7509,13 @@
     }
 
     async function commitPendingImportAsNew() {
-      if (!_pendingImport) return;
+      if (!_pendingImport || !canCommitImport(_pendingImport, 'new')) return;
       const cand = _pendingImport;
+      const chosenBase = normalizeCurrency(cand.baseCurrency);
+      const committedData = {
+        ...JSON.parse(JSON.stringify(cand.data)),
+        accounts: _applyImportCurrenciesToAccounts(cand.data.accounts, cand.accountCurrencyOverrides)
+      };
       const nameInp = document.getElementById('newImportPfName');
       const chosenName = (nameInp?.value || cand.suggestedName || 'Imported Portfolio').trim();
       if (DATA && DATA.accounts && DATA.accounts.length) {
@@ -7266,9 +7526,13 @@
         id: `pf_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
         name: chosenName,
         is_default_unnamed: false,
-        data: cand.data,
-        active_accounts: getInvestAccounts(cand.data.accounts).map(a => a.name),
-        settings: cand.settings && typeof cand.settings === 'object' ? { rfr: cand.settings.rfr ?? 7, inflation: cand.settings.inflation ?? 0, currency: normalizeCurrency(cand.settings.currency) || 'INR' } : { rfr: 7, inflation: 0, currency: 'INR' },
+        data: committedData,
+        active_accounts: getInvestAccounts(committedData.accounts).map(a => a.name),
+        settings: {
+          rfr: cand.settings && Number.isFinite(cand.settings.rfr) ? cand.settings.rfr : 7,
+          inflation: cand.settings && Number.isFinite(cand.settings.inflation) ? cand.settings.inflation : 0,
+          currency: chosenBase
+        },
         taxes: cand.taxes && typeof cand.taxes === 'object' ? cand.taxes : {},
         last_backup_at: cand.format === 'json' ? new Date().toISOString() : null,
         dirty: cand.format !== 'json',
@@ -7282,19 +7546,18 @@
     }
 
     async function commitPendingImportIntoCurrent() {
-      if (!_pendingImport || !DATA) return;
+      if (!_pendingImport || !DATA || !canCommitImport(_pendingImport, 'current')) return;
       const cand = _pendingImport;
       const mode = document.querySelector('input[name="hubMergeMode"]:checked')?.value || 'merge';
+      const committedAccounts = _applyImportCurrenciesToAccounts(cand.data.accounts, cand.accountCurrencyOverrides);
+      const prevBase = normalizeCurrency(settingsCurrency);
+      const keptBase = prevBase || normalizeCurrency(cand.baseCurrency) || 'INR';
       await saveSafetySnapshot('Pre-Import', true);
       if (mode === 'replace') {
-        DATA = JSON.parse(JSON.stringify(cand.data));
+        DATA = { ...JSON.parse(JSON.stringify(cand.data)), accounts: committedAccounts };
         if (cand.settings && typeof cand.settings === 'object') {
           if (Number.isFinite(cand.settings.rfr)) settingsRFR = cand.settings.rfr;
           if (Number.isFinite(cand.settings.inflation)) settingsInflation = cand.settings.inflation;
-          const impCur = normalizeCurrency(cand.settings.currency);
-          if (impCur) settingsCurrency = impCur;
-          persistSettings();
-          applyCurrencyLabels();
         }
         if (cand.taxes && typeof cand.taxes === 'object') {
           taxData = cand.taxes;
@@ -7302,16 +7565,19 @@
         }
       } else {
         // Merge: update matching account names cleanly, keep all untouched accounts safe
-        cand.data.accounts.forEach(inc => {
+        committedAccounts.forEach(inc => {
           const idx = DATA.accounts.findIndex(a => a.name.toLowerCase() === inc.name.toLowerCase());
-          if (idx >= 0) DATA.accounts[idx] = JSON.parse(JSON.stringify(inc));
-          else DATA.accounts.push(JSON.parse(JSON.stringify(inc)));
+          if (idx >= 0) DATA.accounts[idx] = inc;
+          else DATA.accounts.push(inc);
         });
         const curMs = parseFlexibleTime(DATA.generated_at) || 0;
         const incMs = parseFlexibleTime(cand.sourceTime) || 0;
         if (incMs > curMs) DATA.generated_at = cand.sourceTime;
         else if (!DATA.generated_at) DATA.generated_at = cand.sourceTime || new Date().toISOString();
       }
+      settingsCurrency = keptBase;
+      persistSettings();
+      applyCurrencyLabels();
       activeAccounts = new Set(getInvestAccounts(DATA.accounts).map(a => a.name));
       if (!activeAccounts.size && DATA.accounts.length) activeAccounts.add(DATA.accounts[0].name);
       cancelPendingImport();
@@ -7335,13 +7601,31 @@
       }
       try {
         const cand = await parseImportFileToCandidate(file);
+        if (!canCommitImport(cand, 'new')) {
+          closeImportOverlay();
+          openDataHubModal('import');
+          _pendingImport = cand;
+          renderImportPreviewCard();
+          const dz = document.getElementById('hubDropzone');
+          if (dz) dz.style.display = 'none';
+          return;
+        }
+        const chosenBase = normalizeCurrency(cand.baseCurrency);
+        const committedData = {
+          ...JSON.parse(JSON.stringify(cand.data)),
+          accounts: _applyImportCurrenciesToAccounts(cand.data.accounts, cand.accountCurrencyOverrides)
+        };
         const pfRec = {
           id: `pf_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
           name: cand.suggestedName,
           is_default_unnamed: false,
-          data: cand.data,
-          active_accounts: getInvestAccounts(cand.data.accounts).map(a => a.name),
-          settings: cand.settings && typeof cand.settings === 'object' ? { rfr: cand.settings.rfr ?? 7, inflation: cand.settings.inflation ?? 0, currency: normalizeCurrency(cand.settings.currency) || 'INR' } : { rfr: 7, inflation: 0, currency: 'INR' },
+          data: committedData,
+          active_accounts: getInvestAccounts(committedData.accounts).map(a => a.name),
+          settings: {
+            rfr: cand.settings && Number.isFinite(cand.settings.rfr) ? cand.settings.rfr : 7,
+            inflation: cand.settings && Number.isFinite(cand.settings.inflation) ? cand.settings.inflation : 0,
+            currency: chosenBase
+          },
           taxes: cand.taxes && typeof cand.taxes === 'object' ? cand.taxes : {},
           last_backup_at: cand.format === 'json' ? new Date().toISOString() : null,
           dirty: cand.format !== 'json',
