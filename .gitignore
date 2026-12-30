@@ -2,8 +2,7 @@
 # but useful to keep in the repo if you want a full history.
 # If you only want the live site, see the note below.
 
-# Python processing
-parse_data.py
+# Private source workbook & Python cache (legacy/ holds historical generator)
 raw-data.xlsx
 __pycache__/
 
