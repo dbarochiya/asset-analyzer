@@ -108,7 +108,8 @@
       -webkit-background-clip: text;
       background-clip: text;
       -webkit-text-fill-color: transparent;
-      white-space: nowrap
+      white-space: nowrap;
+      flex-shrink: 0
     }
 
     .nav-brand svg {
@@ -120,7 +121,8 @@
     .nav-right {
       display: flex;
       align-items: center;
-      gap: 10px
+      gap: 10px;
+      flex-shrink: 0
     }
 
     .nav-meta {
@@ -3588,13 +3590,15 @@
       align-items: center;
       gap: 10px;
       min-width: 0;
+      flex: 1 1 auto;
     }
 
     .pf-menu-wrap {
       position: relative;
       display: inline-flex;
-      flex-shrink: 1;
+      flex: 0 1 auto;
       min-width: 0;
+      max-width: 100%;
     }
 
     .pf-switcher-btn {
@@ -3610,7 +3614,9 @@
       font-weight: 600;
       font-family: inherit;
       cursor: pointer;
+      min-width: 0;
       max-width: 175px;
+      overflow: hidden;
       white-space: nowrap;
       transition: background .16s, border-color .16s;
     }
@@ -3621,9 +3627,16 @@
     }
 
     .pf-switcher-name {
+      min-width: 0;
+      flex: 1 1 auto;
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
+    }
+
+    .pf-switcher-btn svg,
+    #pfSwitcherDirtyDot {
+      flex-shrink: 0;
     }
 
     .pf-dropdown {
@@ -3810,12 +3823,64 @@
     }
 
     .import-acc-chip {
-      padding: 2px 8px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
       border-radius: var(--r-pill);
       background: var(--bg);
       border: 1px solid var(--border);
-      font-size: 10px;
+      font-size: 10.5px;
+      font-family: inherit;
       color: #cbd5e1;
+      cursor: pointer;
+      transition: border-color .15s, background .15s, color .15s;
+    }
+
+    .import-acc-chip:hover {
+      border-color: var(--border-strong);
+      background: var(--surface-1);
+    }
+
+    .import-acc-chip.is-invest {
+      border-color: rgba(99, 102, 241, .45);
+      background: rgba(99, 102, 241, .10);
+    }
+
+    .import-acc-chip.is-cash {
+      border-color: rgba(16, 185, 129, .45);
+      background: rgba(16, 185, 129, .10);
+    }
+
+    .import-acc-chip .chip-type {
+      font-size: 9.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .04em;
+      color: #a5b4fc;
+    }
+
+    .import-acc-chip.is-cash .chip-type {
+      color: #6ee7b7;
+    }
+
+    .import-date-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .import-date-hint {
+      font-size: 11px;
+      color: var(--accent4);
+    }
+
+    .import-date-error {
+      font-size: 11px;
+      color: var(--red);
     }
 
     .import-choice-box {
@@ -3872,8 +3937,24 @@
     }
 
     @media(max-width:768px) {
-      .pf-switcher-btn { max-width: 116px; padding: 5px 8px; font-size: 11.5px; }
+      .pf-switcher-btn { max-width: min(100%, 116px); padding: 5px 8px; font-size: 11.5px; }
       .backup-primary-grid { grid-template-columns: 1fr; }
+    }
+
+    @media(max-width:640px) {
+      .nav { padding: 0 10px; gap: 8px; }
+      .nav-left-group { gap: 7px; }
+      .pf-switcher-btn { max-width: min(100%, 112px); padding: 5px 8px; font-size: 11.5px; gap: 4px; }
+    }
+
+    @media(max-width:430px) {
+      .nav { padding: 0 8px; gap: 6px; }
+      .nav-left-group { gap: 6px; }
+      .nav-right { gap: 4px !important; }
+      .nav .btn { min-height: 34px; padding: 5px 8px; font-size: 11.5px; gap: 4px; }
+      #btnNavMenu { min-width: 34px; min-height: 34px; padding: 5px 8px; }
+      #btnInstallApp { display: none !important; }
+      .pf-switcher-btn { max-width: min(100%, 108px); padding: 5px 7px; font-size: 11.5px; gap: 4px; }
     }
 
     /* ── PRINT / PDF REPORT CARD ── */
@@ -4016,7 +4097,7 @@
 
           <div>
             <h1 class="import-headline">Track every asset.<br><span class="import-headline-grad">Keep every byte local.</span></h1>
-            <p class="import-subtitle">Real XIRR, NAV &amp; benchmarks — running strictly inside your browser.</p>
+            <p class="import-subtitle">Stocks, MFs, RSUs, cash, real estate, or business — real XIRR &amp; NAV strictly inside your browser.</p>
           </div>
 
           <div class="import-badges">
@@ -4225,7 +4306,7 @@
               <div class="chart-toolbar">
                 <span class="chart-title-main">Performance Matrix <span class="chart-info-tip"
                   title="Unified performance powerhouse: compare time-weighted NAV returns, money-weighted XIRR (with Simulated Benchmark XIRR), or both side-by-side across active accounts and toggled global indices.">&#9432;</span></span>
-                <div class="badge" id="perfMatrixBadge">NAV + XIRR vs Global Indices</div>
+                <div class="badge" id="perfMatrixBadge">NAV + XIRR vs Indices</div>
               </div>
               <div class="tf-pills" id="perfModePills">
                 <button type="button" class="tf-pill" data-pm="nav" onclick="setPerfMatrixMode('nav')">NAV</button>
@@ -5715,8 +5796,13 @@
 
         let nav, isExited = false;
         if (units === null) {
-          units = totalPV / 100;
-          nav = 100;
+          if (totalPV > 0.01) {
+            units = totalPV / 100;
+            nav = 100;
+          } else {
+            nav = 100;
+            isExited = false;
+          }
         } else {
           if (navPrev > 0) units += cf / navPrev;
           if ((totalPV <= 0.01 && grossInflows > 0) || (units <= 1e-6 && totalPV <= 0.01 && cumInvested <= 0.01 && grossInflows > 0)) {
@@ -6166,6 +6252,153 @@
       if (file) processFile(file);
     }
 
+    function detectSlashDateOrder(rawValues) {
+      let hasSlashDates = false;
+      let sawP0Gt12 = false;
+      let sawP1Gt12 = false;
+      const slashRe = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/;
+      (rawValues || []).forEach(v => {
+        if (typeof v !== 'string') return;
+        const m = v.trim().match(slashRe);
+        if (!m) return;
+        hasSlashDates = true;
+        const p0 = Number(m[1]);
+        const p1 = Number(m[2]);
+        if (p0 > 12) sawP0Gt12 = true;
+        if (p1 > 12) sawP1Gt12 = true;
+      });
+      if (sawP0Gt12) return { hasSlashDates: true, order: 'DMY', ambiguous: false };
+      if (sawP1Gt12) return { hasSlashDates: true, order: 'MDY', ambiguous: false };
+      if (hasSlashDates) return { hasSlashDates: true, order: 'DMY', ambiguous: true };
+      return { hasSlashDates: false, order: 'DMY', ambiguous: false };
+    }
+
+    function _formatValidIsoDate(y, m, d, rawLabel) {
+      if (!Number.isInteger(y) || y < 1000 || y > 9999 || !Number.isInteger(m) || m < 1 || m > 12 || !Number.isInteger(d) || d < 1 || d > 31) {
+        throw new Error(`Invalid date "${rawLabel}".`);
+      }
+      const dt = new Date(Date.UTC(y, m - 1, d));
+      if (dt.getUTCFullYear() !== y || dt.getUTCMonth() !== m - 1 || dt.getUTCDate() !== d) {
+        throw new Error(`Invalid calendar date "${rawLabel}".`);
+      }
+      return `${String(y).padStart(4, '0')}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+    }
+
+    function parseImportDate(rawDate, order = 'DMY') {
+      if (rawDate === null || rawDate === undefined) return null;
+      if (typeof rawDate === 'number') {
+        if (!Number.isFinite(rawDate)) throw new Error(`Invalid Excel date serial: ${rawDate}.`);
+        const dt = new Date(Math.round((rawDate - 25569) * 86400 * 1000));
+        if (Number.isNaN(dt.getTime())) throw new Error(`Invalid Excel date serial: ${rawDate}.`);
+        return dt.toISOString().split('T')[0];
+      }
+      if (rawDate instanceof Date) {
+        if (Number.isNaN(rawDate.getTime())) throw new Error('Invalid Date value.');
+        return rawDate.toISOString().split('T')[0];
+      }
+      if (typeof rawDate === 'string') {
+        const s = rawDate.trim();
+        if (!s) return null;
+        const isoMatch = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})(?:[T\s].*)?$/);
+        if (isoMatch) {
+          return _formatValidIsoDate(Number(isoMatch[1]), Number(isoMatch[2]), Number(isoMatch[3]), s);
+        }
+        const slashMatch = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+        if (slashMatch) {
+          const p0 = Number(slashMatch[1]);
+          const p1 = Number(slashMatch[2]);
+          const y = Number(slashMatch[3]);
+          const isMDY = order === 'MDY';
+          const m = isMDY ? p0 : p1;
+          const d = isMDY ? p1 : p0;
+          try {
+            return _formatValidIsoDate(y, m, d, s);
+          } catch (_) {
+            throw new Error(`Invalid date "${s}" for ${isMDY ? 'MM/DD/YYYY' : 'DD/MM/YYYY'} format.`);
+          }
+        }
+        if (s.includes('/')) {
+          throw new Error(`Invalid date "${s}". Expected DD/MM/YYYY or MM/DD/YYYY.`);
+        }
+        if (/^\d{1,2}-\d{1,2}-\d{4}$/.test(s)) {
+          throw new Error(`Ambiguous numeric date "${s}". Expected YYYY-MM-DD, DD/MM/YYYY, or MM/DD/YYYY.`);
+        }
+        const parsedMs = Date.parse(s);
+        if (Number.isFinite(parsedMs)) {
+          const dt = new Date(parsedMs);
+          const hasExplicitTz = /(?:Z|\b(?:UTC|GMT)\b(?:\s*[+-](?:0\d|1[0-4]):?[0-5]\d)?|(?:\s|:\d{2}(?:\.\d+)?)[+-](?:0\d|1[0-4]):?[0-5]\d)$/i.test(s);
+          return hasExplicitTz
+            ? _formatValidIsoDate(dt.getUTCFullYear(), dt.getUTCMonth() + 1, dt.getUTCDate(), s)
+            : _formatValidIsoDate(dt.getFullYear(), dt.getMonth() + 1, dt.getDate(), s);
+        }
+        throw new Error(`Unrecognized date "${s}". Expected YYYY-MM-DD, DD/MM/YYYY, or MM/DD/YYYY.`);
+      }
+      throw new Error(`Unsupported date value "${String(rawDate)}".`);
+    }
+
+    function detectCashSheet(jsonRows) {
+      let hasBalance = false;
+      let hasInvOrPv = false;
+      const invKeywords = ['invested', 'pv', 'portfolio value', 'cost basis', 'market value'];
+      (jsonRows || []).forEach(jr => {
+        Object.keys(jr || {}).forEach(k => {
+          const cleanK = k.toLowerCase().replace('[input] ', '').replace('[calc] ', '').trim();
+          if (cleanK.includes('balance')) hasBalance = true;
+          if (invKeywords.some(p => cleanK.includes(p))) hasInvOrPv = true;
+        });
+      });
+      return hasBalance && !hasInvOrPv;
+    }
+
+    function _findSheetKeyVal(jr, possible) {
+      for (const k in jr) {
+        const cleanK = k.toLowerCase().replace('[input] ', '').replace('[calc] ', '').trim();
+        if (possible.some(p => cleanK.includes(p))) return jr[k];
+      }
+      return null;
+    }
+
+    function buildAccountsFromRawSheets(rawSheets, dateOrder = 'DMY', typeOverrides = null) {
+      const accounts = [];
+      (rawSheets || []).forEach(sheet => {
+        const rows = [];
+        (sheet.jsonRows || []).forEach((jr, rowIdx) => {
+          const rawDate = jr['date'] ?? jr['Date'] ?? jr['Date(YYYY-MM-DD)'] ?? _findSheetKeyVal(jr, ['date']);
+          if (rawDate === null || rawDate === undefined || (typeof rawDate === 'string' && !rawDate.trim())) return;
+          let isoDate;
+          try {
+            isoDate = parseImportDate(rawDate, dateOrder);
+          } catch (err) {
+            throw new Error(`Sheet "${sheet.sheetName}", row ${rowIdx + 2}: ${err.message}`);
+          }
+          if (!isoDate) return;
+          const bal = _findSheetKeyVal(jr, ['balance']);
+          const cf = _findSheetKeyVal(jr, ['cashflow']) || 0;
+          const fc = _findSheetKeyVal(jr, ['free_cash', 'free cash']) || 0;
+          const inv = _findSheetKeyVal(jr, ['invested', 'cost basis']) || 0;
+          const pvVal = _findSheetKeyVal(jr, ['pv', 'portfolio value', 'market value']);
+          const pv = bal !== null && pvVal === null ? bal : (pvVal || 0);
+          rows.push({
+            date: isoDate,
+            epoch_ms: new Date(isoDate).getTime(),
+            cashflow: Number(cf) || 0,
+            free_cash: Number(fc) || 0,
+            invested: Number(inv) || 0,
+            pv: Number(pv) || 0
+          });
+        });
+        if (rows.length) {
+          rows.sort((a, b) => a.epoch_ms - b.epoch_ms);
+          const overrideType = typeOverrides && typeOverrides[sheet.sheetName];
+          const isCash = overrideType ? overrideType === 'cash' : Boolean(sheet.isCashDefault);
+          accounts.push(isCash
+            ? { name: sheet.sheetName, type: 'cash', yield_pct: 0, rows }
+            : { name: sheet.sheetName, type: 'investment', rows });
+        }
+      });
+      return accounts;
+    }
+
     function parseImportFileToCandidate(file) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
@@ -6188,13 +6421,21 @@
                 format: 'json',
                 suggestedName,
                 sourceTime,
+                fileLastModifiedIso: file.lastModified ? new Date(file.lastModified).toISOString() : null,
                 data: parsed,
                 settings: parsed.settings || null,
                 taxes: parsed.taxes || null,
                 accountCount: parsed.accounts.length,
                 accountNames: parsed.accounts.map(a => a.name),
                 rowCount: totalRows,
-                totalPV: Math.round(computePortfolioTotalPV(parsed))
+                totalPV: Math.round(computePortfolioTotalPV(parsed)),
+                hasSlashDates: false,
+                dateOrder: 'DMY',
+                dateOrderAmbiguous: false,
+                dateOrderConfirmed: false,
+                dateToggleError: '',
+                rawSheets: null,
+                accountTypeOverrides: {}
               });
             } catch (err) { reject(err); }
           };
@@ -6206,41 +6447,31 @@
               const XLSXLib = await ensureSheetJS();
               const data = new Uint8Array(ev.target.result);
               const workbook = XLSXLib.read(data, { type: 'array' });
-              const out = { generated_at: null, accounts: [], benchmarks: [] };
+              const rawSheets = [];
+              const allRawDates = [];
               workbook.SheetNames.forEach(sheetName => {
                 const lowerName = sheetName.toLowerCase();
                 if (lowerName.includes('summary') || lowerName.includes('readme') || lowerName.includes('instructions') || lowerName.includes('analytics')) return;
                 const ws = workbook.Sheets[sheetName];
                 const jsonRows = XLSXLib.utils.sheet_to_json(ws, { defval: null });
                 if (!jsonRows.length) return;
-                const rows = [];
                 jsonRows.forEach(jr => {
-                  const findKey = possible => {
-                    for (let k in jr) {
-                      const cleanK = k.toLowerCase().replace('[input] ', '').replace('[calc] ', '').trim();
-                      if (possible.some(p => cleanK.includes(p))) return jr[k];
-                    }
-                    return null;
-                  };
-                  let rawDate = jr["date"] || jr["Date"] || jr["Date(YYYY-MM-DD)"] || findKey(['date']);
-                  if (!rawDate) return;
-                  if (typeof rawDate === 'number') rawDate = new Date(Math.round((rawDate - 25569) * 86400 * 1000)).toISOString().split('T')[0];
-                  else if (typeof rawDate === 'string' && rawDate.includes('/')) { const parts = rawDate.split('/'); if (parts.length === 3) rawDate = `${parts[2]}-${parts[1].padStart(2, '0')}-${parts[0].padStart(2, '0')}`; }
-                  else if (rawDate instanceof Date) rawDate = rawDate.toISOString().split('T')[0];
-                  const bal = findKey(['balance']);
-                  const cf = findKey(['cashflow']) || 0, fc = findKey(['free_cash', 'free cash']) || 0, inv = findKey(['invested']) || 0;
-                  const pv = bal !== null && findKey(['pv', 'portfolio value']) === null ? bal : (findKey(['pv', 'portfolio value']) || 0);
-                  rows.push({ date: rawDate, epoch_ms: new Date(rawDate).getTime(), cashflow: Number(cf) || 0, free_cash: Number(fc) || 0, invested: Number(inv) || 0, pv: Number(pv) || 0 });
+                  const rd = jr['date'] ?? jr['Date'] ?? jr['Date(YYYY-MM-DD)'] ?? _findSheetKeyVal(jr, ['date']);
+                  if (rd !== null && rd !== undefined) allRawDates.push(rd);
                 });
-                if (rows.length) {
-                  rows.sort((a, b) => a.epoch_ms - b.epoch_ms);
-                  const isCash = jsonRows.some(jr => Object.keys(jr).some(k => k.toLowerCase().includes('balance')));
-                  out.accounts.push(isCash ? { name: sheetName, type: 'cash', yield_pct: 0, rows } : { name: sheetName, type: 'investment', rows });
-                }
+                rawSheets.push({
+                  sheetName,
+                  jsonRows,
+                  isCashDefault: detectCashSheet(jsonRows)
+                });
               });
-              if (!out.accounts.length) throw new Error('No valid account sheets found in the file.');
+              const dateDetect = detectSlashDateOrder(allRawDates);
+              const accounts = buildAccountsFromRawSheets(rawSheets, dateDetect.order, null);
+              if (!accounts.length) throw new Error('No valid account sheets found in the file.');
+              const out = { generated_at: null, accounts, benchmarks: [] };
+              const fileLastModifiedIso = file.lastModified ? new Date(file.lastModified).toISOString() : null;
               // Use the spreadsheet's real file-modified timestamp (fallback: latest data row date)
-              const sourceTime = (file.lastModified ? new Date(file.lastModified).toISOString() : null) || getLatestRowDate(out);
+              const sourceTime = fileLastModifiedIso || getLatestRowDate(out);
               out.generated_at = sourceTime;
               const totalRows = out.accounts.reduce((s, a) => s + a.rows.length, 0);
               resolve({
@@ -6248,13 +6479,21 @@
                 format: 'xlsx',
                 suggestedName: cleanNameFromFile(file.name),
                 sourceTime,
+                fileLastModifiedIso,
                 data: out,
                 settings: null,
                 taxes: null,
                 accountCount: out.accounts.length,
                 accountNames: out.accounts.map(a => a.name),
                 rowCount: totalRows,
-                totalPV: Math.round(computePortfolioTotalPV(out))
+                totalPV: Math.round(computePortfolioTotalPV(out)),
+                hasSlashDates: dateDetect.hasSlashDates,
+                dateOrder: dateDetect.order,
+                dateOrderAmbiguous: dateDetect.ambiguous,
+                dateOrderConfirmed: false,
+                dateToggleError: '',
+                rawSheets,
+                accountTypeOverrides: {}
               });
             } catch (err) { reject(err); }
           };
@@ -6264,52 +6503,118 @@
       });
     }
 
+    function renderImportPreviewCard() {
+      const card = document.getElementById('importPreviewCard');
+      const cand = _pendingImport;
+      if (!card || !cand) return;
+      const existingName = document.getElementById('newImportPfName')?.value;
+      const existingMergeMode = document.querySelector('input[name="hubMergeMode"]:checked')?.value || 'merge';
+      const pfNameVal = existingName !== undefined ? existingName : cand.suggestedName;
+      const hasCurrent = Boolean(DATA && DATA.accounts && DATA.accounts.length);
+      const chips = cand.data.accounts.map((acc, idx) => {
+        const cash = isCashAccount(acc);
+        return `<button type="button" class="import-acc-chip ${cash ? 'is-cash' : 'is-invest'}" onclick="togglePendingImportAccountType(${idx})" title="Click to toggle account type between Investment and Cash">${escHtml(acc.name)} · <span class="chip-type">${cash ? 'Cash' : 'Investment'}</span></button>`;
+      }).join('');
+      const dateToggleHtml = cand.hasSlashDates ? `
+        <div class="import-date-row">
+          <span style="font-weight:600;">Dates:</span>
+          <div class="tf-pills" role="group" aria-label="Slash date format">
+            <button type="button" class="tf-pill ${cand.dateOrder === 'DMY' ? 'active' : ''}" onclick="setPendingImportDateOrder('DMY')">DD/MM/YYYY</button>
+            <button type="button" class="tf-pill ${cand.dateOrder === 'MDY' ? 'active' : ''}" onclick="setPendingImportDateOrder('MDY')">MM/DD/YYYY</button>
+          </div>
+          ${cand.dateOrderAmbiguous && !cand.dateOrderConfirmed ? '<span class="import-date-hint">Ambiguous slash dates — please confirm format</span>' : ''}
+        </div>
+        ${cand.dateToggleError ? `<div class="import-date-error">${escHtml(cand.dateToggleError)}</div>` : ''}
+      ` : '';
+      card.innerHTML = `
+        <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+          <div>
+            <div style="font-size:14px;font-weight:700;color:var(--text);">Preview: ${escHtml(cand.fileName)}</div>
+            <div style="font-size:11.5px;color:var(--muted);margin-top:2px;">${cand.accountCount} account(s) · ${cand.rowCount} rows · Total ${fmt(cand.totalPV)}</div>
+            <div style="font-size:10px;color:#a5b4fc;margin-top:2px;">Last edited: <strong>${escHtml(formatDisplayTime(cand.sourceTime))}</strong></div>
+          </div>
+          <button type="button" class="entry-mini-btn" onclick="cancelPendingImport()">Cancel</button>
+        </div>
+        ${dateToggleHtml}
+        <div class="import-acc-chips" title="Click any chip to switch between Investment and Cash">${chips}</div>
+
+        <div class="import-choice-box recommended">
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <strong style="font-size:12.5px;color:var(--text);">Open as New Portfolio</strong>
+            <span class="import-rec-badge">Safest · Recommended</span>
+          </div>
+          <div style="font-size:11.5px;color:var(--muted);">Creates a separate profile tab. Zero existing data can be overwritten.</div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <input type="text" id="newImportPfName" class="form-input" style="flex:1;min-width:160px;" value="${escHtml(pfNameVal)}" placeholder="Portfolio name (e.g. Spouse)" />
+            <button type="button" class="btn btn-accent" onclick="commitPendingImportAsNew()">Open as New</button>
+          </div>
+        </div>
+
+        ${hasCurrent ? `<div class="import-choice-box">
+          <strong style="font-size:12.5px;color:var(--text);">Update "${escHtml(_activePortfolioName)}"</strong>
+          <div style="font-size:11.5px;color:var(--muted);">Automatically pins a <code>Pre-Import</code> checkpoint before making any change.</div>
+          <div style="display:flex;gap:12px;flex-wrap:wrap;font-size:11.5px;color:var(--text);">
+            <label style="display:inline-flex;align-items:center;gap:5px;cursor:pointer;"><input type="radio" name="hubMergeMode" value="merge" ${existingMergeMode !== 'replace' ? 'checked' : ''} /> Add / update matching accounts</label>
+            <label style="display:inline-flex;align-items:center;gap:5px;cursor:pointer;"><input type="radio" name="hubMergeMode" value="replace" ${existingMergeMode === 'replace' ? 'checked' : ''} /> Replace all accounts</label>
+          </div>
+          <div><button type="button" class="btn" onclick="commitPendingImportIntoCurrent()">Apply Update to "${escHtml(_activePortfolioName)}"</button></div>
+        </div>` : ''}
+      `;
+      card.style.display = 'flex';
+    }
+
+    function setPendingImportDateOrder(order) {
+      if (!_pendingImport || !_pendingImport.rawSheets) return;
+      if (order !== 'DMY' && order !== 'MDY') return;
+      const cand = _pendingImport;
+      if (cand.dateOrder === order) {
+        if (cand.dateOrderAmbiguous && !cand.dateOrderConfirmed) {
+          cand.dateOrderConfirmed = true;
+          cand.dateToggleError = '';
+          renderImportPreviewCard();
+        }
+        return;
+      }
+      try {
+        const reparsedAccounts = buildAccountsFromRawSheets(cand.rawSheets, order, cand.accountTypeOverrides);
+        if (!reparsedAccounts.length) throw new Error('No valid account rows found for selected date format.');
+        const nextData = { ...cand.data, accounts: reparsedAccounts };
+        const nextSourceTime = cand.fileLastModifiedIso || getLatestRowDate(nextData);
+        nextData.generated_at = nextSourceTime;
+        cand.data = nextData;
+        cand.accountCount = reparsedAccounts.length;
+        cand.accountNames = reparsedAccounts.map(a => a.name);
+        cand.rowCount = reparsedAccounts.reduce((s, a) => s + a.rows.length, 0);
+        cand.sourceTime = nextSourceTime;
+        cand.totalPV = Math.round(computePortfolioTotalPV(nextData));
+        cand.dateOrder = order;
+        cand.dateOrderConfirmed = true;
+        cand.dateToggleError = '';
+      } catch (err) {
+        cand.dateToggleError = `Cannot switch to ${order === 'MDY' ? 'MM/DD/YYYY' : 'DD/MM/YYYY'}: ${err.message}`;
+      }
+      renderImportPreviewCard();
+    }
+
+    function togglePendingImportAccountType(idx) {
+      if (!_pendingImport || !_pendingImport.data || !Array.isArray(_pendingImport.data.accounts)) return;
+      const acc = _pendingImport.data.accounts[idx];
+      if (!acc) return;
+      const nextType = isCashAccount(acc) ? 'investment' : 'cash';
+      acc.type = nextType;
+      if (nextType === 'cash' && !Number.isFinite(+acc.yield_pct)) acc.yield_pct = 0;
+      if (!_pendingImport.accountTypeOverrides) _pendingImport.accountTypeOverrides = {};
+      _pendingImport.accountTypeOverrides[acc.name] = nextType;
+      renderImportPreviewCard();
+    }
+
     async function stageImportInHub(file) {
       const errEl = document.getElementById('hubImportError');
-      const card = document.getElementById('importPreviewCard');
       if (errEl) { errEl.style.display = 'none'; errEl.textContent = ''; }
       try {
         const cand = await parseImportFileToCandidate(file);
         _pendingImport = cand;
-        const hasCurrent = Boolean(DATA && DATA.accounts && DATA.accounts.length);
-        const chips = cand.accountNames.slice(0, 8).map(n => `<span class="import-acc-chip">${escHtml(n)}</span>`).join('')
-          + (cand.accountNames.length > 8 ? `<span class="import-acc-chip">+${cand.accountNames.length - 8} more</span>` : '');
-        if (card) {
-          card.innerHTML = `
-            <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px;flex-wrap:wrap;">
-              <div>
-                <div style="font-size:14px;font-weight:700;color:var(--text);">Preview: ${escHtml(cand.fileName)}</div>
-                <div style="font-size:11.5px;color:var(--muted);margin-top:2px;">${cand.accountCount} account(s) · ${cand.rowCount} rows · Total ${fmt(cand.totalPV)}</div>
-                <div style="font-size:10px;color:#a5b4fc;margin-top:2px;">Last edited: <strong>${escHtml(formatDisplayTime(cand.sourceTime))}</strong></div>
-              </div>
-              <button type="button" class="entry-mini-btn" onclick="cancelPendingImport()">Cancel</button>
-            </div>
-            <div class="import-acc-chips">${chips}</div>
-
-            <div class="import-choice-box recommended">
-              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-                <strong style="font-size:12.5px;color:var(--text);">Open as New Portfolio</strong>
-                <span class="import-rec-badge">Safest · Recommended</span>
-              </div>
-              <div style="font-size:11.5px;color:var(--muted);">Creates a separate profile tab. Zero existing data can be overwritten.</div>
-              <div style="display:flex;gap:8px;flex-wrap:wrap;">
-                <input type="text" id="newImportPfName" class="form-input" style="flex:1;min-width:160px;" value="${escHtml(cand.suggestedName)}" placeholder="Portfolio name (e.g. Spouse)" />
-                <button type="button" class="btn btn-accent" onclick="commitPendingImportAsNew()">Open as New</button>
-              </div>
-            </div>
-
-            ${hasCurrent ? `<div class="import-choice-box">
-              <strong style="font-size:12.5px;color:var(--text);">Update "${escHtml(_activePortfolioName)}"</strong>
-              <div style="font-size:11.5px;color:var(--muted);">Automatically pins a <code>Pre-Import</code> checkpoint before making any change.</div>
-              <div style="display:flex;gap:12px;flex-wrap:wrap;font-size:11.5px;color:var(--text);">
-                <label style="display:inline-flex;align-items:center;gap:5px;cursor:pointer;"><input type="radio" name="hubMergeMode" value="merge" checked /> Add / update matching accounts</label>
-                <label style="display:inline-flex;align-items:center;gap:5px;cursor:pointer;"><input type="radio" name="hubMergeMode" value="replace" /> Replace all accounts</label>
-              </div>
-              <div><button type="button" class="btn" onclick="commitPendingImportIntoCurrent()">Apply Update to "${escHtml(_activePortfolioName)}"</button></div>
-            </div>` : ''}
-          `;
-          card.style.display = 'flex';
-        }
+        renderImportPreviewCard();
         const dz = document.getElementById('hubDropzone');
         if (dz) dz.style.display = 'none';
       } catch (ex) {
@@ -8444,8 +8749,10 @@
 
         const tot_total_pv = tot_pv + tot_fc;
         let c_nav = 100, is_exited = false;
-        if (c_units === null) { c_units = tot_total_pv / 100; c_nav = 100; }
-        else {
+        if (c_units === null) {
+          if (tot_total_pv > 0.01) { c_units = tot_total_pv / 100; c_nav = 100; }
+          else { c_nav = 100; is_exited = false; }
+        } else {
           if (c_nav_prev > 0) c_units += tot_cf / c_nav_prev;
           if ((tot_total_pv <= 0.01 && tot_gross_in > 0) || (c_units <= 1e-6 && tot_total_pv <= 0.01 && tot_invested <= 0.01 && tot_gross_in > 0)) {
             is_exited = true;
@@ -9114,10 +9421,10 @@
       const badge = document.getElementById('perfMatrixBadge');
       if (badge) {
         badge.textContent = _perfMatrixMode === 'nav'
-          ? 'Time-weighted NAV returns vs Global Indices'
+          ? 'TWR vs Indices'
           : _perfMatrixMode === 'xirr'
-            ? 'Annualised XIRR (6M+ & Inception) vs Simulated Index XIRR'
-            : 'NAV (TWR) + XIRR (MWR) vs Global Indices';
+            ? 'XIRR (6M+) vs Indices'
+            : 'NAV + XIRR vs Indices';
       }
 
       const windows = [
@@ -9132,7 +9439,7 @@
       if (chipsEl) {
         const allOn = benchmarks.length > 0 && benchmarks.every(b => _activeBenchmarks.has(getBenchmarkKey(b.name)));
         const allBtn = `<button type="button" class="bmark-chip ${allOn ? 'on' : ''}" onclick="toggleAllBenchmarks()" title="Toggle all global benchmarks">All Indices</button>`;
-        const syncNote = `<span style="font-size:10px;color:var(--muted);margin-left:auto;white-space:nowrap;">Syncs Matrix &amp; charts</span>`;
+        const syncNote = `<span class="hide-xs" style="font-size:10px;color:var(--muted);margin-left:auto;white-space:nowrap;">Syncs Matrix &amp; charts</span>`;
         chipsEl.innerHTML = allBtn + renderBenchmarkChipsHtml(benchmarks, _activeBenchmarks, 'toggleBenchmark') + syncNote;
       }
 
