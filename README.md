@@ -27,7 +27,6 @@ While your portfolio data never leaves your device, loading the web app performs
 
 - **CDN libraries:** Chart.js (`cdn.jsdelivr.net`), SheetJS (`cdn.sheetjs.com`, lazy-loaded only on Excel import/export), and Inter fonts (`fonts.googleapis.com` / `fonts.gstatic.com`).
 - **Static market benchmarks:** Weekly [`benchmarks.json`](benchmarks.json) containing historical month-end closes for `Nifty 50`, `Midcap 150`, `Smallcap 250`, `Nasdaq`, and `Gold`, updated automatically by [`.github/workflows/update-benchmarks.yml`](.github/workflows/update-benchmarks.yml) running [`scripts/update_benchmarks.py`](scripts/update_benchmarks.py).
-- **Anonymous analytics:** Google Analytics 4 (`G-81P5BT7JY8`) records anonymous UI usage events only (for example, opening Share, launching demo mode, or importing a file) with zero monetary values, zero account names, and zero PII payloads.
 
 ---
 
