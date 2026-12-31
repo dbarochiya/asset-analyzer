@@ -9062,6 +9062,7 @@
       const accounts = [];
       (rawSheets || []).forEach(sheet => {
         const rows = [];
+        let sawExplicitInv = false;
         const hasSplitCols = Boolean(sheet.hasSplitColumns !== undefined ? sheet.hasSplitColumns : _sheetHasSplitColumns(sheet.jsonRows));
         (sheet.jsonRows || []).forEach((jr, rowIdx) => {
           const rawDate = jr['date'] ?? jr['Date'] ?? jr['Date(YYYY-MM-DD)'] ?? _findSheetKeyVal(jr, ['date']);
@@ -9077,6 +9078,7 @@
           const cfRaw = _findSheetKeyVal(jr, ['cashflow', 'cash flow', 'net cashflow']);
           const fcRaw = _findSheetKeyVal(jr, ['free_cash', 'free cash']);
           const invRaw = _findSheetKeyVal(jr, ['invested', 'cost basis']);
+          if (invRaw !== null) sawExplicitInv = true;
           const pvRaw = _findSheetKeyVal(jr, ['pv', 'portfolio value', 'market value', 'value', 'current value']);
           const cf = cfRaw !== null ? _parseImportNumber(cfRaw) : 0;
           const fc = fcRaw !== null ? _parseImportNumber(fcRaw) : 0;
@@ -9098,6 +9100,14 @@
           if (isCash) {
             accounts.push({ name: sheet.sheetName, type: 'cash', yield_pct: 0, rows });
           } else {
+            if (!hasSplitCols && !sawExplicitInv) {
+              // Simple 3-field sheets omit [INPUT] Invested; rebuild running cost basis matching saveMultiAccountEntry / demo
+              let cumCF = 0;
+              rows.forEach(r => {
+                cumCF += Number(r.cashflow) || 0;
+                r.invested = Math.max(0, Math.round(cumCF * 100) / 100);
+              });
+            }
             const accObj = { name: sheet.sheetName, type: 'investment', rows };
             if (sheet.entryModeDefault) accObj.entry_mode = sheet.entryModeDefault;
             else if (!hasSplitCols) accObj.entry_mode = 'simple';
@@ -9705,13 +9715,30 @@
         return;
       }
       try {
+        const prevMetaByName = {};
+        (cand.data?.accounts || []).forEach(pa => {
+          if (!pa || !pa.name) return;
+          prevMetaByName[pa.name] = {
+            fx_override: pa.fx_override,
+            illiquid: pa.illiquid,
+            yield_pct: pa.yield_pct,
+            entry_mode: pa.entry_mode
+          };
+        });
         const reparsedAccounts = buildAccountsFromRawSheets(cand.rawSheets, order, cand.accountTypeOverrides);
         if (!reparsedAccounts.length) throw new Error('No valid account rows found for selected date format.');
-        // Re-apply confirmed/stored currencies onto reparsed accounts
+        // Re-apply confirmed/stored currencies and README metadata onto reparsed accounts
         const curOv = cand.accountCurrencyOverrides || {};
         reparsedAccounts.forEach(a => {
           const c = normalizeCurrency(curOv[a.name]);
           if (c) a.currency = c;
+          const pm = prevMetaByName[a.name];
+          if (pm) {
+            if (pm.fx_override !== undefined) a.fx_override = pm.fx_override;
+            if (pm.illiquid !== undefined) a.illiquid = pm.illiquid;
+            if (isCashAccount(a) && pm.yield_pct !== undefined) a.yield_pct = pm.yield_pct;
+            if (!isCashAccount(a) && pm.entry_mode !== undefined) a.entry_mode = pm.entry_mode;
+          }
         });
         const nextData = { ...cand.data, accounts: reparsedAccounts };
         const nextSourceTime = cand.fileLastModifiedIso || getLatestRowDate(nextData);
@@ -13549,7 +13576,7 @@
           style="border-color:${i === selectedAccountIdx ? PALETTE[i % PALETTE.length] : 'var(--border)'}"
           onclick="selectAccountLedger(${i})">
           <span class="dot" style="width:8px;height:8px;border-radius:50%;background:${PALETTE[i % PALETTE.length]};display:inline-block"></span>
-          ${acc.name}
+          ${escHtml(acc.name)}
           ${isCashAccount(acc) ? '<span class="acc-type-badge">Cash</span>' : ''}
           ${getAccountCurrencyPillHtml(acc)}
           ${acc.analytics?.is_illiquid ? '<span class="illiquid-badge">Illiquid</span>' : ''}
