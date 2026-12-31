@@ -259,19 +259,21 @@
     }
 
     @media(max-width:540px) {
-      .tab-bar-row { gap: 6px; margin-bottom: 12px; }
-      .tab-bar-row .tabs { flex: 1 1 auto; min-width: 0; margin-bottom: 0; }
-      .tab-bar-row .tab-btn { padding: 7px 7px; font-size: 11px; }
+      .hide-xs-tab { display: none; }
+      .tab-bar-row { gap: 5px; margin-bottom: 12px; }
+      .tab-bar-row .tabs { flex: 1 1 auto; min-width: 0; margin-bottom: 0; gap: 2px; padding: 3px; }
+      .tab-bar-row .tab-btn { padding: 6px 6px; font-size: 10.5px; white-space: nowrap; }
       .tab-bar-row .tab-btn .ui-ico { display: none; }
       .params-pill-full { display: none; }
       .params-pill-compact { display: inline; }
-      .params-pill-btn { padding: 7px 9px; font-size: 11px; gap: 4px; }
+      .params-pill-btn { padding: 6px 8px; font-size: 10.5px; gap: 3px; }
     }
 
     @media(max-width:430px) {
-      .tab-bar-row { gap: 5px; }
-      .tab-bar-row .tab-btn { padding: 6px 6px; font-size: 11px; }
-      .params-pill-btn { padding: 6px 8px; font-size: 11px; gap: 3px; }
+      .tab-bar-row { gap: 4px; }
+      .tab-bar-row .tabs { gap: 1px; padding: 2px; }
+      .tab-bar-row .tab-btn { padding: 6px 5px; font-size: 10.2px; letter-spacing: -.01em; }
+      .params-pill-btn { padding: 6px 7px; font-size: 10.2px; gap: 3px; }
       .params-pill-btn .params-caret { display: none; }
     }
 
@@ -5334,86 +5336,162 @@
       color: #c7d2fe;
     }
 
-    .mom-save-toast {
-      position: fixed;
-      right: 18px;
-      bottom: 18px;
-      z-index: 999985;
-      width: min(390px, calc(100vw - 24px));
-      background: rgba(15, 23, 42, .97);
-      border: 1px solid rgba(16, 185, 129, .45);
+    /* ── CANONICAL MONTHLY DIGEST & HISTORY TAB ── */
+    .history-save-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+      padding: 10px 13px;
+      border-radius: var(--r-md);
+      background: rgba(16, 185, 129, .1);
+      border: 1px solid rgba(16, 185, 129, .38);
+      font-size: 12px;
+      color: #d1fae5;
+    }
+
+    .history-stepper-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .history-stepper-ctrl {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .mdigest-card {
+      background: var(--surface-1);
+      border: 1px solid var(--border);
       border-radius: var(--r-lg);
-      padding: 13px 15px;
-      box-shadow: 0 20px 46px rgba(0, 0, 0, .58);
-      backdrop-filter: blur(15px);
-      display: none;
+      padding: 15px 16px;
+      display: flex;
       flex-direction: column;
+      gap: 12px;
+    }
+
+    .mdigest-card.is-compact {
+      background: var(--bg);
+      padding: 12px;
+      gap: 10px;
+    }
+
+    .mdigest-kpis {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
       gap: 9px;
     }
 
-    .mom-save-toast.open {
-      display: flex;
-    }
-
-    .mom-save-kpis {
-      display: grid;
+    .mdigest-card.is-compact .mdigest-kpis {
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 7px;
     }
 
-    .mom-save-kpi {
+    .mdigest-kpi {
       background: var(--bg);
       border: 1px solid var(--border);
-      border-radius: var(--r-sm);
-      padding: 7px 9px;
+      border-radius: var(--r-md);
+      padding: 10px 11px;
     }
 
-    .mom-save-k {
-      font-size: 9.5px;
+    .mdigest-card.is-compact .mdigest-kpi {
+      background: var(--surface-1);
+      padding: 8px 10px;
+    }
+
+    .mdigest-k {
+      font-size: 10px;
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: .05em;
       color: var(--muted);
     }
 
-    .mom-save-v {
-      font-size: 14px;
+    .mdigest-v {
+      font-size: 16px;
       font-weight: 800;
-      margin-top: 2px;
+      margin-top: 3px;
       line-height: 1.2;
       color: var(--text);
-    }
-
-    .mom-acc-rows {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-      max-height: 132px;
-      overflow-y: auto;
-      padding-top: 2px;
-      border-top: 1px solid var(--border);
-    }
-
-    .mom-acc-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      font-size: 11.5px;
-    }
-
-    .mom-acc-name {
-      color: var(--text);
-      min-width: 0;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-
-    .mom-acc-chg {
-      font-weight: 700;
-      white-space: nowrap;
       font-variant-numeric: tabular-nums;
+    }
+
+    .mdigest-sub {
+      font-size: 10.5px;
+      color: var(--muted);
+      margin-top: 3px;
+      line-height: 1.35;
+    }
+
+    .mdigest-movers {
+      font-size: 11.5px;
+      color: var(--muted);
+      padding: 7px 11px;
+      border-radius: var(--r-sm);
+      background: rgba(99, 102, 241, .06);
+      border: 1px solid rgba(99, 102, 241, .16);
+      line-height: 1.45;
+    }
+
+    .mdigest-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .mdigest-table th {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .04em;
+      color: var(--muted);
+      padding: 7px 8px;
+      border-bottom: 1px solid var(--border-strong);
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    .mdigest-table th:first-child,
+    .mdigest-table td:first-child {
+      text-align: left;
+    }
+
+    .mdigest-table td {
+      padding: 7px 8px;
+      border-bottom: 1px solid var(--border);
+      text-align: right;
+      white-space: nowrap;
+      color: var(--text);
+    }
+
+    .mdigest-table tr:last-child td {
+      border-bottom: 0;
+    }
+
+    .history-log-table tbody tr {
+      cursor: pointer;
+      transition: background .12s;
+    }
+
+    .history-log-table tbody tr:hover {
+      background: rgba(99, 102, 241, .09);
+    }
+
+    .history-log-table tbody tr.is-selected {
+      background: rgba(99, 102, 241, .16);
+      box-shadow: inset 3px 0 0 #818cf8;
+    }
+
+    @media(max-width:720px) {
+      .mdigest-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
 
     .tour-popover {
@@ -5516,7 +5594,7 @@
       .ci-digest-grid { grid-template-columns: 1fr; }
       .ci-steps { gap: 4px; }
       .ci-step-pill { font-size: 10.5px; padding: 6px 4px; }
-      .habit-nudge-toast, .mom-save-toast {
+      .habit-nudge-toast {
         left: 12px;
         right: 12px;
         bottom: 12px;
@@ -5545,7 +5623,7 @@
         font-family: 'Inter', sans-serif !important;
       }
 
-      .nav, .container, .footer, .modal-backdrop, #importOverlay, .habit-nudge-toast, .mom-save-toast, .tour-popover {
+      .nav, .container, .footer, .modal-backdrop, #importOverlay, .habit-nudge-toast, .tour-popover {
         display: none !important;
       }
 
@@ -5859,9 +5937,10 @@
     <div class="tab-bar-row">
       <div class="tabs" id="tabBar">
       <button class="tab-btn active" data-tab="overview" onclick="switchTab('overview')">Overview</button>
-      <button class="tab-btn" data-tab="accounts" onclick="switchTab('accounts')"><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" style="margin-right:5px;"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>Accounts &amp; Data</button>
+      <button class="tab-btn" data-tab="accounts" onclick="switchTab('accounts')"><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" style="margin-right:5px;"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>Accounts<span class="hide-xs-tab"> &amp; Data</span></button>
       <button class="tab-btn" data-tab="taxes" onclick="switchTab('taxes')"><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" style="margin-right:5px;"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1z"/><path d="M8 7h8M8 11h8M8 15h5"/></svg>Taxes</button>
       <button class="tab-btn" data-tab="insights" onclick="switchTab('insights')"><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" style="margin-right:5px;"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7c.7.6 1 1.4 1 2.3h6c0-.9.3-1.7 1-2.3A7 7 0 0 0 12 2z"/></svg>Insights</button>
+      <button class="tab-btn" id="tab-history" data-tab="history" onclick="switchTab('history')"><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" style="margin-right:5px;"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/></svg>History</button>
     </div>
       <button type="button" id="btnToggleParams" class="params-pill-btn" onclick="toggleSettingsDrawer()" aria-expanded="false" aria-controls="settingsBar" title="Parameters: Safe Return Rate, Inflation Rate &amp; Currency">
         <svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:0;"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.77 1.02 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
@@ -6225,6 +6304,25 @@
         <div class="insights-filter-bar" id="scorecardSortBar"></div>
         <div id="insightScorecards"></div>
       </section>
+    </div>
+
+    <!-- HISTORY (CANONICAL MONTHLY DIGEST & LOG) -->
+    <div id="content-history" style="display:none">
+      <div id="historySaveBanner"></div>
+      <div class="history-stepper-bar">
+        <div class="section-title" style="margin-bottom:0;flex:1;min-width:180px;">Monthly Digest <span id="historyMonthSubtitle" style="font-size:10.5px;text-transform:none;letter-spacing:0;"></span><span></span></div>
+        <div class="history-stepper-ctrl">
+          <button type="button" class="btn" id="btnHistoryPrev" style="padding:5px 10px;font-size:11.5px;min-height:32px;" onclick="stepHistoryMonth(-1)">← Prev</button>
+          <select id="historyMonthSelect" class="form-input" style="width:auto;padding:5px 10px;font-size:12px;min-height:32px;" aria-label="Select month" onchange="selectHistoryMonth(this.value)"></select>
+          <button type="button" class="btn" id="btnHistoryNext" style="padding:5px 10px;font-size:11.5px;min-height:32px;" onclick="stepHistoryMonth(1)">Next →</button>
+        </div>
+      </div>
+      <div id="historyDigestContainer" style="margin-bottom:20px;"></div>
+      <div class="section-title">Historical Month-by-Month Log <span style="font-size:10px;text-transform:none;letter-spacing:0;flex:none;">Click any month to inspect entry diff</span><span></span></div>
+      <div class="mobile-scroll-hint">↔ Swipe table horizontally to inspect all columns</div>
+      <div class="chart-card" style="padding:0;overflow:hidden;">
+        <div class="table-scroll"><table class="mdigest-table history-log-table" id="tblHistoryLog"></table></div>
+      </div>
     </div>
 
   </div>
@@ -6649,13 +6747,15 @@
         </div>
       </div>
 
-      <!-- STEP 2: MONTHLY DIGEST -->
+      <!-- STEP 2: MONTHLY DIGEST (shares canonical renderMonthlyDigestHtml) -->
       <div id="ciPane-2" style="display:none;">
-        <div id="ciDigestGrid" class="ci-digest-grid"></div>
-        <div id="ciDigestNote" style="font-size:11.5px;color:var(--muted);margin-bottom:12px;line-height:1.45;"></div>
+        <div id="ciDigestContainer" style="margin-bottom:10px;"></div>
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
           <button type="button" class="btn" onclick="goToCheckInStep(1)">← Back to Update</button>
-          <button type="button" class="btn btn-accent" onclick="goToCheckInStep(3)">Next: Backup &amp; Remind →</button>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-left:auto;">
+            <button type="button" class="btn" onclick="closeModal('monthlyCheckInModal');switchTab('history')">View Full History →</button>
+            <button type="button" class="btn btn-accent" onclick="goToCheckInStep(3)">Next: Backup &amp; Remind →</button>
+          </div>
         </div>
       </div>
 
@@ -6695,22 +6795,6 @@
       <button type="button" class="btn" onclick="dismissHabitNudge();saveBackupJSONDirect()">Save Backup</button>
       <button type="button" class="btn" onclick="dismissHabitNudge();openCalendarReminderPanel()">Calendar Reminder</button>
       <button type="button" class="btn" style="color:var(--muted);" onclick="snoozeHabitNudge(7)">Snooze 7d</button>
-    </div>
-  </div>
-
-  <!-- POST-SAVE MoM SUMMARY CARD (DISMISSIBLE, NEVER AUTO-VANISHES) -->
-  <div id="postSaveMomToast" class="mom-save-toast" role="status" aria-live="polite">
-    <div class="habit-nudge-top">
-      <div>
-        <div class="habit-nudge-title" id="postSaveMomTitle">Entry saved</div>
-        <div class="habit-nudge-msg" id="postSaveMomSub">Month-over-month summary</div>
-      </div>
-      <button type="button" class="modal-close" style="font-size:14px;" aria-label="Close MoM summary" onclick="dismissPostSaveMomToast()">✕</button>
-    </div>
-    <div id="postSaveMomBody"></div>
-    <div class="habit-nudge-actions" style="justify-content:flex-end;">
-      <button type="button" class="btn" onclick="dismissPostSaveMomToast();openMonthlyCheckInModal();goToCheckInStep(2)">Open Digest</button>
-      <button type="button" class="btn btn-accent" onclick="dismissPostSaveMomToast();saveBackupJSONDirect()">Save Backup</button>
     </div>
   </div>
 
@@ -10194,9 +10278,11 @@
 
     let selectedAccountIdx = 0;
     const _combinedMemo = new Map();
-    const _tabDirty = { overview: true, accounts: true, taxes: true, insights: true };
+    const _tabDirty = { overview: true, accounts: true, taxes: true, insights: true, history: true };
     let _accEditUnlocked = false;
     let _accMiniChartMode = 'pv';
+    let _selectedHistoryMonth = null;
+    let _historySaveBannerInfo = null;
 
     function markTabDirty(tab) {
       if (tab in _tabDirty) _tabDirty[tab] = true;
@@ -10214,6 +10300,7 @@
       else if (name === 'accounts') buildAccountsPage();
       else if (name === 'taxes') buildTaxTab();
       else if (name === 'insights') buildInsights();
+      else if (name === 'history') buildHistoryTab();
     }
 
     function init() {
@@ -11052,151 +11139,307 @@
       markPortfolioDirty();
       trackEvent('entry_saved', { accounts: pending.length });
       closeModal('addEntryModal');
-      const savedIndices = pending.map(p => p.i);
-      const curTab = document.querySelector('.tab-btn.active')?.dataset.tab || 'overview';
+      const digest = computeMonthDigest(ym);
+      _selectedHistoryMonth = digest ? digest.month : ym;
+      _historySaveBannerInfo = {
+        count: pending.length,
+        month: _selectedHistoryMonth,
+        prevMonth: digest ? digest.prevMonth : null
+      };
       init();
-      switchTab(curTab);
-      const momSummary = computePostSaveMomSummary(DATA, savedIndices, ym, getBaseCurrency());
-      showPostSaveMomToast(momSummary);
+      switchTab('history');
     }
 
-    // Pure post-save MoM summary calculator (pure-NAV MoM % — deposits never fake gains!)
-    function computePostSaveMomSummary(dataObj, savedIndices = [], savedYm = '', baseCurOverride = null) {
-      const baseCur = normalizeCurrency(baseCurOverride) || getBaseCurrency();
+    // ── CANONICAL MONTHLY DIGEST & HISTORY TAB (SINGLE SOURCE OF TRUTH) ──
+    function _getAvailableHistoryMonths(dataObj = DATA) {
+      const set = new Set();
+      (dataObj?.accounts || []).forEach(a => (a.rows || []).forEach(r => {
+        if (r && r.date && /^\d{4}-\d{2}/.test(r.date)) set.add(r.date.slice(0, 7));
+      }));
+      return [...set].sort();
+    }
+
+    function computeMonthDigest(monthKey, dataObj = DATA, opts = {}) {
       const allAccs = Array.isArray(dataObj?.accounts) ? dataObj.accounts : [];
+      if (!allAccs.length) return null;
+      const months = _getAvailableHistoryMonths(dataObj);
+      if (!months.length) return null;
+      const targetMonth = (monthKey && months.includes(monthKey))
+        ? monthKey
+        : months[months.length - 1];
+      const mIdx = months.indexOf(targetMonth);
+      const prevMonth = mIdx > 0 ? months[mIdx - 1] : null;
+      const baseCur = normalizeCurrency(opts.baseCurrency) || getBaseCurrency();
+
       const invAccs = getInvestAccounts(allAccs).filter(a => a.rows && a.rows.length > 0 && !a.analytics?.fx_missing);
       const cashAccs = getCashAccounts(allAccs).filter(a => a.rows && a.rows.length > 0 && !a.analytics?.fx_missing);
-
       const agg = invAccs.length ? calcCombinedRows(invAccs) : [];
-      let curIdx = savedYm ? agg.findIndex(r => String(r.date || '').slice(0, 7) === savedYm) : (agg.length - 1);
-      if (curIdx < 0 && agg.length) curIdx = agg.length - 1;
-      const curAgg = curIdx >= 0 ? agg[curIdx] : null;
-      const prevAgg = curIdx > 0 ? agg[curIdx - 1] : null;
-      const refYm = savedYm || (curAgg ? String(curAgg.date || '').slice(0, 7) : '');
-
+      const pickUpTo = (rows, ym) => {
+        if (!ym || !rows.length) return null;
+        let last = null;
+        for (let k = 0; k < rows.length; k++) {
+          const rym = String(rows[k].date || '').slice(0, 7);
+          if (rym <= ym) last = rows[k];
+          else break;
+        }
+        return last;
+      };
+      const curAgg = pickUpTo(agg, targetMonth);
+      const prevAgg = prevMonth ? pickUpTo(agg, prevMonth) : null;
       const navMomPct = (curAgg && prevAgg && Number(prevAgg.nav) > 0)
         ? Math.round(((Number(curAgg.nav) - Number(prevAgg.nav)) / Number(prevAgg.nav)) * 10000) / 100
         : null;
 
-      let cashNow = 0;
+      let cashEnd = 0;
       let cashPrev = 0;
       cashAccs.forEach(a => {
         const rs = getAccountBaseRows(a);
-        const ci = refYm ? rs.findIndex(r => String(r.date || '').slice(0, 7) === refYm) : (rs.length - 1);
-        const effIdx = ci >= 0 ? ci : rs.length - 1;
-        if (effIdx >= 0) cashNow += Number(rs[effIdx].pv) || 0;
-        const pi = rs.slice(0, effIdx >= 0 ? effIdx : rs.length).length - 1;
-        if (pi >= 0) cashPrev += Number(rs[pi].pv) || 0;
-        else if (effIdx >= 0 && curAgg && !prevAgg) cashPrev += Number(rs[effIdx].pv) || 0;
+        const cr = pickUpTo(rs, targetMonth);
+        const pr = prevMonth ? pickUpTo(rs, prevMonth) : null;
+        if (cr) cashEnd += Number(cr.pv) || 0;
+        if (pr) cashPrev += Number(pr.pv) || 0;
+      });
+      const cashDelta = prevMonth ? Math.round((cashEnd - cashPrev) * 100) / 100 : 0;
+
+      const endNW = Math.round(((curAgg ? (Number(curAgg.total_pv) || 0) : 0) + cashEnd) * 100) / 100;
+      const prevNW = prevMonth
+        ? Math.round(((prevAgg ? (Number(prevAgg.total_pv) || 0) : 0) + cashPrev) * 100) / 100
+        : endNW;
+      const nwDelta = Math.round((endNW - prevNW) * 100) / 100;
+
+      let netCashflow = 0;
+      const entries = [];
+      allAccs.forEach(acc => {
+        const isCash = isCashAccount(acc);
+        const fxMissing = Boolean(acc.analytics?.fx_missing);
+        const rs = fxMissing ? (acc.rows || []) : getAccountBaseRows(acc);
+        if (!rs.length) return;
+        const curRow = rs.find(r => String(r.date || '').slice(0, 7) === targetMonth) || pickUpTo(rs, targetMonth);
+        const exactInMonth = rs.some(r => String(r.date || '').slice(0, 7) === targetMonth);
+        const prevRow = prevMonth ? pickUpTo(rs, prevMonth) : null;
+        if (!curRow && !prevRow) return;
+        const valOf = r => r ? (isCash ? (Number(r.pv) || 0) : (Number(r.total_pv ?? ((Number(r.pv) || 0) + (Number(r.free_cash) || 0))) || 0)) : null;
+        const newVal = valOf(curRow);
+        const prevVal = prevRow ? valOf(prevRow) : null;
+        const valDelta = (newVal !== null && prevVal !== null) ? Math.round((newVal - prevVal) * 100) / 100 : null;
+        const cf = (!isCash && exactInMonth) ? (Number(curRow.cashflow) || 0) : 0;
+        if (!fxMissing) netCashflow += cf;
+        const momPct = (!isCash && exactInMonth && prevRow && !fxMissing)
+          ? Math.round((Number(curRow.nav_monthly_change_pct) || 0) * 100) / 100
+          : null;
+        entries.push({
+          name: acc.name,
+          type: isCash ? 'cash' : 'investment',
+          currency: fxMissing ? getAccountCurrency(acc) : baseCur,
+          fxMissing,
+          exactInMonth,
+          cashflow: Math.round(cf * 100) / 100,
+          prevVal: prevVal === null ? null : Math.round(prevVal * 100) / 100,
+          newVal: newVal === null ? null : Math.round(newVal * 100) / 100,
+          valDelta,
+          momPct,
+          isExited: Boolean(!isCash && curRow && curRow.is_exited)
+        });
       });
 
-      const hasPrevPort = Boolean(prevAgg) || cashAccs.some(a => getAccountBaseRows(a).length > 1);
-      const nwNow = (curAgg ? (Number(curAgg.total_pv) || 0) : 0) + cashNow;
-      const nwPrev = hasPrevPort
-        ? ((prevAgg ? (Number(prevAgg.total_pv) || 0) : (curAgg ? (Number(curAgg.total_pv) || 0) : 0)) + cashPrev)
-        : nwNow;
-      const nwDelta = nwNow - nwPrev;
+      const movers = entries
+        .filter(e => e.type === 'investment' && !e.fxMissing && e.momPct !== null)
+        .sort((a, b) => b.momPct - a.momPct);
+      const topMover = movers.length ? movers[0] : null;
+      const laggard = movers.length > 1 ? movers[movers.length - 1] : null;
 
-      const idxSet = new Set((savedIndices || []).filter(i => i >= 0 && i < allAccs.length));
-      const targets = idxSet.size ? [...idxSet] : allAccs.map((_, i) => i);
-      const perAccount = targets.map(i => {
-        const acc = allAccs[i];
-        const isCash = isCashAccount(acc);
-        const rs = getAccountBaseRows(acc);
-        if (!rs.length) return null;
-        const ci = refYm ? rs.findIndex(r => String(r.date || '').slice(0, 7) === refYm) : (rs.length - 1);
-        const effIdx = ci >= 0 ? ci : rs.length - 1;
-        const curRow = rs[effIdx];
-        const prevRow = effIdx > 0 ? rs[effIdx - 1] : null;
-        if (isCash) {
-          const curBal = Number(curRow.pv) || 0;
-          const prevBal = prevRow ? (Number(prevRow.pv) || 0) : null;
-          const balDelta = prevBal !== null ? (curBal - prevBal) : null;
-          const momPct = (prevBal !== null && prevBal > 0) ? Math.round((balDelta / prevBal) * 10000) / 100 : null;
-          return { name: acc.name, isCash: true, momPct, delta: balDelta, fxMissing: Boolean(acc.analytics?.fx_missing), currency: baseCur };
-        }
-        const momPct = prevRow ? (Math.round((Number(curRow.nav_monthly_change_pct) || 0) * 100) / 100) : null;
-        const curVal = Number(curRow.total_pv ?? ((Number(curRow.pv) || 0) + (Number(curRow.free_cash) || 0))) || 0;
-        const prevVal = prevRow ? (Number(prevRow.total_pv ?? ((Number(prevRow.pv) || 0) + (Number(prevRow.free_cash) || 0))) || 0) : null;
-        return { name: acc.name, isCash: false, momPct, delta: prevVal !== null ? (curVal - prevVal) : null, fxMissing: Boolean(acc.analytics?.fx_missing), currency: baseCur };
-      }).filter(Boolean);
-
-      const sortable = perAccount.filter(x => x.momPct !== null).sort((a, b) => b.momPct - a.momPct);
-      const topMover = sortable.length ? sortable[0] : null;
-      const laggard = sortable.length > 1 ? sortable[sortable.length - 1] : null;
+      const rfr = Number.isFinite(settingsRFR) ? settingsRFR : 7;
+      const drag = cashAccs.length ? computeMonthlyCashDrag(cashAccs, baseCur, FX_RATES, null, rfr) : null;
+      const hasT12 = drag && drag.trailing12m.months > 0 && drag.trailing12m.safeDrag !== null;
+      const cashDrag12m = drag
+        ? {
+            amount: hasT12 ? drag.trailing12m.safeDrag : drag.forwardAnnual.estSafeAnnual,
+            perYr: !hasT12,
+            rfr
+          }
+        : null;
 
       return {
-        savedYm: refYm,
+        month: targetMonth,
+        prevMonth,
         baseCur,
-        savedCount: targets.length,
-        hasPrevPort,
-        nwNow: Math.round(nwNow * 100) / 100,
-        nwPrev: Math.round(nwPrev * 100) / 100,
-        nwDelta: Math.round(nwDelta * 100) / 100,
+        endNW,
+        prevNW,
+        nwDelta,
+        netCashflow: Math.round(netCashflow * 100) / 100,
         navMomPct,
-        perAccount,
         topMover,
-        laggard
+        laggard,
+        cashEnd: Math.round(cashEnd * 100) / 100,
+        cashDelta,
+        cashDrag12m,
+        entries
       };
     }
 
-    function showPostSaveMomToast(summary) {
-      const toast = document.getElementById('postSaveMomToast');
-      const title = document.getElementById('postSaveMomTitle');
-      const sub = document.getElementById('postSaveMomSub');
-      const body = document.getElementById('postSaveMomBody');
-      if (!toast || !body || !summary) return;
-      dismissHabitNudge();
-      const cur = summary.baseCur || getBaseCurrency();
-      if (title) title.textContent = `✓ Saved ${summary.savedCount} account${summary.savedCount === 1 ? '' : 's'} (${summary.savedYm || 'latest'})`;
-      if (sub) sub.textContent = summary.hasPrevPort ? 'Month-over-month update (pure NAV excludes deposits)' : 'Starting snapshot saved — MoM % appears next month';
-      const nwCls = summary.nwDelta >= 0 ? 'ret-pos' : 'ret-neg';
-      const navCls = summary.navMomPct === null ? '' : (summary.navMomPct >= 0 ? 'ret-pos' : 'ret-neg');
-      const navText = summary.navMomPct === null
-        ? '—'
-        : `${summary.navMomPct >= 0 ? '+' : ''}${summary.navMomPct.toFixed(2)}%`;
+    function renderMonthlyDigestHtml(monthKey, opts = {}) {
+      const d = (monthKey && typeof monthKey === 'object' && monthKey.month)
+        ? monthKey
+        : computeMonthDigest(monthKey);
+      if (!d) {
+        return `<div class="card" style="text-align:center;color:var(--muted);padding:24px;">No monthly snapshots yet. Use <strong>+ Add Entry</strong> to record your first month.</div>`;
+      }
+      const compact = Boolean(opts.compact);
+      const cur = d.baseCur || getBaseCurrency();
+      const nwCls = d.nwDelta >= 0 ? 'ret-pos' : 'ret-neg';
+      const navCls = d.navMomPct === null ? '' : (d.navMomPct >= 0 ? 'ret-pos' : 'ret-neg');
+      const navText = d.navMomPct === null ? '—' : `${d.navMomPct >= 0 ? '+' : ''}${d.navMomPct.toFixed(2)}%`;
+      const cfText = `${d.netCashflow > 0 ? '+' : ''}${fmt(d.netCashflow, cur)}`;
+      const cashCls = d.cashDelta >= 0 ? 'ret-pos' : 'ret-neg';
+      const dragPhrase = d.cashDrag12m
+        ? _fmtDragPhrase(d.cashDrag12m.amount, { cur, behindWord: 'behind', aheadWord: 'ahead', perYr: d.cashDrag12m.perYr })
+        : null;
 
-      const ordered = [...summary.perAccount].sort((a, b) => (b.momPct ?? -9999) - (a.momPct ?? -9999));
-      const shown = ordered.slice(0, 4);
-      const hiddenCount = Math.max(0, ordered.length - shown.length);
-      const rowsHtml = shown.map(item => {
-        if (item.fxMissing) {
-          return `<div class="mom-acc-row"><span class="mom-acc-name">${escHtml(item.name)}</span><span class="mom-acc-chg" style="color:var(--accent4);">FX missing</span></div>`;
-        }
-        const chgText = item.isCash
-          ? (item.delta !== null ? `${item.delta >= 0 ? '+' : ''}${fmt(item.delta, cur)} bal` : 'New')
-          : (item.momPct !== null ? `${item.momPct >= 0 ? '+' : ''}${item.momPct.toFixed(2)}% NAV` : 'New');
-        const chgCls = item.isCash
-          ? (item.delta === null ? '' : item.delta >= 0 ? 'ret-pos' : 'ret-neg')
-          : (item.momPct === null ? '' : item.momPct >= 0 ? 'ret-pos' : 'ret-neg');
-        return `<div class="mom-acc-row">
-          <span class="mom-acc-name">${escHtml(item.name)}${item.isCash ? ' <span style="font-size:9.5px;color:var(--muted);">Cash</span>' : ''}</span>
-          <span class="mom-acc-chg ${chgCls}">${escHtml(chgText)}</span>
-        </div>`;
-      }).join('');
-      const moverNote = (summary.perAccount.length >= 3 && summary.topMover && summary.laggard)
-        ? `<div style="font-size:10.5px;color:var(--muted);">Top: <strong class="${summary.topMover.momPct >= 0 ? 'ret-pos' : 'ret-neg'}">${escHtml(summary.topMover.name)} (${summary.topMover.momPct >= 0 ? '+' : ''}${summary.topMover.momPct.toFixed(2)}%)</strong> · Lag: <strong>${escHtml(summary.laggard.name)} (${summary.laggard.momPct >= 0 ? '+' : ''}${summary.laggard.momPct.toFixed(2)}%)</strong></div>`
+      const moversHtml = (d.topMover || d.laggard)
+        ? `<div class="mdigest-movers">
+            ${d.topMover ? `Top Mover: <strong class="${d.topMover.momPct >= 0 ? 'ret-pos' : 'ret-neg'}">${escHtml(d.topMover.name)} (${d.topMover.momPct >= 0 ? '+' : ''}${d.topMover.momPct.toFixed(2)}% NAV)</strong>` : ''}
+            ${d.laggard ? ` · Laggard: <strong class="${d.laggard.momPct >= 0 ? 'ret-pos' : 'ret-neg'}">${escHtml(d.laggard.name)} (${d.laggard.momPct >= 0 ? '+' : ''}${d.laggard.momPct.toFixed(2)}% NAV)</strong>` : ''}
+          </div>`
         : '';
 
-      body.innerHTML = `
-        <div class="mom-save-kpis">
-          <div class="mom-save-kpi">
-            <div class="mom-save-k">Net Worth Δ</div>
-            <div class="mom-save-v ${summary.hasPrevPort ? nwCls : ''}">${summary.hasPrevPort ? `${summary.nwDelta >= 0 ? '+' : ''}${escHtml(fmt(summary.nwDelta, cur))}` : escHtml(fmt(summary.nwNow, cur))}</div>
+      const diffRows = d.entries.map(e => {
+        const prevTxt = e.prevVal !== null ? fmt(e.prevVal, e.currency) : '—';
+        const newTxt = e.newVal !== null ? fmt(e.newVal, e.currency) : '—';
+        const delTxt = e.valDelta !== null ? `${e.valDelta >= 0 ? '+' : ''}${fmt(e.valDelta, e.currency)}` : 'New';
+        const delCls = e.valDelta === null ? '' : (e.valDelta >= 0 ? 'ret-pos' : 'ret-neg');
+        const momTxt = e.fxMissing
+          ? 'FX missing'
+          : (e.type === 'cash' ? 'Cash' : (e.momPct !== null ? `${e.momPct >= 0 ? '+' : ''}${e.momPct.toFixed(2)}%` : (e.prevVal === null ? 'New' : '—')));
+        const momCls = e.fxMissing ? '' : (e.type === 'cash' || e.momPct === null ? '' : (e.momPct >= 0 ? 'ret-pos' : 'ret-neg'));
+        return `<tr>
+          <td>${escHtml(e.name)}${e.type === 'cash' ? ' <span class="acc-type-badge">Cash</span>' : ''}${e.isExited ? ' <span class="exit-badge">Exited</span>' : ''}</td>
+          <td>${e.type === 'cash' ? '—' : escHtml(`${e.cashflow > 0 ? '+' : ''}${fmt(e.cashflow, e.currency)}`)}</td>
+          <td>${escHtml(prevTxt)} → ${escHtml(newTxt)}</td>
+          <td class="${delCls}">${escHtml(delTxt)}</td>
+          <td class="${momCls}">${escHtml(momTxt)}</td>
+        </tr>`;
+      }).join('');
+
+      return `<div class="mdigest-card ${compact ? 'is-compact' : ''}">
+        <div class="mdigest-kpis">
+          <div class="mdigest-kpi">
+            <div class="mdigest-k">Net Worth Δ</div>
+            <div class="mdigest-v ${d.prevMonth ? nwCls : ''}">${d.prevMonth ? `${d.nwDelta >= 0 ? '+' : ''}${escHtml(fmt(d.nwDelta, cur))}` : escHtml(fmt(d.endNW, cur))}</div>
+            <div class="mdigest-sub">${d.prevMonth ? `End ${escHtml(fmt(d.endNW, cur))} vs ${escHtml(d.prevMonth)}` : 'Starting snapshot'}</div>
           </div>
-          <div class="mom-save-kpi">
-            <div class="mom-save-k">Pure-NAV MoM</div>
-            <div class="mom-save-v ${navCls}">${escHtml(navText)}</div>
+          <div class="mdigest-kpi">
+            <div class="mdigest-k">Pure-NAV MoM</div>
+            <div class="mdigest-v ${navCls}">${escHtml(navText)}</div>
+            <div class="mdigest-sub">Excludes deposits &amp; withdrawals</div>
+          </div>
+          <div class="mdigest-kpi">
+            <div class="mdigest-k">Net Cashflow</div>
+            <div class="mdigest-v">${escHtml(cfText)}</div>
+            <div class="mdigest-sub">${escHtml(d.month)} inflows / outflows</div>
+          </div>
+          <div class="mdigest-kpi">
+            <div class="mdigest-k">Cash Reserve Δ</div>
+            <div class="mdigest-v ${d.prevMonth ? cashCls : ''}">${d.prevMonth ? `${d.cashDelta >= 0 ? '+' : ''}${escHtml(fmt(d.cashDelta, cur))}` : escHtml(fmt(d.cashEnd, cur))}</div>
+            <div class="mdigest-sub">${dragPhrase ? `12M vs Safe (${d.cashDrag12m.rfr}%): <strong class="${escHtml(dragPhrase.cls)}">${escHtml(dragPhrase.text)}</strong>` : 'No cash reserve account'}</div>
           </div>
         </div>
-        ${moverNote}
-        <div class="mom-acc-rows">${rowsHtml}${hiddenCount > 0 ? `<div style="font-size:10.5px;color:var(--muted);padding-top:2px;">and ${hiddenCount} more account${hiddenCount === 1 ? '' : 's'}</div>` : ''}</div>
-      `;
-      toast.classList.add('open');
+        ${moversHtml}
+        <div class="table-scroll">
+          <table class="mdigest-table">
+            <thead><tr><th>Account</th><th>Cashflow</th><th>Prev → New</th><th>Value Δ</th><th>MoM %</th></tr></thead>
+            <tbody>${diffRows}</tbody>
+          </table>
+        </div>
+      </div>`;
     }
 
-    function dismissPostSaveMomToast() {
-      document.getElementById('postSaveMomToast')?.classList.remove('open');
+    function dismissHistorySaveBanner() {
+      _historySaveBannerInfo = null;
+      const el = document.getElementById('historySaveBanner');
+      if (el) el.innerHTML = '';
+    }
+
+    function selectHistoryMonth(ym) {
+      _selectedHistoryMonth = ym;
+      buildHistoryTab();
+    }
+
+    function stepHistoryMonth(delta) {
+      const months = _getAvailableHistoryMonths(DATA);
+      if (!months.length) return;
+      const cur = (_selectedHistoryMonth && months.includes(_selectedHistoryMonth)) ? _selectedHistoryMonth : months[months.length - 1];
+      const nextIdx = Math.max(0, Math.min(months.length - 1, months.indexOf(cur) + delta));
+      _selectedHistoryMonth = months[nextIdx];
+      buildHistoryTab();
+    }
+
+    function buildHistoryTab() {
+      const bannerEl = document.getElementById('historySaveBanner');
+      const subEl = document.getElementById('historyMonthSubtitle');
+      const selEl = document.getElementById('historyMonthSelect');
+      const prevBtn = document.getElementById('btnHistoryPrev');
+      const nextBtn = document.getElementById('btnHistoryNext');
+      const digEl = document.getElementById('historyDigestContainer');
+      const logTbl = document.getElementById('tblHistoryLog');
+      if (!digEl || !logTbl) return;
+
+      const months = _getAvailableHistoryMonths(DATA);
+      if (!months.length) {
+        if (bannerEl) bannerEl.innerHTML = '';
+        if (subEl) subEl.textContent = '';
+        if (selEl) selEl.innerHTML = '';
+        if (prevBtn) prevBtn.disabled = true;
+        if (nextBtn) nextBtn.disabled = true;
+        digEl.innerHTML = renderMonthlyDigestHtml(null);
+        logTbl.innerHTML = '';
+        return;
+      }
+
+      if (!_selectedHistoryMonth || !months.includes(_selectedHistoryMonth)) {
+        _selectedHistoryMonth = months[months.length - 1];
+      }
+      const curIdx = months.indexOf(_selectedHistoryMonth);
+      if (bannerEl) {
+        bannerEl.innerHTML = _historySaveBannerInfo
+          ? `<div class="history-save-banner">
+              <span>✓ Saved <strong>${_historySaveBannerInfo.count}</strong> account${_historySaveBannerInfo.count === 1 ? '' : 's'} (<strong>${escHtml(_historySaveBannerInfo.month)}</strong>)${_historySaveBannerInfo.prevMonth ? ` — diff vs ${escHtml(_historySaveBannerInfo.prevMonth)}` : ''}</span>
+              <span style="display:inline-flex;gap:6px;align-items:center;">
+                <button type="button" class="btn btn-accent" style="padding:4px 10px;font-size:11px;min-height:28px;" onclick="saveBackupJSONDirect()">Save Backup</button>
+                <button type="button" class="modal-close" style="font-size:14px;" aria-label="Dismiss saved banner" onclick="dismissHistorySaveBanner()">✕</button>
+              </span>
+            </div>`
+          : '';
+      }
+      if (selEl) {
+        selEl.innerHTML = [...months].reverse().map(m => `<option value="${escHtml(m)}" ${m === _selectedHistoryMonth ? 'selected' : ''}>${escHtml(m)}</option>`).join('');
+      }
+      if (prevBtn) prevBtn.disabled = curIdx <= 0;
+      if (nextBtn) nextBtn.disabled = curIdx >= months.length - 1;
+
+      const curDigest = computeMonthDigest(_selectedHistoryMonth);
+      if (subEl && curDigest) {
+        subEl.textContent = curDigest.prevMonth ? `${curDigest.month} vs ${curDigest.prevMonth}` : `${curDigest.month} (starting month)`;
+      }
+      digEl.innerHTML = renderMonthlyDigestHtml(curDigest);
+
+      const cur = getBaseCurrency();
+      const logRowsHtml = [...months].reverse().map(m => {
+        const d = computeMonthDigest(m);
+        if (!d) return '';
+        const isSel = m === _selectedHistoryMonth;
+        const nwCls = d.prevMonth ? (d.nwDelta >= 0 ? 'ret-pos' : 'ret-neg') : '';
+        const navCls = d.navMomPct === null ? '' : (d.navMomPct >= 0 ? 'ret-pos' : 'ret-neg');
+        return `<tr class="${isSel ? 'is-selected' : ''}" onclick="selectHistoryMonth('${escHtml(m)}')">
+          <td><strong>${escHtml(m)}</strong></td>
+          <td>${escHtml(fmt(d.endNW, cur))}</td>
+          <td class="${nwCls}">${d.prevMonth ? escHtml(`${d.nwDelta >= 0 ? '+' : ''}${fmt(d.nwDelta, cur)}`) : '—'}</td>
+          <td>${escHtml(`${d.netCashflow > 0 ? '+' : ''}${fmt(d.netCashflow, cur)}`)}</td>
+          <td class="${navCls}">${d.navMomPct !== null ? escHtml(`${d.navMomPct >= 0 ? '+' : ''}${d.navMomPct.toFixed(2)}%`) : '—'}</td>
+          <td>${d.topMover ? `${escHtml(d.topMover.name)} (${d.topMover.momPct >= 0 ? '+' : ''}${d.topMover.momPct.toFixed(1)}%)` : '—'}</td>
+          <td>${d.laggard ? `${escHtml(d.laggard.name)} (${d.laggard.momPct >= 0 ? '+' : ''}${d.laggard.momPct.toFixed(1)}%)` : '—'}</td>
+        </tr>`;
+      }).join('');
+      logTbl.innerHTML = `<thead><tr><th>Month</th><th>Net Worth</th><th>Net Worth Δ</th><th>Cashflow</th><th>Pure-NAV MoM %</th><th>Top Mover</th><th>Laggard</th></tr></thead><tbody>${logRowsHtml}</tbody>`;
     }
 
     // ═══════════════════════════════════════════════════════════════
@@ -16888,63 +17131,10 @@
     }
 
     function renderCheckInDigest() {
-      const grid = document.getElementById('ciDigestGrid');
-      const note = document.getElementById('ciDigestNote');
-      if (!grid || !DATA) return;
-      const baseCur = getBaseCurrency();
-      const invAccs = getInvestAccounts(DATA.accounts).filter(a => a.rows && a.rows.length > 0 && !a.analytics?.fx_missing);
-      const cashAccs = getCashAccounts(DATA.accounts).filter(a => a.rows && a.rows.length > 0 && !a.analytics?.fx_missing);
-      const agg = invAccs.length ? calcCombinedRows(invAccs) : [];
-      const lastAgg = agg.length ? agg[agg.length - 1] : null;
-      const prevAgg = agg.length > 1 ? agg[agg.length - 2] : null;
-      const cashNow = cashAccs.reduce((s, a) => s + (Number(a.analytics?.final_total_pv) || 0), 0);
-      const cashPrev = cashAccs.reduce((s, a) => {
-        const rs = getAccountBaseRows(a);
-        return s + (rs.length > 1 ? (Number(rs[rs.length - 2].pv) || 0) : (rs[0] ? Number(rs[0].pv) || 0 : 0));
-      }, 0);
-      const nwNow = (lastAgg ? Number(lastAgg.total_pv) || 0 : 0) + cashNow;
-      const nwPrev = (prevAgg ? Number(prevAgg.total_pv) || 0 : (lastAgg ? Number(lastAgg.total_pv) || 0 : 0)) + cashPrev;
-      const nwDelta = nwNow - nwPrev;
-      const nwDeltaPct = nwPrev > 0 ? (nwDelta / nwPrev * 100) : 0;
-
-      // Top Mover & Laggard by pure monthly NAV change
-      const movers = invAccs
-        .map(a => {
-          const rs = getAccountBaseRows(a);
-          if (rs.length < 2) return null;
-          return { name: a.name, chg: Number(rs[rs.length - 1].nav_monthly_change_pct) || 0 };
-        })
-        .filter(Boolean)
-        .sort((a, b) => b.chg - a.chg);
-      const topMover = movers[0] || null;
-      const laggard = movers.length > 1 ? movers[movers.length - 1] : null;
-
-      // Cash Reserve & 12M Drag (plain-English behind / ahead wording)
-      const rfr = Number.isFinite(settingsRFR) ? settingsRFR : 7;
-      const drag = computeMonthlyCashDrag(cashAccs, baseCur, FX_RATES, null, rfr);
-      const hasT12 = drag.trailing12m.months > 0 && drag.trailing12m.safeDrag !== null;
-      const dragPhrase = cashAccs.length
-        ? _fmtDragPhrase(hasT12 ? drag.trailing12m.safeDrag : drag.forwardAnnual.estSafeAnnual, { cur: baseCur, behindWord: 'behind', aheadWord: 'ahead', perYr: !hasT12 })
-        : { text: 'No cash account', cls: '' };
-
-      grid.innerHTML = `
-        <div class="ci-digest-card">
-          <div class="ci-digest-label">Net Worth Δ</div>
-          <div class="ci-digest-val ${nwDelta >= 0 ? 'ret-pos' : 'ret-neg'}">${nwDelta >= 0 ? '+' : ''}${fmt(nwDelta, baseCur)}</div>
-          <div class="ci-digest-sub">Now ${fmt(nwNow, baseCur)} (${nwDeltaPct >= 0 ? '+' : ''}${nwDeltaPct.toFixed(1)}% vs prior month)</div>
-        </div>
-        <div class="ci-digest-card">
-          <div class="ci-digest-label">Top Mover &amp; Laggard</div>
-          <div class="ci-digest-val" style="font-size:15px;">${topMover ? `${escHtml(topMover.name)} <span class="${topMover.chg >= 0 ? 'ret-pos' : 'ret-neg'}">${topMover.chg >= 0 ? '+' : ''}${topMover.chg.toFixed(1)}%</span>` : '—'}</div>
-          <div class="ci-digest-sub">${laggard ? `Laggard: ${escHtml(laggard.name)} (${laggard.chg >= 0 ? '+' : ''}${laggard.chg.toFixed(1)}% NAV)` : 'Add ≥2 months to compare accounts.'}</div>
-        </div>
-        <div class="ci-digest-card">
-          <div class="ci-digest-label">Cash Reserve &amp; 12M Drag</div>
-          <div class="ci-digest-val" style="font-size:15px;color:var(--accent2);">${fmt(cashNow, baseCur)}</div>
-          <div class="ci-digest-sub">${cashAccs.length ? `vs Safe (${rfr}%): <strong class="${escHtml(dragPhrase.cls)}">${escHtml(dragPhrase.text)}</strong>` : 'Optional — add a Cash Reserve account to track drag.'}</div>
-        </div>
-      `;
-      if (note) note.textContent = `Check-in snapshot date: ${lastAgg ? lastAgg.date : getLocalTodayISO()}. Monetary values automatically respect Hide ${getCurrencySymbol(baseCur)} masking.`;
+      const box = document.getElementById('ciDigestContainer');
+      if (!box || !DATA) return;
+      const savedYm = (document.getElementById('ciDateInput')?.value || '').slice(0, 7) || null;
+      box.innerHTML = renderMonthlyDigestHtml(savedYm, { compact: true });
     }
 
     function renderCheckInBackupStatus() {
@@ -16993,6 +17183,14 @@
         label: 'Insights',
         title: 'Diagnostics, Advisor & Correlation',
         body: 'One-page hub with sticky jump nav across Diagnostics, Allocation Advisor, Rolling 12M Momentum, Pure-NAV Correlation, and Sortable Scorecards.',
+        nextTab: 'history',
+        nextLabel: 'History →'
+      },
+      {
+        tab: 'history',
+        label: 'History',
+        title: 'Monthly Digest & Entry Diff Log',
+        body: 'Inspect any month’s Net Worth Δ, pure-NAV MoM % (ex-deposits), Cashflow, and per-account diffs — click any row in the log below to jump right to it.',
         isFinal: true
       }
     ];
@@ -17023,7 +17221,6 @@
       }
       _tourActive = true;
       dismissHabitNudge();
-      dismissPostSaveMomToast();
       document.getElementById('importOverlay').style.display = 'none';
       renderPerTabCoach(_tourCurrentTab);
     }
