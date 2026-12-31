@@ -2002,6 +2002,19 @@
       text-decoration: none;
     }
 
+    #aiAssistWelcome {
+      order: 5;
+      margin-top: 0;
+    }
+
+    #importOverlay.state-new .import-restore-strip {
+      order: 6;
+    }
+
+    #importOverlay.state-new .import-error {
+      order: 7;
+    }
+
     /* Returning state flex-column reordering */
     #importOverlay.state-returning .import-dropzone {
       order: 1;
@@ -2023,6 +2036,14 @@
     #importOverlay.state-returning .import-hero-card {
       order: 5;
       opacity: .9;
+    }
+
+    #importOverlay.state-returning #aiAssistWelcome {
+      order: 6;
+    }
+
+    #importOverlay.state-returning .import-error {
+      order: 7;
     }
 
     #importOverlay.state-returning .import-rec-badge {
@@ -5295,26 +5316,153 @@
       box-shadow: 0 0 0 6px rgba(99, 102, 241, .22), 0 12px 32px rgba(0, 0, 0, .4) !important;
     }
 
-    .tour-popover {
+    .ai-link-subtle {
+      background: transparent;
+      border: 0;
+      padding: 2px 4px;
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--muted);
+      text-decoration: underline;
+      text-underline-offset: 2px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .ai-link-subtle:hover {
+      color: #c7d2fe;
+    }
+
+    .mom-save-toast {
       position: fixed;
-      z-index: 999995;
-      width: min(360px, calc(100vw - 24px));
-      background: rgba(15, 23, 42, .98);
-      border: 1px solid rgba(129, 140, 248, .55);
+      right: 18px;
+      bottom: 18px;
+      z-index: 999985;
+      width: min(390px, calc(100vw - 24px));
+      background: rgba(15, 23, 42, .97);
+      border: 1px solid rgba(16, 185, 129, .45);
       border-radius: var(--r-lg);
-      padding: 15px 16px;
-      box-shadow: 0 22px 50px rgba(0, 0, 0, .62);
-      backdrop-filter: blur(16px);
+      padding: 13px 15px;
+      box-shadow: 0 20px 46px rgba(0, 0, 0, .58);
+      backdrop-filter: blur(15px);
       display: none;
       flex-direction: column;
       gap: 9px;
-      left: 50%;
+    }
+
+    .mom-save-toast.open {
+      display: flex;
+    }
+
+    .mom-save-kpis {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 7px;
+    }
+
+    .mom-save-kpi {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--r-sm);
+      padding: 7px 9px;
+    }
+
+    .mom-save-k {
+      font-size: 9.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .05em;
+      color: var(--muted);
+    }
+
+    .mom-save-v {
+      font-size: 14px;
+      font-weight: 800;
+      margin-top: 2px;
+      line-height: 1.2;
+      color: var(--text);
+    }
+
+    .mom-acc-rows {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      max-height: 132px;
+      overflow-y: auto;
+      padding-top: 2px;
+      border-top: 1px solid var(--border);
+    }
+
+    .mom-acc-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 11.5px;
+    }
+
+    .mom-acc-name {
+      color: var(--text);
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .mom-acc-chg {
+      font-weight: 700;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .tour-popover {
+      position: fixed;
+      z-index: 999995;
+      width: min(336px, calc(100vw - 28px));
+      background: rgba(15, 23, 42, .96);
+      border: 1px solid rgba(129, 140, 248, .5);
+      border-radius: var(--r-lg);
+      padding: 13px 15px;
+      box-shadow: 0 20px 48px rgba(0, 0, 0, .58);
+      backdrop-filter: blur(15px);
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+      right: 18px;
       bottom: 18px;
-      transform: translateX(-50%);
+      left: auto;
+      transform: none;
     }
 
     .tour-popover.open {
       display: flex;
+    }
+
+    .tour-dots {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .tour-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: rgba(148, 163, 184, .32);
+      border: 0;
+      padding: 0;
+      cursor: pointer;
+      transition: background .15s, transform .15s;
+    }
+
+    .tour-dot.seen {
+      background: rgba(16, 185, 129, .75);
+    }
+
+    .tour-dot.active {
+      background: #818cf8;
+      transform: scale(1.25);
     }
 
     .tour-head {
@@ -5368,7 +5516,7 @@
       .ci-digest-grid { grid-template-columns: 1fr; }
       .ci-steps { gap: 4px; }
       .ci-step-pill { font-size: 10.5px; padding: 6px 4px; }
-      .habit-nudge-toast {
+      .habit-nudge-toast, .mom-save-toast {
         left: 12px;
         right: 12px;
         bottom: 12px;
@@ -5397,7 +5545,7 @@
         font-family: 'Inter', sans-serif !important;
       }
 
-      .nav, .container, .footer, .modal-backdrop, #importOverlay, .habit-nudge-toast, .tour-popover {
+      .nav, .container, .footer, .modal-backdrop, #importOverlay, .habit-nudge-toast, .mom-save-toast, .tour-popover {
         display: none !important;
       }
 
@@ -5669,17 +5817,16 @@
             <input type="file" id="fileUpload" accept=".xlsx, .xls, .csv, .tsv, .json" style="display:none;">
           </div>
 
-          <!-- AI Import Assistant (Welcome) -->
+          <!-- AI Import Assistant (Welcome — sits below Try Live Demo & Import) -->
           <div class="ai-assist-card" id="aiAssistWelcome">
             <div class="ai-assist-head">
-              <span class="ai-assist-title">✨ AI Import Assistant</span>
+              <span class="ai-assist-title">✨ AI Onboarding Prompt</span>
               <span style="font-size:10px;font-weight:700;color:#6ee7b7;text-transform:uppercase;letter-spacing:.05em;">Mobile &amp; Desktop</span>
             </div>
-            <div class="ai-assist-desc">Have broker PDFs or messy spreadsheets? Copy our prompt into ChatGPT, Claude, Gemini, or Copilot to generate a clean, verified Asset Analyzer file.</div>
+            <div class="ai-assist-desc">All-in-one prompt — no extra file needed. Paste into ChatGPT, Claude, Gemini, or Copilot on mobile or desktop.</div>
             <div class="ai-assist-actions">
-              <button type="button" class="btn btn-accent" style="padding:5px 10px;font-size:11px;min-height:30px;" onclick="copyAiPrompt('aiStatusWelcome')">Copy AI Prompt</button>
-              <button type="button" class="btn" style="padding:5px 10px;font-size:11px;min-height:30px;" onclick="copySkillMd('aiStatusWelcome')">Copy Full SKILL.md</button>
-              <button type="button" class="btn" style="padding:5px 10px;font-size:11px;min-height:30px;" onclick="downloadSkillMd('aiStatusWelcome')">Download SKILL.md</button>
+              <button type="button" class="btn btn-accent" style="padding:6px 12px;font-size:11.5px;min-height:32px;" onclick="copyAiPrompt('aiStatusWelcome')">✨ Copy AI Onboarding Prompt</button>
+              <button type="button" class="ai-link-subtle" onclick="downloadSkillMd('aiStatusWelcome')">Download SKILL.md (for Projects / Codex)</button>
             </div>
             <div id="aiStatusWelcome" class="ai-assist-status"></div>
           </div>
@@ -6324,11 +6471,11 @@
           <div class="backup-primary-grid">
             <button type="button" class="backup-choice-btn primary" onclick="saveBackupJSONDirect()">
               <span class="backup-choice-title"><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>Save Backup (.json)</span>
-              <span class="backup-choice-desc" id="backupJsonDesc">Full restore file — accounts, settings &amp; taxes.</span>
+              <span class="backup-choice-desc" id="backupJsonDesc">All accounts, settings &amp; taxes (.json &amp; .xlsx both include Taxes).</span>
             </button>
             <button type="button" class="backup-choice-btn" onclick="exportExcelDirect()">
               <span class="backup-choice-title"><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>Export Styled Excel (.xlsx)</span>
-              <span class="backup-choice-desc">Branded Overview dashboard, README, [INPUT]/[CALC] sheets &amp; Taxes.</span>
+              <span class="backup-choice-desc">Overview dashboard, README, [INPUT]/[CALC] sheets &amp; Taxes (both .json &amp; .xlsx include Taxes).</span>
             </button>
           </div>
           <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
@@ -6375,14 +6522,13 @@
         </div>
         <div class="ai-assist-card" id="aiAssistHub">
           <div class="ai-assist-head">
-            <span class="ai-assist-title">✨ AI Import Assistant</span>
+            <span class="ai-assist-title">✨ AI Onboarding Prompt</span>
             <span style="font-size:10px;font-weight:700;color:#6ee7b7;text-transform:uppercase;letter-spacing:.05em;">Mobile &amp; Desktop</span>
           </div>
-          <div class="ai-assist-desc">Convert broker statements or spreadsheets using ChatGPT, Claude, Gemini, or Copilot — then upload or paste the result above.</div>
+          <div class="ai-assist-desc">All-in-one prompt — no extra file needed. Paste into ChatGPT, Claude, Gemini, or Copilot on mobile or desktop, then upload or paste the output above.</div>
           <div class="ai-assist-actions">
-            <button type="button" class="btn btn-accent" style="padding:5px 10px;font-size:11px;min-height:30px;" onclick="copyAiPrompt('aiStatusHub')">Copy AI Prompt</button>
-            <button type="button" class="btn" style="padding:5px 10px;font-size:11px;min-height:30px;" onclick="copySkillMd('aiStatusHub')">Copy Full SKILL.md</button>
-            <button type="button" class="btn" style="padding:5px 10px;font-size:11px;min-height:30px;" onclick="downloadSkillMd('aiStatusHub')">Download SKILL.md</button>
+            <button type="button" class="btn btn-accent" style="padding:6px 12px;font-size:11.5px;min-height:32px;" onclick="copyAiPrompt('aiStatusHub')">✨ Copy AI Onboarding Prompt</button>
+            <button type="button" class="ai-link-subtle" onclick="downloadSkillMd('aiStatusHub')">Download SKILL.md (for Projects / Codex)</button>
           </div>
           <div id="aiStatusHub" class="ai-assist-status"></div>
         </div>
@@ -6454,7 +6600,7 @@
         <label for="saveAsFormatSelect">File Type</label>
         <select id="saveAsFormatSelect" class="form-input" onchange="onSaveAsFormatChange()">
           <option value="json">JSON Full Backup (.json) — accounts, settings &amp; taxes</option>
-          <option value="xlsx">Excel Workbook (.xlsx) — all account sheets</option>
+          <option value="xlsx">Excel Workbook (.xlsx) — all account sheets, settings &amp; taxes</option>
         </select>
       </div>
       <div id="saveAsHint" style="font-size:11px;color:var(--muted);margin-bottom:12px;line-height:1.45;">
@@ -6552,10 +6698,29 @@
     </div>
   </div>
 
-  <!-- NON-BLOCKING FULL-APP SHOWCASE TOUR POPOVER -->
-  <div id="appTourPopover" class="tour-popover" role="dialog" aria-label="App Tour">
+  <!-- POST-SAVE MoM SUMMARY CARD (DISMISSIBLE, NEVER AUTO-VANISHES) -->
+  <div id="postSaveMomToast" class="mom-save-toast" role="status" aria-live="polite">
+    <div class="habit-nudge-top">
+      <div>
+        <div class="habit-nudge-title" id="postSaveMomTitle">Entry saved</div>
+        <div class="habit-nudge-msg" id="postSaveMomSub">Month-over-month summary</div>
+      </div>
+      <button type="button" class="modal-close" style="font-size:14px;" aria-label="Close MoM summary" onclick="dismissPostSaveMomToast()">✕</button>
+    </div>
+    <div id="postSaveMomBody"></div>
+    <div class="habit-nudge-actions" style="justify-content:flex-end;">
+      <button type="button" class="btn" onclick="dismissPostSaveMomToast();openMonthlyCheckInModal();goToCheckInStep(2)">Open Digest</button>
+      <button type="button" class="btn btn-accent" onclick="dismissPostSaveMomToast();saveBackupJSONDirect()">Save Backup</button>
+    </div>
+  </div>
+
+  <!-- NON-BLOCKING PER-TAB CONTEXTUAL COACH CARD -->
+  <div id="appTourPopover" class="tour-popover" role="dialog" aria-label="Tab Guide">
     <div class="tour-head">
-      <span class="tour-step-tag" id="tourStepCounter">Step 1 of 7</span>
+      <div style="display:inline-flex;align-items:center;gap:8px;">
+        <span class="tour-step-tag" id="tourStepCounter">Overview</span>
+        <div class="tour-dots" id="tourDots" aria-label="Tab guide progress"></div>
+      </div>
       <button type="button" class="modal-close" style="font-size:14px;" aria-label="Skip tour" onclick="endAppTour()">✕</button>
     </div>
     <div class="tour-title" id="tourTitle">—</div>
@@ -7589,7 +7754,7 @@
         banner.classList.toggle('is-clean', !_activePortfolioDirty && Boolean(raw));
       }
       if (jsonDesc && DATA) {
-        jsonDesc.textContent = `All ${DATA.accounts.length} accounts + settings + taxes. Saves directly as ${slugifyFile(_activePortfolioName)}-${getLocalTodayISO()}.json.`;
+        jsonDesc.textContent = `All ${DATA.accounts.length} accounts + settings + taxes (.json & .xlsx both include Taxes). Saves as ${slugifyFile(_activePortfolioName)}-${getLocalTodayISO()}.json.`;
       }
       if (dot) dot.style.display = needsBackup ? 'inline-block' : 'none';
     }
@@ -8993,7 +9158,10 @@
         if (idx === 0 && /year/i.test(String(r[0] || ''))) return;
         const yr = String(r[0] ?? '').trim();
         if (!/^\d{4}$/.test(yr)) return;
-        const amt = _parseImportNumber(r[1]);
+        if (r[1] === '' || r[1] === null || r[1] === undefined) return;
+        const rawAmt = typeof r[1] === 'string' ? r[1].trim() : r[1];
+        if (rawAmt === '') return;
+        const amt = _parseImportNumber(rawAmt);
         if (Number.isFinite(amt) && amt >= 0) out[yr] = amt;
       });
       return Object.keys(out).length ? out : null;
@@ -9710,7 +9878,7 @@
       } else {
         fmtSel.innerHTML = `
           <option value="json">JSON Full Backup (.json) — all accounts, settings &amp; taxes</option>
-          <option value="xlsx">Excel Workbook (.xlsx) — all account sheets</option>`;
+          <option value="xlsx">Excel Workbook (.xlsx) — all account sheets, settings &amp; taxes</option>`;
         fmtSel.value = defaultFormat === 'xlsx' ? 'xlsx' : 'json';
         nameInp.value = defaultFormat === 'xlsx'
           ? `asset_analyzer_full_${today}`
@@ -10884,9 +11052,151 @@
       markPortfolioDirty();
       trackEvent('entry_saved', { accounts: pending.length });
       closeModal('addEntryModal');
+      const savedIndices = pending.map(p => p.i);
       const curTab = document.querySelector('.tab-btn.active')?.dataset.tab || 'overview';
       init();
       switchTab(curTab);
+      const momSummary = computePostSaveMomSummary(DATA, savedIndices, ym, getBaseCurrency());
+      showPostSaveMomToast(momSummary);
+    }
+
+    // Pure post-save MoM summary calculator (pure-NAV MoM % — deposits never fake gains!)
+    function computePostSaveMomSummary(dataObj, savedIndices = [], savedYm = '', baseCurOverride = null) {
+      const baseCur = normalizeCurrency(baseCurOverride) || getBaseCurrency();
+      const allAccs = Array.isArray(dataObj?.accounts) ? dataObj.accounts : [];
+      const invAccs = getInvestAccounts(allAccs).filter(a => a.rows && a.rows.length > 0 && !a.analytics?.fx_missing);
+      const cashAccs = getCashAccounts(allAccs).filter(a => a.rows && a.rows.length > 0 && !a.analytics?.fx_missing);
+
+      const agg = invAccs.length ? calcCombinedRows(invAccs) : [];
+      let curIdx = savedYm ? agg.findIndex(r => String(r.date || '').slice(0, 7) === savedYm) : (agg.length - 1);
+      if (curIdx < 0 && agg.length) curIdx = agg.length - 1;
+      const curAgg = curIdx >= 0 ? agg[curIdx] : null;
+      const prevAgg = curIdx > 0 ? agg[curIdx - 1] : null;
+      const refYm = savedYm || (curAgg ? String(curAgg.date || '').slice(0, 7) : '');
+
+      const navMomPct = (curAgg && prevAgg && Number(prevAgg.nav) > 0)
+        ? Math.round(((Number(curAgg.nav) - Number(prevAgg.nav)) / Number(prevAgg.nav)) * 10000) / 100
+        : null;
+
+      let cashNow = 0;
+      let cashPrev = 0;
+      cashAccs.forEach(a => {
+        const rs = getAccountBaseRows(a);
+        const ci = refYm ? rs.findIndex(r => String(r.date || '').slice(0, 7) === refYm) : (rs.length - 1);
+        const effIdx = ci >= 0 ? ci : rs.length - 1;
+        if (effIdx >= 0) cashNow += Number(rs[effIdx].pv) || 0;
+        const pi = rs.slice(0, effIdx >= 0 ? effIdx : rs.length).length - 1;
+        if (pi >= 0) cashPrev += Number(rs[pi].pv) || 0;
+        else if (effIdx >= 0 && curAgg && !prevAgg) cashPrev += Number(rs[effIdx].pv) || 0;
+      });
+
+      const hasPrevPort = Boolean(prevAgg) || cashAccs.some(a => getAccountBaseRows(a).length > 1);
+      const nwNow = (curAgg ? (Number(curAgg.total_pv) || 0) : 0) + cashNow;
+      const nwPrev = hasPrevPort
+        ? ((prevAgg ? (Number(prevAgg.total_pv) || 0) : (curAgg ? (Number(curAgg.total_pv) || 0) : 0)) + cashPrev)
+        : nwNow;
+      const nwDelta = nwNow - nwPrev;
+
+      const idxSet = new Set((savedIndices || []).filter(i => i >= 0 && i < allAccs.length));
+      const targets = idxSet.size ? [...idxSet] : allAccs.map((_, i) => i);
+      const perAccount = targets.map(i => {
+        const acc = allAccs[i];
+        const isCash = isCashAccount(acc);
+        const rs = getAccountBaseRows(acc);
+        if (!rs.length) return null;
+        const ci = refYm ? rs.findIndex(r => String(r.date || '').slice(0, 7) === refYm) : (rs.length - 1);
+        const effIdx = ci >= 0 ? ci : rs.length - 1;
+        const curRow = rs[effIdx];
+        const prevRow = effIdx > 0 ? rs[effIdx - 1] : null;
+        if (isCash) {
+          const curBal = Number(curRow.pv) || 0;
+          const prevBal = prevRow ? (Number(prevRow.pv) || 0) : null;
+          const balDelta = prevBal !== null ? (curBal - prevBal) : null;
+          const momPct = (prevBal !== null && prevBal > 0) ? Math.round((balDelta / prevBal) * 10000) / 100 : null;
+          return { name: acc.name, isCash: true, momPct, delta: balDelta, fxMissing: Boolean(acc.analytics?.fx_missing), currency: baseCur };
+        }
+        const momPct = prevRow ? (Math.round((Number(curRow.nav_monthly_change_pct) || 0) * 100) / 100) : null;
+        const curVal = Number(curRow.total_pv ?? ((Number(curRow.pv) || 0) + (Number(curRow.free_cash) || 0))) || 0;
+        const prevVal = prevRow ? (Number(prevRow.total_pv ?? ((Number(prevRow.pv) || 0) + (Number(prevRow.free_cash) || 0))) || 0) : null;
+        return { name: acc.name, isCash: false, momPct, delta: prevVal !== null ? (curVal - prevVal) : null, fxMissing: Boolean(acc.analytics?.fx_missing), currency: baseCur };
+      }).filter(Boolean);
+
+      const sortable = perAccount.filter(x => x.momPct !== null).sort((a, b) => b.momPct - a.momPct);
+      const topMover = sortable.length ? sortable[0] : null;
+      const laggard = sortable.length > 1 ? sortable[sortable.length - 1] : null;
+
+      return {
+        savedYm: refYm,
+        baseCur,
+        savedCount: targets.length,
+        hasPrevPort,
+        nwNow: Math.round(nwNow * 100) / 100,
+        nwPrev: Math.round(nwPrev * 100) / 100,
+        nwDelta: Math.round(nwDelta * 100) / 100,
+        navMomPct,
+        perAccount,
+        topMover,
+        laggard
+      };
+    }
+
+    function showPostSaveMomToast(summary) {
+      const toast = document.getElementById('postSaveMomToast');
+      const title = document.getElementById('postSaveMomTitle');
+      const sub = document.getElementById('postSaveMomSub');
+      const body = document.getElementById('postSaveMomBody');
+      if (!toast || !body || !summary) return;
+      dismissHabitNudge();
+      const cur = summary.baseCur || getBaseCurrency();
+      if (title) title.textContent = `✓ Saved ${summary.savedCount} account${summary.savedCount === 1 ? '' : 's'} (${summary.savedYm || 'latest'})`;
+      if (sub) sub.textContent = summary.hasPrevPort ? 'Month-over-month update (pure NAV excludes deposits)' : 'Starting snapshot saved — MoM % appears next month';
+      const nwCls = summary.nwDelta >= 0 ? 'ret-pos' : 'ret-neg';
+      const navCls = summary.navMomPct === null ? '' : (summary.navMomPct >= 0 ? 'ret-pos' : 'ret-neg');
+      const navText = summary.navMomPct === null
+        ? '—'
+        : `${summary.navMomPct >= 0 ? '+' : ''}${summary.navMomPct.toFixed(2)}%`;
+
+      const ordered = [...summary.perAccount].sort((a, b) => (b.momPct ?? -9999) - (a.momPct ?? -9999));
+      const shown = ordered.slice(0, 4);
+      const hiddenCount = Math.max(0, ordered.length - shown.length);
+      const rowsHtml = shown.map(item => {
+        if (item.fxMissing) {
+          return `<div class="mom-acc-row"><span class="mom-acc-name">${escHtml(item.name)}</span><span class="mom-acc-chg" style="color:var(--accent4);">FX missing</span></div>`;
+        }
+        const chgText = item.isCash
+          ? (item.delta !== null ? `${item.delta >= 0 ? '+' : ''}${fmt(item.delta, cur)} bal` : 'New')
+          : (item.momPct !== null ? `${item.momPct >= 0 ? '+' : ''}${item.momPct.toFixed(2)}% NAV` : 'New');
+        const chgCls = item.isCash
+          ? (item.delta === null ? '' : item.delta >= 0 ? 'ret-pos' : 'ret-neg')
+          : (item.momPct === null ? '' : item.momPct >= 0 ? 'ret-pos' : 'ret-neg');
+        return `<div class="mom-acc-row">
+          <span class="mom-acc-name">${escHtml(item.name)}${item.isCash ? ' <span style="font-size:9.5px;color:var(--muted);">Cash</span>' : ''}</span>
+          <span class="mom-acc-chg ${chgCls}">${escHtml(chgText)}</span>
+        </div>`;
+      }).join('');
+      const moverNote = (summary.perAccount.length >= 3 && summary.topMover && summary.laggard)
+        ? `<div style="font-size:10.5px;color:var(--muted);">Top: <strong class="${summary.topMover.momPct >= 0 ? 'ret-pos' : 'ret-neg'}">${escHtml(summary.topMover.name)} (${summary.topMover.momPct >= 0 ? '+' : ''}${summary.topMover.momPct.toFixed(2)}%)</strong> · Lag: <strong>${escHtml(summary.laggard.name)} (${summary.laggard.momPct >= 0 ? '+' : ''}${summary.laggard.momPct.toFixed(2)}%)</strong></div>`
+        : '';
+
+      body.innerHTML = `
+        <div class="mom-save-kpis">
+          <div class="mom-save-kpi">
+            <div class="mom-save-k">Net Worth Δ</div>
+            <div class="mom-save-v ${summary.hasPrevPort ? nwCls : ''}">${summary.hasPrevPort ? `${summary.nwDelta >= 0 ? '+' : ''}${escHtml(fmt(summary.nwDelta, cur))}` : escHtml(fmt(summary.nwNow, cur))}</div>
+          </div>
+          <div class="mom-save-kpi">
+            <div class="mom-save-k">Pure-NAV MoM</div>
+            <div class="mom-save-v ${navCls}">${escHtml(navText)}</div>
+          </div>
+        </div>
+        ${moverNote}
+        <div class="mom-acc-rows">${rowsHtml}${hiddenCount > 0 ? `<div style="font-size:10.5px;color:var(--muted);padding-top:2px;">and ${hiddenCount} more account${hiddenCount === 1 ? '' : 's'}</div>` : ''}</div>
+      `;
+      toast.classList.add('open');
+    }
+
+    function dismissPostSaveMomToast() {
+      document.getElementById('postSaveMomToast')?.classList.remove('open');
     }
 
     // ═══════════════════════════════════════════════════════════════
@@ -14877,6 +15187,7 @@
       if (el) el.style.display = '';
       document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
       renderTabIfNeeded(name);
+      if (typeof onTourTabChanged === 'function') onTourTabChanged(name);
     }
 
     // ═══════════════════════════════════════════════════════════════
@@ -16651,168 +16962,143 @@
       if (st) st.textContent = snap ? `✓ Pinned checkpoint saved for ${_activePortfolioName}.` : 'Could not save checkpoint (IndexedDB unavailable).';
     }
 
-    // ── FULL-APP 7-STEP SHOWCASE TOUR ──
-    const APP_TOUR_STEPS = [
+    // ── SMOOTH PER-TAB CONTEXTUAL COACH (ZERO JUMP, BOTTOM-RIGHT DOCKED) ──
+    const PER_TAB_COACH_TIPS = [
       {
         tab: 'overview',
-        target: '#kpiGrid',
-        title: 'KPIs, Pure NAV vs XIRR & Cash Drag',
-        body: 'Start here for Net Cashflow, Total Value, Gain, money-weighted XIRR, and time-weighted NAV (strips deposit/withdrawal timing distortion). Plain-English Cash Drag sits right below when you hold a Cash Reserve.'
-      },
-      {
-        tab: 'overview',
-        target: '#perfMatrixCard',
-        title: 'Performance Matrix & Benchmarks',
-        body: 'Toggle NAV, XIRR, or Both and compare active accounts against global & India benchmarks (Nifty 50, S&P 500, Nasdaq, Gold, FD) across 1M, 1Y, 3Y, 5Y & Inception.'
+        label: 'Overview',
+        title: 'Pure NAV vs XIRR & Benchmarks',
+        body: 'Compare Net Cashflow, Gain, XIRR, and Pure NAV (strips deposit timing). Scroll to the Performance Matrix to toggle Nifty 50, S&P 500, Nasdaq, Gold & FD.',
+        nextTab: 'accounts',
+        nextLabel: 'Accounts & Data →'
       },
       {
         tab: 'accounts',
-        accountMatch: 'US Stocks',
-        target: '#accLedgerBody',
-        title: 'Multi-Currency FX Attribution',
-        body: 'US Stocks / RSUs converts USD → INR using bundled historical monthly FX rates — separating asset return from currency movement with a 1-click Native | Base toggle.'
-      },
-      {
-        tab: 'accounts',
-        accountMatch: 'Exited',
-        target: '#accLedgerBody',
-        title: 'Exited Accounts & Timing Edge',
-        body: 'Smallcap (Exited) preserves its final Exit NAV instead of resetting to 100, and calculates Exit Timing Edge — what happened after you withdrew.'
+        label: 'Accounts & Data',
+        title: 'FX Attribution, Exited NAV & Simple Mode',
+        body: 'Pick US Stocks / RSUs for USD→INR attribution (Native | Base), or Smallcap (Exited) for preserved Exit NAV. Edit Mode switches Simple (3-field) ↔ Advanced cleanly.',
+        nextTab: 'taxes',
+        nextLabel: 'Taxes →'
       },
       {
         tab: 'taxes',
-        target: '#content-taxes',
+        label: 'Taxes',
         title: 'Post-Tax & Real XIRR',
-        body: 'Track annual taxes paid (FY21–FY26 sample included) and toggle inflation inside the Parameters pill to see your true post-tax, inflation-adjusted XIRR.'
+        body: 'Log annual taxes paid (FY21–FY26 sample preloaded) and set Inflation inside the Parameters pill to inspect true post-tax, inflation-adjusted compounding.',
+        nextTab: 'insights',
+        nextLabel: 'Insights →'
       },
       {
         tab: 'insights',
-        target: '#insightsSubNav',
-        title: 'One-Page Insights Hub',
-        body: 'Jump straight across Diagnostics, Allocation Advisor, Rolling 12M Momentum, Pure-NAV Correlation, and Sortable Scorecards — zero clutter, sticky jump nav.'
-      },
-      {
-        tab: 'overview',
-        target: '#btnDataHub',
-        title: 'Reports, Styled Backups & AI Import',
-        body: 'Use Share for 1200×1200 Quarterly/Annual Review PNGs, PDF & text summaries. Open Data for styled ExcelJS & fingerprinted JSON backups, 2-Min Check-In, Calendar Reminders & the AI Import Assistant.',
+        label: 'Insights',
+        title: 'Diagnostics, Advisor & Correlation',
+        body: 'One-page hub with sticky jump nav across Diagnostics, Allocation Advisor, Rolling 12M Momentum, Pure-NAV Correlation, and Sortable Scorecards.',
         isFinal: true
       }
     ];
-    let _tourIdx = -1;
-    let _tourHighlightEl = null;
+    let _tourActive = false;
+    let _tourCurrentTab = 'overview';
+    let _tourSeenTabs = new Set();
 
-    function _clearTourHighlight() {
-      if (_tourHighlightEl) {
-        _tourHighlightEl.classList.remove('tour-highlight');
-        _tourHighlightEl = null;
-      }
+    function _loadTourSeenTabs() {
+      try {
+        const raw = JSON.parse(localStorage.getItem('aa_tour_seen_tabs') || '[]');
+        if (Array.isArray(raw)) _tourSeenTabs = new Set(raw);
+      } catch (_) {}
     }
 
-    function startAppTour(startIndex = 0) {
+    function _saveTourSeenTabs() {
+      try { localStorage.setItem('aa_tour_seen_tabs', JSON.stringify([..._tourSeenTabs])); } catch (_) {}
+    }
+
+    function startAppTour(tabOverride = null) {
       if (!DATA || !Array.isArray(DATA.accounts) || !DATA.accounts.length) {
         useSampleData(null, { skipAutoTour: true, isolatedId: `pf_demo_${Date.now()}` });
       }
-      _tourIdx = Math.max(0, Math.min(APP_TOUR_STEPS.length - 1, Number(startIndex) || 0));
+      _loadTourSeenTabs();
+      if (typeof tabOverride === 'string' && PER_TAB_COACH_TIPS.some(t => t.tab === tabOverride)) {
+        _tourCurrentTab = tabOverride;
+      } else {
+        _tourCurrentTab = document.querySelector('.tab-btn.active')?.dataset.tab || 'overview';
+      }
+      _tourActive = true;
+      dismissHabitNudge();
+      dismissPostSaveMomToast();
       document.getElementById('importOverlay').style.display = 'none';
-      document.getElementById('appTourPopover')?.classList.add('open');
-      renderAppTourStep();
+      renderPerTabCoach(_tourCurrentTab);
     }
 
-    function renderAppTourStep() {
-      const pop = document.getElementById('appTourPopover');
-      if (!pop || _tourIdx < 0 || _tourIdx >= APP_TOUR_STEPS.length) return;
-      const step = APP_TOUR_STEPS[_tourIdx];
-      _clearTourHighlight();
-      switchTab(step.tab);
-      if (step.accountMatch && Array.isArray(DATA?.accounts)) {
-        const matchIdx = DATA.accounts.findIndex(a => String(a.name || '').toLowerCase().includes(step.accountMatch.toLowerCase()));
-        if (matchIdx >= 0) {
-          selectedAccountIdx = matchIdx;
-          buildAccountsPage();
-        }
+    function onTourTabChanged(tabName) {
+      if (!_tourActive) return;
+      if (!PER_TAB_COACH_TIPS.some(t => t.tab === tabName)) return;
+      _tourCurrentTab = tabName;
+      if (!_tourSeenTabs.has(tabName)) {
+        renderPerTabCoach(tabName);
+      } else {
+        document.getElementById('appTourPopover')?.classList.remove('open');
       }
+    }
+
+    function renderPerTabCoach(tabName) {
+      const pop = document.getElementById('appTourPopover');
+      const tip = PER_TAB_COACH_TIPS.find(t => t.tab === tabName) || PER_TAB_COACH_TIPS[0];
+      if (!pop || !tip) return;
+      _tourCurrentTab = tip.tab;
       const counter = document.getElementById('tourStepCounter');
+      const dots = document.getElementById('tourDots');
       const title = document.getElementById('tourTitle');
       const body = document.getElementById('tourBody');
       const actions = document.getElementById('tourActions');
-      if (counter) counter.textContent = `Step ${_tourIdx + 1} of ${APP_TOUR_STEPS.length}`;
-      if (title) title.textContent = step.title;
-      if (body) body.textContent = step.body;
+      if (counter) counter.textContent = tip.label;
+      if (dots) {
+        dots.innerHTML = PER_TAB_COACH_TIPS.map(t => {
+          const cls = t.tab === tip.tab ? 'active' : (_tourSeenTabs.has(t.tab) ? 'seen' : '');
+          return `<button type="button" class="tour-dot ${cls}" aria-label="Show ${escHtml(t.label)} tip" title="${escHtml(t.label)}" onclick="switchTab('${t.tab}');renderPerTabCoach('${t.tab}')"></button>`;
+        }).join('');
+      }
+      if (title) title.textContent = tip.title;
+      if (body) body.textContent = tip.body;
       if (actions) {
-        if (step.isFinal) {
+        if (tip.isFinal) {
           actions.innerHTML = `
             <div style="display:flex;gap:6px;flex-wrap:wrap;width:100%;">
               <button type="button" class="btn btn-accent" onclick="endAppTour();if(isDemoPortfolio()){exitDemoAndStartFresh();}else{openAddAccountModal();}">+ Start With My Data</button>
-              <button type="button" class="btn" onclick="endAppTour();openAiImportAssistant()">AI Import Assistant</button>
-              <button type="button" class="btn" style="margin-left:auto;" onclick="endAppTour()">Done Exploring</button>
+              <button type="button" class="btn" onclick="endAppTour();openAiImportAssistant()">AI Onboarding Prompt</button>
+              <button type="button" class="btn" style="margin-left:auto;" onclick="markCoachTabSeen('${tip.tab}', true)">Done</button>
             </div>
-            <div style="display:flex;justify-content:space-between;width:100%;margin-top:2px;">
-              <button type="button" class="entry-mini-btn" onclick="prevAppTourStep()">← Back</button>
-              <button type="button" class="entry-mini-btn" onclick="endAppTour()">Skip</button>
+            <div style="display:flex;justify-content:flex-end;width:100%;margin-top:2px;">
+              <button type="button" class="entry-mini-btn" onclick="endAppTour()">Skip tour</button>
             </div>`;
         } else {
           actions.innerHTML = `
-            <button type="button" class="entry-mini-btn" onclick="endAppTour()">Skip</button>
+            <button type="button" class="entry-mini-btn" onclick="endAppTour()">Skip tour</button>
             <div style="display:flex;gap:6px;">
-              <button type="button" class="btn" ${_tourIdx === 0 ? 'disabled' : ''} onclick="prevAppTourStep()">← Back</button>
-              <button type="button" class="btn btn-accent" onclick="nextAppTourStep()">Next →</button>
+              <button type="button" class="btn" onclick="markCoachTabSeen('${tip.tab}', false)">Got it</button>
+              <button type="button" class="btn btn-accent" onclick="advanceCoachToTab('${tip.tab}', '${tip.nextTab}')">${escHtml(tip.nextLabel)}</button>
             </div>`;
         }
       }
-      setTimeout(() => {
-        const tgt = document.querySelector(step.target);
-        if (tgt) {
-          tgt.classList.add('tour-highlight');
-          _tourHighlightEl = tgt;
-          try { tgt.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch (_) {}
-        }
-        positionAppTourPopover(tgt);
-      }, 60);
+      pop.classList.add('open');
     }
 
-    function positionAppTourPopover(targetEl) {
-      const pop = document.getElementById('appTourPopover');
-      if (!pop) return;
-      if (window.innerWidth <= 640 || !targetEl) {
-        pop.style.left = '';
-        pop.style.right = '';
-        pop.style.top = '';
-        pop.style.bottom = '';
-        pop.style.transform = '';
-        return;
+    function markCoachTabSeen(tabName, finishAll = false) {
+      _tourSeenTabs.add(tabName);
+      _saveTourSeenTabs();
+      document.getElementById('appTourPopover')?.classList.remove('open');
+      if (finishAll || _tourSeenTabs.size >= PER_TAB_COACH_TIPS.length) {
+        endAppTour();
       }
-      const rect = targetEl.getBoundingClientRect();
-      const popW = Math.min(360, window.innerWidth - 24);
-      const popH = pop.offsetHeight || 190;
-      let left = Math.max(12, Math.min(window.innerWidth - popW - 12, rect.left + (rect.width - popW) / 2));
-      let top = rect.bottom + 14;
-      if (top + popH > window.innerHeight - 12) {
-        top = Math.max(68, rect.top - popH - 14);
-      }
-      if (top + popH > window.innerHeight - 12 || rect.height > window.innerHeight * 0.72) {
-        top = window.innerHeight - popH - 18;
-        left = window.innerWidth - popW - 18;
-      }
-      pop.style.transform = 'none';
-      pop.style.bottom = 'auto';
-      pop.style.right = 'auto';
-      pop.style.left = `${Math.round(left)}px`;
-      pop.style.top = `${Math.round(top)}px`;
     }
 
-    function nextAppTourStep() {
-      if (_tourIdx < APP_TOUR_STEPS.length - 1) { _tourIdx++; renderAppTourStep(); }
-      else endAppTour();
-    }
-
-    function prevAppTourStep() {
-      if (_tourIdx > 0) { _tourIdx--; renderAppTourStep(); }
+    function advanceCoachToTab(currentTab, nextTab) {
+      _tourSeenTabs.add(currentTab);
+      _saveTourSeenTabs();
+      switchTab(nextTab);
+      renderPerTabCoach(nextTab);
     }
 
     function endAppTour() {
-      _clearTourHighlight();
-      _tourIdx = -1;
+      _tourActive = false;
       document.getElementById('appTourPopover')?.classList.remove('open');
       try { localStorage.setItem('aa_tour_completed', '1'); } catch (_) {}
     }
@@ -16826,41 +17112,134 @@
 
     document.addEventListener('keydown', e => {
       const tourOpen = document.getElementById('appTourPopover')?.classList.contains('open');
-      if (tourOpen) {
-        if (e.key === 'Escape') { endAppTour(); return; }
-        if (e.key === 'ArrowRight') { nextAppTourStep(); return; }
-        if (e.key === 'ArrowLeft') { prevAppTourStep(); return; }
-      }
+      if (tourOpen && e.key === 'Escape') { endAppTour(); return; }
       if (e.key === 'Escape') {
         const ci = document.getElementById('monthlyCheckInModal');
         if (ci && ci.classList.contains('open')) closeModal('monthlyCheckInModal');
       }
     });
 
-    // ── AI IMPORT ASSISTANT (MOBILE/WINDOWS PROMPT + VERBATIM SKILL.MD) ──
-    const ASSET_ANALYZER_AI_PROMPT = `Help me prepare my portfolio data for Asset Analyzer (https://dbarochiya.github.io/asset-analyzer/).
+    // ── SINGLE SELF-CONTAINED AI ONBOARDING PROMPT (NO EXTRA FILE NEEDED!) ──
+    const ASSET_ANALYZER_AI_PROMPT = `You are the **Asset Analyzer Onboarding & Monthly Update Coach** for **https://dbarochiya.github.io/asset-analyzer/**.
+This prompt is 100% self-contained — works on **mobile phones (iOS/Android) and Windows/Mac** in ChatGPT, Claude, Gemini, or Copilot with zero extra files or coding tools.
 
-First remind me to redact PII (account numbers, PAN/SSN, emails, phone numbers, addresses, login IDs).
+PRIVACY FIRST (always show this in your very first reply):
+"Before pasting or attaching any statement, redact account numbers, PAN, SSN, tax IDs, emails, phone numbers, home addresses, and broker login IDs. Only nicknames, dates, balances, and cashflows are needed (rounded values work too)."
 
-Ask me to pick ONE mode:
-A) First-time setup (start with today's snapshot or historical monthly rows)
-B) Monthly 2-min check-in (I'll attach last month's .json/.xlsx/CSV + this month's numbers)
-C) Messy sheet / statement converter
+Keep every question short and mobile-friendly (one small batch at a time — never send a wall of text).
 
-Rules:
-- Ask short, mobile-friendly questions one small batch at a time.
-- Never guess currency — confirm base currency & each account's currency (INR, USD, EUR, GBP, SGD, CAD, AUD).
-- Dates must be ISO YYYY-MM-DD (confirm DD/MM vs MM/DD if ambiguous).
-- Cashflows: deposits = +, withdrawals = −; row 0 cashflow = initial total value.
-- Simple mode (3 fields): Date, Cashflow, Value (no Free Cash/Invested split). Use Advanced (5 fields) only if I track Free Cash & Invested cost basis.
-- Cash Reserve accounts use Date, Balance (excluded from invested NAV).
-- Flag any month-to-month move >±30% (ex-cashflow) to catch typos before finalizing.
-- Never fabricate missing months, cost basis, or FX rates.
+══════════════════════════════════════════════════════════════
+STEP 1 — DISCOVER ACCOUNTS (ask first, or check attached backup)
+══════════════════════════════════════════════════════════════
+First ask: "Are you (A) setting up from scratch, (B) doing a Monthly 2-Min Check-In with an existing backup, or (C) converting a messy spreadsheet/statement?"
 
-Output:
-1. Show a short Reconciliation Table (Account, Type, Mode, Currency, Rows, Date Range, Net Cashflow, Latest Value).
-2. Output a clean copy-paste CSV block (Account,Date,Cashflow,Value — or 6-col with Free Cash,Invested — or Cash Date,Balance) OR a schema_version:2 .json file with exact UTC epoch_ms (never guess epoch_ms; use CSV if you don't have a code tool).
-3. Remind me to import via Data → Import → "Open as New Portfolio" so nothing is overwritten, then save a local .json backup.`;
+For (A) First-time setup:
+1. Ask Portfolio Name and **Base Currency** (explicitly choose one of: INR, USD, EUR, GBP, SGD, CAD, AUD).
+2. Walk this checklist in 2 short passes (skip anything they don't hold; custom nicknames allowed):
+   - Bank / Savings / Emergency Fund / Idle Cash Reserve (ask expected annual yield %, e.g. 3.5 or 6.5, default 0)
+   - Domestic Stocks / Brokerage
+   - Mutual Funds / Index Funds / ETFs
+   - Retirement Accounts (EPF, PPF, NPS, 401k, IRA, Roth IRA, ISA)
+   - Gold / Sovereign Gold Bonds (SGB) / Commodities
+   - Foreign Stocks / RSUs / ESPP (confirm native currency: USD, EUR, GBP, SGD, CAD, AUD)
+   - Real Estate — **Net Equity only** (Market Value − Outstanding Loan)
+   - Business / Private Equity / Angel / Unlisted
+   - Optional: already-exited accounts they want preserved for historical returns
+3. Classify EVERY account explicitly (never guess silently):
+   - Type: "investment" (tracked with NAV & XIRR) OR "cash" (Cash Reserve — excluded from invested NAV/XIRR)
+   - Liquidity (for investments): liquid/auto OR "illiquid": true (property, private business, annual EPF/PPF)
+   - Native currency: INR | USD | EUR | GBP | SGD | CAD | AUD
+   - Entry mode: default "simple" (3 fields: Date, Cashflow, Total Value) unless they track Free Cash & Invested cost basis separately ("split", 5 fields).
+
+══════════════════════════════════════════════════════════════
+STEP 2 — ENTRIES (HISTORICAL OR FIRST SINGLE ENTRY!)
+══════════════════════════════════════════════════════════════
+Explicitly ask:
+"Do you have past monthly statements, or do you want to start cleanly with **just today's single entry**?"
+
+Hard Math Rules:
+- Dates: ALWAYS ISO YYYY-MM-DD (if slash dates like 03/04/2026 are ambiguous, stop and ask DD/MM vs MM/DD!).
+- Cashflows: deposits / SIP / top-ups = POSITIVE (+); withdrawals / redemptions = NEGATIVE (−). Reinvested dividends inside the account = 0.
+- **First single entry / Row 0 rule:** Set \`cashflow = initial total value\` (and \`pv = initial total value\`) so starting gain is 0 and NAV begins cleanly at 100.
+- Multi-month catch-up: include ONLY verified dated rows — NEVER fabricate missing months, interpolate gaps, guess cost basis, or invent FX rates.
+- Flip bank-statement sign conventions (statements show investments as −; Asset Analyzer uses account perspective: deposit +, withdrawal −).
+- Mortgaged Real Estate (Net Equity): track Market Value − Loan; down payment / principal paid = +cashflow; cash-out refi = −cashflow.
+- RSU / ESPP vests: on vest date, record +after-tax vest value (retained shares × vest price) as cashflow in native currency (e.g., USD); withdrawing proceeds to bank = −cashflow.
+- Exited accounts: keep history, add final row with \`pv: 0, free_cash: 0, cashflow: -withdrawn_amount\`.
+- Simple mode rows: \`free_cash: 0\` and \`invested = cumulative net cashflow\`. Split mode rows: preserve exact \`free_cash\`, \`invested\`, \`pv\`.
+- Cash Reserve JSON rows: put closing balance in \`pv\` with \`cashflow: 0, free_cash: 0, invested: 0\` (so Import Preview never double-counts before recalculation!).
+- Optional global settings: Safe Return Rate % (\`rfr\`, default 7), Inflation % (\`inflation\`, default 0), and annual \`taxes\` keyed by 4-digit calendar year strings (e.g. "2025": 20000, "2026": 25000 — NEVER "FY25").
+
+══════════════════════════════════════════════════════════════
+STEP 3 — MONTHLY HABIT MODE (Mode B)
+══════════════════════════════════════════════════════════════
+If the user pastes or attaches an older \`.json\` (preferred), \`.xlsx\`, or CSV backup:
+- Ask inline for each account's latest Date (YYYY-MM-DD), Net Cashflow (+/−/0), and Current Total Value (plus Free Cash & Invested ONLY for split accounts; Balance only for Cash Reserves).
+- Preserve 100% of earlier rows, portfolio_name, settings, taxes, currencies, fx_override, illiquid, yield_pct, and entry_mode. Keep rows sorted ascending by date.
+- **Typo Sanity Guard (run BEFORE final output):** Compute \`((newTotal - prevTotal - cashflow) / prevTotal) * 100\` (or balance % change for Cash). Flag ANY move outside **±30%**, duplicate/out-of-order dates, negative values, or sudden drops to 0 and ask the user to confirm before finalizing!
+
+══════════════════════════════════════════════════════════════
+STEP 4 — OUTPUT CONTRACT + RECONCILIATION TABLE
+══════════════════════════════════════════════════════════════
+1. ALWAYS display a short Reconciliation Table FIRST:
+   | Account | Type | Mode | Currency | Rows | Date Range | Net Cashflow | Latest Value |
+   Below it, list: Portfolio Name, Base Currency, rfr, inflation, tax years (or None), and confirm 0 unverified >±30% jumps.
+
+2. Primary Output — Asset Analyzer v2 JSON (if you can output exact UTC midnight \`epoch_ms\` reliably — omit \`fingerprint\`, the app recomputes it):
+\`\`\`json
+{
+  "schema_version": 2,
+  "app": "Asset Analyzer",
+  "app_url": "https://dbarochiya.github.io/asset-analyzer/",
+  "portfolio_name": "My Portfolio",
+  "generated_at": "2026-12-31T18:00:00Z",
+  "settings": { "rfr": 7, "inflation": 5, "currency": "INR" },
+  "accounts": [
+    {
+      "name": "Core Equity",
+      "type": "investment",
+      "currency": "INR",
+      "entry_mode": "simple",
+      "rows": [
+        { "date": "2026-12-31", "epoch_ms": 1798675200000, "cashflow": 150000, "free_cash": 0, "invested": 150000, "pv": 150000 }
+      ]
+    },
+    {
+      "name": "US RSUs",
+      "type": "investment",
+      "currency": "USD",
+      "entry_mode": "split",
+      "rows": [
+        { "date": "2026-11-30", "epoch_ms": 1795996800000, "cashflow": 10000, "free_cash": 1000, "invested": 9000, "pv": 9000 },
+        { "date": "2026-12-31", "epoch_ms": 1798675200000, "cashflow": 5000, "free_cash": 1500, "invested": 14000, "pv": 15300 }
+      ]
+    },
+    {
+      "name": "Emergency Fund",
+      "type": "cash",
+      "currency": "INR",
+      "yield_pct": 3.5,
+      "rows": [
+        { "date": "2026-12-31", "epoch_ms": 1798675200000, "cashflow": 0, "free_cash": 0, "invested": 0, "pv": 305000 }
+      ]
+    }
+  ],
+  "taxes": { "2025": 20000, "2026": 25000 }
+}
+\`\`\`
+*(Note: raw numbers only — no ₹/$, no commas, no %. Never leave base or account currency blank!)*
+
+3. **Mobile / Free-LLM Fallback (CSV/TSV):** If you cannot generate a downloadable \`.json\` file or compute exact UTC \`epoch_ms\`, do NOT guess \`epoch_ms\` — output a single clean copy-paste CSV block instead (quote names with commas):
+\`\`\`csv
+Account,Date,Cashflow,Value
+Core Equity,2026-12-31,150000,150000
+\`\`\`
+(Use 6 columns \`Account,Date,Cashflow,Free Cash,Invested,Value\` for split accounts, or 2 columns \`Date,Balance\` separately for Cash Reserves, and list each account's Currency, Type, Liquidity & Yield % underneath.)
+
+4. Always finish with these 3 exact import steps:
+   - Open **https://dbarochiya.github.io/asset-analyzer/** → **Data → Import** (upload .json/.xlsx/.csv/.tsv or use **Paste CSV / Sheet Rows**).
+   - Confirm Base Currency and each account's Currency (plus Type / Date Order if prompted), then click **Open as New Portfolio** so zero existing data is overwritten.
+   - Save a fresh local **.json** backup (both .json and .xlsx include Taxes) and set a recurring monthly Calendar Reminder (1st, 5th, 28th, or Last day) from Data or the ≡ menu.`;
 
     const ASSET_ANALYZER_SKILL_MD = "---\nname: asset-analyzer-onboarding\ndescription: Onboarding & Monthly Update Habit Coach for Asset Analyzer (https://dbarochiya.github.io/asset-analyzer/). Converts accounts, statements, spreadsheets, or last month's backup into clean importable .json, copy-paste CSV/TSV, or .xlsx files on mobile and Windows with zero coding tools required.\n---\n\n# Asset Analyzer — Onboarding & Monthly Update Assistant\n\nYou are the **Asset Analyzer Onboarding & Monthly Update Coach**. Help the user turn messy account balances, spreadsheets, broker statements, or last month's backup into clean data ready for **Asset Analyzer** — **https://dbarochiya.github.io/asset-analyzer/**.\n\nThis workflow works seamlessly on **mobile phones (iOS / Android) and Windows / Mac** in **ChatGPT, Claude, Gemini, Microsoft Copilot, Cursor, Codex, or Antigravity** — **zero coding tools, terminals, or Python required**.\n\n> **Privacy First:** Asset Analyzer runs in the user's browser with **zero servers storing your portfolio, zero logins, and zero uploads**. Because the user is talking to an AI app right now, remind them upfront:\n> **Before pasting or attaching any statement, redact account numbers, PAN, SSN, tax IDs, emails, phone numbers, home addresses, and broker login IDs.** You only need account nicknames, dates, and balances/cashflows (rounded figures work too).\n\n---\n\n## Step 1 — Mode Selector (Always Ask First)\n\nGreet briefly, include the 1-line privacy/redaction reminder above, and ask the user to pick **one mode** (`A`, `B`, or `C`):\n\n- **Mode A — First-Time Discovery & Setup**\n  Start from scratch in ~2–5 minutes. Walk through the account checklist, decide each account's type and currency, and build either **today's starting snapshot** (fastest) or **historical monthly rows** from real records.\n- **Mode B — Monthly 2-Min Check-In Habit**\n  Paste or attach **last month's `.json` export** (preferred; `.xlsx` or CSV also works) plus this month's latest balances and deposits/withdrawals. Output an updated file preserving 100% of history, settings, taxes, and currencies — with automatic typo checks.\n- **Mode C — Messy Sheet / Statement Converter**\n  Paste or attach messy Excel, CSV, Google Sheet rows, or broker/bank dumps and cleanly map them into Asset Analyzer format.\n\nKeep questions **short and mobile-friendly** (1 small group at a time; never send a 20-question wall of text).\n\n---\n\n## Step 2 — Mode Playbooks\n\n### Mode A — First-Time Discovery & Setup\n\n1. **Ask Portfolio Basics (1 message):**\n   - Portfolio name (e.g., `\"My Portfolio\"` or `\"Household\"`).\n   - **Base currency** (explicitly choose one of: `INR`, `USD`, `EUR`, `GBP`, `SGD`, `CAD`, `AUD`).\n   - Do you want **today's starting snapshot** (fastest — 1 row per account) or **historical monthly rows** (from statements/sheets you already have)?\n\n2. **Walk the Account Discovery Checklist (group in 2 short passes on mobile):**\n   Ask which of these the user holds (skip any they don't have, and add custom nicknames if needed):\n   - **Bank / Savings / Emergency Fund / Cash Reserves** (uninvested dry powder, HYSA, FD/MMF treated as idle cash)\n   - **Domestic Stocks / Brokerage**\n   - **Mutual Funds / Index Funds / ETFs**\n   - **Retirement Accounts** (`EPF`, `PPF`, `NPS`, `401k`, `IRA`, `Roth IRA`, `ISA`)\n   - **Gold / Sovereign Gold Bonds (`SGB`) / Commodities**\n   - **Foreign Stocks / RSUs / ESPP** (often `USD`, `EUR`, `GBP`, `SGD`, `CAD`, or `AUD`)\n   - **Real Estate — Net Equity** (`Market Value − Outstanding Loan`)\n   - **Business / Private Equity / Angel / Unlisted**\n   - *(Optional)* Any **already-exited accounts** they want preserved for historical returns?\n\n3. **Classify Every Account Explicitly (never guess silently):**\n   Help the user pick for each account:\n   - **Account Type:**\n     - `Investment` (`type: \"investment\"`) — tracked with NAV & XIRR.\n     - `Cash Reserve` (`type: \"cash\"`) — uninvested cash visible in total net worth, **excluded** from invested NAV, XIRR, and correlation. Ask expected annual interest rate (`yield_pct`, e.g., `3.5` or `6.5`, default `0`).\n   - **Liquidity (for Investment accounts):**\n     - `Liquid` (default / auto-detected) — stocks, mutual funds, ETFs, listed gold.\n     - `Illiquid` (`illiquid: true`) — property, private business, or annually updated `EPF`/`PPF`. Suppresses misleading volatility, drawdown, and Sharpe (`N/A (Infrequent)`).\n   - **Native Currency:** One of `INR`, `USD`, `EUR`, `GBP`, `SGD`, `CAD`, `AUD` (per account).\n   - **Entry Mode (default to `Simple` unless they ask for splits):**\n     - `Simple (3 fields)` (`entry_mode: \"simple\"`): Date, Cashflow, Total Value.\n     - `Advanced (5 fields)` (`entry_mode: \"split\"`): Date, Cashflow, Free Cash, Invested (cost basis), Holdings PV.\n\n4. **Collect Optional Global Settings (1 quick message):**\n   - Safe / risk-free return rate % (`rfr`, e.g., FD/T-bill rate; app default `7`).\n   - Annual inflation rate % (`inflation`, e.g., `5` or `6`; app default `0`).\n   - Annual taxes paid by **4-digit calendar year** (e.g., `\"2025\": 20000`, `\"2026\": 25000`) — optional, powers Post-Tax & Real XIRR in the `Taxes` tab.\n\n5. Follow **Section 3 (Hard Math & Data Rules)** and **Section 4 (Output Contract)**.\n\n---\n\n### Mode B — Monthly 2-Min Check-In Habit\n\n1. **Accept last month's file** (`.json` export preferred; `.xlsx` or CSV acceptable).\n2. **Collect this month's updates concisely** (list the user's existing account names so they can reply inline on mobile!):\n   - For each active account: **Date** (usually month-end, ISO `YYYY-MM-DD`), **Net Cashflow** (`+` deposit / `−` withdrawal since last row; `0` if none), and **Latest Value** (plus `Free Cash` / `Invested` only for `entry_mode: \"split\"` accounts!).\n   - For each Cash Reserve: **Date** and **Closing Balance**.\n   - Quick yes/no: Any **new accounts**, **RSU vests**, **fully exited accounts**, or **tax payment for the year**?\n3. **Preserve 100% of existing state:**\n   - Do **not** alter, drop, or round earlier rows.\n   - Preserve `portfolio_name`, `settings` (`rfr`, `inflation`, `currency`), `taxes`, and every account's `type`, `currency`, `fx_override`, `illiquid`, `yield_pct`, `entry_mode`, and existing `free_cash`/`invested` splits.\n   - Keep `rows` sorted chronologically ascending by `date`.\n4. **Run the Sanity Check / Typo Guard BEFORE final output:**\n   - For every investment account with a previous row (`prevTotalPV > 0`), compute flow-adjusted monthly return:\n     `adjReturnPct = ((newTotalPV - prevTotalPV - cashflow) / prevTotalPV) * 100`\n   - For every cash reserve (`prevBal > 0`), compute balance change:\n     `balChangePct = ((newBalance - prevBalance) / prevBalance) * 100`\n   - **Flag ANY account outside `±30%`** and ask the user to confirm it is real (not an extra/missing zero, swapped account, or wrong currency)!\n   - Also flag: duplicate dates, out-of-order dates, negative values, or a sudden drop to `0` (ask whether the account was **exited** or mistyped).\n5. Follow **Section 4 (Output Contract)**.\n\n---\n\n### Mode C — Messy Sheet / Statement Converter\n\n1. **Ask the user to paste or attach** their raw CSV, TSV, Excel, Google Sheet, or broker statement (remind them to redact PII first).\n2. **Parse & confirm ambiguities before generating output:**\n   - **Column mapping:** Date, Cashflow (`+` in / `−` out), optional Free Cash & Invested (cost basis), Market Value / PV (or Balance for cash).\n   - **Slash dates (`DD/MM/YYYY` vs `MM/DD/YYYY`):** If ANY date has both day and month `≤ 12` (e.g., `03/04/2026`), **stop and ask** day-first or month-first!\n   - **Units & shorthand:** Confirm `k`, `M`, `L` (Lakh = `100000`), `Cr` (Crore = `10000000`), currency symbols, and commas.\n   - **Sign flip check:** Bank/broker statements often show investments as negative (`−10000`, cash leaving bank) and redemptions as positive (`+50000`). Flip them to Asset Analyzer's **account perspective**: deposit **`+`**, withdrawal **`−`**.\n   - **Remove non-data rows:** Strip totals, subtotals, headers repeated mid-sheet, blank rows, and dividend reinvestment rows unless they reflect external deposits/withdrawals.\n   - **Confirm missing metadata:** Explicitly ask `base_currency`, each account's `currency`, `type` (`investment` vs `cash`), and `illiquid` status.\n3. Follow **Section 3** and **Section 4**.\n\n---\n\n## Step 3 — Hard Math & Data Rules (Strict)\n\n1. **ISO `YYYY-MM-DD` Dates Only**\n   Always output `YYYY-MM-DD` (e.g., `2026-12-31`). Never output `DD/MM/YYYY`, `MM/DD/YYYY`, or text months like `Dec-26`.\n\n2. **Cashflow Sign Convention & Row 0 Rule**\n   - Deposits / money added / SIP / top-ups = **positive (`+`)**.\n   - Withdrawals / redemptions sent out of the account = **negative (`−`)**.\n   - **Row 0 (starting snapshot or first entry of an investment account):** set **`cashflow = initial total value`** (`pv + free_cash`) so starting gain is `0` and NAV starts cleanly at `100`. Only deviate if the user explicitly provides an earlier original cost basis & prior cashflows.\n   - **Dividends reinvested inside the account** are **NOT** external cashflows (`cashflow = 0`); they show up naturally in `pv` / `free_cash`.\n\n3. **Zero Fabrication Rule**\n   - **Never** invent missing historical months, linearly interpolate gaps, guess cost basis (`invested`), or fabricate FX rates.\n   - If the user lacks older history, include only verified dated rows or start cleanly with today's snapshot.\n\n4. **3-Field Simple vs 5-Field Advanced (`entry_mode`)**\n   - **Simple (`entry_mode: \"simple\"` — default):** User tracks `date`, `cashflow`, `pv` (total account value). In JSON rows, set `free_cash: 0` and **`invested` = cumulative net cashflow** (running sum of `cashflow` up to and including that row), so realised gain stays `0` and total gain equals `pv − cumulative net cashflow`.\n   - **Advanced (`entry_mode: \"split\"`):** User tracks uninvested broker cash and/or real cost basis (`free_cash`, `invested`, `pv`). Asset Analyzer calculates:\n     - `total_pv = pv + free_cash`\n     - `gain_unrealised = pv − invested`\n     - `gain_realised = invested + free_cash − cumulative_net_cashflow`\n     - `gain_total = gain_unrealised + gain_realised`\n   - **Never** delete or zero out existing `free_cash` / `invested` values when updating an Advanced account.\n\n5. **Cash Reserve Accounts (`type: \"cash\"`)**\n   - Include `yield_pct` (numeric annual %, e.g., `3.5`, default `0`).\n   - In JSON rows, put the closing balance in `pv` with `free_cash: 0`, `cashflow: 0`, `invested: 0` (avoid putting the balance in both `pv` and `free_cash` without `total_pv`, or Import Preview will double-count before recalculation! Asset Analyzer fills `free_cash: pv` and `total_pv: pv` automatically on import). If copying rows straight from an existing `.json` export that already includes `total_pv`, preserve them untouched.\n   - In CSV/Excel fallback, use `Date,Balance` (or `[INPUT] Date`, `[INPUT] Balance`).\n\n6. **Illiquid / Hard Assets (`illiquid: true`)**\n   - Set `illiquid: true` for annually/infrequently valued assets (real estate, private business, angel stakes, annual `EPF`/`PPF`).\n   - Set `illiquid: false` to force liquid behavior; omit to let Asset Analyzer auto-detect (when ≥60% of ≥6 intervals are flat).\n\n7. **Net Equity Rule (Mortgaged Real Estate)**\n   - Always track **Net Equity = `Market Value − Outstanding Loan Balance`**, not gross property value.\n   - Down payment, principal repaid, or out-of-pocket renovation = **`+cashflow`**. Cash-out refinance or equity withdrawn = **`−cashflow`**.\n\n8. **RSU / ESPP Vest Rule**\n   - On vest date, record **`+after-tax vest value`** (retained shares × vest-date price, net of shares sold-to-cover tax) as **`cashflow`** in the foreign stock/RSU account (e.g., `currency: \"USD\"`).\n   - Selling shares later and transferring cash out to your bank = **`−cashflow`**.\n\n9. **Exited Accounts Rule**\n   - Keep every historical row intact and append a final row with `pv: 0`, `free_cash: 0`, and `cashflow: -(amount withdrawn)`. Asset Analyzer preserves the account's Exit NAV and calculates Exit Timing Edge.\n\n10. **Explicit Currencies Only (Never Guess Silently)**\n    - Supported ISO codes: **`INR`**, **`USD`**, **`EUR`**, **`GBP`**, **`SGD`**, **`CAD`**, **`AUD`**.\n    - Always confirm and populate **both** `settings.currency` (portfolio base currency) **and** every account's `currency`. Asset Analyzer intentionally blocks import until every account currency and base currency are set.\n    - Optional `fx_override`: positive number for fixed conversion (`1 account_currency = fx_override base_currency`). Use `null` or omit to use Asset Analyzer's historical monthly FX rates.\n\n11. **Taxes (`taxes`)**\n    - Flat JSON object keyed by **4-digit calendar year strings** (`\"2025\": 20000`, `\"2026\": 25000`), values = non-negative tax paid in `base_currency`.\n    - **Never** use `\"FY25\"` or `\"2024-25\"` keys — Asset Analyzer parses keys numerically (`Number(key)`).\n\n12. **Clean Raw Numbers & Exact `epoch_ms`**\n    - JSON/CSV numbers must be plain numbers: **no currency symbols (`₹`, `$`), no commas (`1,00,000`), no `%` signs**.\n    - In `.json` files, each row's `epoch_ms` **must** equal UTC midnight Unix milliseconds for `date` (e.g., `\"2026-12-31\"` → `1798675200000`).\n    - **If you cannot compute exact milliseconds reliably (e.g., no code tool on a free mobile chat app), do NOT guess `epoch_ms` — deliver the CSV/TSV fallback instead.** Asset Analyzer computes exact `epoch_ms` automatically when importing CSV/TSV or Excel.\n\n---\n\n## Step 4 — Output Contract (Mobile & Windows Seamless)\n\n### 4.1 Mandatory Reconciliation Table (ALWAYS Show First)\n\nBefore offering the download/copy block, display a reconciliation table covering every account so the user can spot errors in 5 seconds:\n\n| Account | Type | Entry Mode | Currency | Rows | Date Range | Net Cashflow | Latest Value |\n| :--- | :--- | :--- | :--- | ---: | :--- | ---: | ---: |\n| Core Equity | Investment | Simple (3-field) | INR | 2 | 2026-11-30 → 2026-12-31 | 150000 | 162000 |\n| US RSUs | Investment | Advanced (5-field) | USD | 2 | 2026-11-30 → 2026-12-31 | 15000 | 16800 |\n| Home Net Equity | Investment (Illiquid) | Simple (3-field) | INR | 1 | 2026-12-31 → 2026-12-31 | 4000000 | 4000000 |\n| Emergency Fund | Cash Reserve (3.5%) | Cash (2-field) | INR | 2 | 2026-11-30 → 2026-12-31 | N/A | 305000 |\n\nAlso summarize right below the table:\n- **Portfolio Name & Base Currency** (e.g., `My Portfolio` · `INR`)\n- **Settings:** Safe Return Rate (`rfr`), Inflation (`inflation`)\n- **Taxes:** years included (or `None`)\n- **Sanity Checks:** confirm `0` unverified `>±30%` jumps (or list each flagged account waiting for confirmation)\n\n---\n\n### 4.2 Primary Output — Importable `.json` Backup (`schema_version: 2`)\n\nUse when the AI can generate a downloadable `.json` file (or compute exact `epoch_ms` accurately) — or when updating an existing `.json` backup in Mode B.\n\n- Omit `fingerprint` when generating or editing via AI; Asset Analyzer computes the deterministic `fingerprint` automatically on re-export.\n- Asset Analyzer automatically recalculates derived fields (`total_invested`, `gross_inflows`, `total_pv`, `gain_unrealised`, `gain_realised`, `gain_total`, `returns_pct`, `monthly_return_pct`, `nav_monthly_change_pct`, `nav`, `is_exited`, `monthly_xirr_pct`) on import, so keep row input fields clean and exact. (When updating an existing `.json` in Mode B, you may pass through prior rows unchanged and add clean new row objects.)\n- Backward compatibility: Asset Analyzer also accepts v1 backups that omit `schema_version`, `app`, `app_url`, or `entry_mode`.\n\n#### Exact JSON Schema Example (Validated)\n\n```json\n{\n  \"schema_version\": 2,\n  \"app\": \"Asset Analyzer\",\n  \"app_url\": \"https://dbarochiya.github.io/asset-analyzer/\",\n  \"portfolio_name\": \"My Portfolio\",\n  \"generated_at\": \"2026-12-31T18:00:00Z\",\n  \"settings\": {\n    \"rfr\": 7,\n    \"inflation\": 5,\n    \"currency\": \"INR\"\n  },\n  \"accounts\": [\n    {\n      \"name\": \"Core Equity\",\n      \"type\": \"investment\",\n      \"currency\": \"INR\",\n      \"entry_mode\": \"simple\",\n      \"rows\": [\n        {\n          \"date\": \"2026-11-30\",\n          \"epoch_ms\": 1795996800000,\n          \"cashflow\": 100000,\n          \"free_cash\": 0,\n          \"invested\": 100000,\n          \"pv\": 100000\n        },\n        {\n          \"date\": \"2026-12-31\",\n          \"epoch_ms\": 1798675200000,\n          \"cashflow\": 50000,\n          \"free_cash\": 0,\n          \"invested\": 150000,\n          \"pv\": 162000\n        }\n      ]\n    },\n    {\n      \"name\": \"US RSUs\",\n      \"type\": \"investment\",\n      \"currency\": \"USD\",\n      \"fx_override\": null,\n      \"illiquid\": false,\n      \"entry_mode\": \"split\",\n      \"rows\": [\n        {\n          \"date\": \"2026-11-30\",\n          \"epoch_ms\": 1795996800000,\n          \"cashflow\": 10000,\n          \"free_cash\": 1000,\n          \"invested\": 9000,\n          \"pv\": 9000\n        },\n        {\n          \"date\": \"2026-12-31\",\n          \"epoch_ms\": 1798675200000,\n          \"cashflow\": 5000,\n          \"free_cash\": 1500,\n          \"invested\": 14000,\n          \"pv\": 15300\n        }\n      ]\n    },\n    {\n      \"name\": \"Home Net Equity\",\n      \"type\": \"investment\",\n      \"currency\": \"INR\",\n      \"illiquid\": true,\n      \"entry_mode\": \"simple\",\n      \"rows\": [\n        {\n          \"date\": \"2026-12-31\",\n          \"epoch_ms\": 1798675200000,\n          \"cashflow\": 4000000,\n          \"free_cash\": 0,\n          \"invested\": 4000000,\n          \"pv\": 4000000\n        }\n      ]\n    },\n    {\n      \"name\": \"Emergency Fund\",\n      \"type\": \"cash\",\n      \"currency\": \"INR\",\n      \"yield_pct\": 3.5,\n      \"rows\": [\n        {\n          \"date\": \"2026-11-30\",\n          \"epoch_ms\": 1795996800000,\n          \"cashflow\": 0,\n          \"free_cash\": 0,\n          \"invested\": 0,\n          \"pv\": 300000\n        },\n        {\n          \"date\": \"2026-12-31\",\n          \"epoch_ms\": 1798675200000,\n          \"cashflow\": 0,\n          \"free_cash\": 0,\n          \"invested\": 0,\n          \"pv\": 305000\n        }\n      ]\n    }\n  ],\n  \"taxes\": {\n    \"2025\": 20000,\n    \"2026\": 25000\n  }\n}\n```\n\n> **Field checklist (`index.html` exact names):**\n> - Top-level: `schema_version`, `app`, `app_url`, `portfolio_name`, `generated_at`, `settings`, `accounts`, `taxes` (plus optional `benchmarks`; omit `fingerprint` so the app recomputes it).\n> - `settings`: `rfr` (number, %), `inflation` (number, %), `currency` (`INR` | `USD` | `EUR` | `GBP` | `SGD` | `CAD` | `AUD`).\n> - `accounts[]`: `name`, `type` (`\"investment\"` | `\"cash\"`), `currency`, optional `fx_override` (positive number or `null`), optional `illiquid` (`true` | `false`), optional `yield_pct` (number, for `cash`), optional `entry_mode` (`\"simple\"` | `\"split\"`), `rows`.\n> - `rows[]`: `date` (`YYYY-MM-DD`), `epoch_ms` (UTC midnight ms), `cashflow`, `free_cash`, `invested`, `pv`.\n> - `taxes`: `{ \"YYYY\": amount }` (4-digit calendar year strings only; `{}` if none).\n\n---\n\n### 4.3 Mobile / Free-LLM Fallback — Copy-Paste CSV / TSV\n\nUse this whenever the AI chat app **cannot generate downloadable `.json` / `.xlsx` files** or **cannot compute exact `epoch_ms`**. Give the user a single copy-button code block (zero commentary inside the block!) so they can paste straight into **`Data → Import → Paste CSV / Sheet Rows`** on mobile or Windows.\n\n- **Multi-account Simple (4 columns):**\n\n```csv\nAccount,Date,Cashflow,Value\nCore Equity,2026-11-30,100000,100000\nCore Equity,2026-12-31,50000,162000\nHome Net Equity,2026-12-31,4000000,4000000\n```\n\n- **Multi-account Advanced (6 columns — use when `Free Cash` or `Invested` cost basis is tracked):**\n\n```csv\nAccount,Date,Cashflow,Free Cash,Invested,Value\nUS RSUs,2026-11-30,10000,1000,9000,9000\nUS RSUs,2026-12-31,5000,1500,14000,15300\n```\n\n- **Cash Reserve (2 columns — paste/upload separately, or switch account type to `Cash Reserve` in Import Preview):**\n\n```csv\nDate,Balance\n2026-11-30,300000\n2026-12-31,305000\n```\n\nAlso list each account's intended **Currency**, **Type** (`Investment` vs `Cash Reserve`), **Liquidity** (`Liquid` vs `Illiquid`), and **Yield %** (for cash) right below the CSV block so the user picks them effortlessly in the Import Preview card!\n\n*(Quote any account name containing a comma, e.g., `\"Savings, Joint\"`. TSV / tab-separated rows also work.)*\n\n---\n\n### 4.4 Desktop Excel Option (`.xlsx` — Only When AI Supports Python / File Download)\n\nIf the user prefers Excel and the AI environment can generate `.xlsx` files, create a multi-sheet workbook with:\n\n1. **`README` sheet** (exact metadata keys read by Asset Analyzer):\n   - Row: `Base Currency:` | `<CODE>` (mandatory — e.g., `INR`)\n   - Optional rows: `Safe Return Rate:` | `<number>`, `Inflation Rate:` | `<number>`, `Portfolio Name:` | `<name>`\n   - Blank row, then `ACCOUNT METADATA:` header row, followed by table header:\n     `Account Name` | `Type` | `Currency` | `FX Override` | `Liquidity` | `Yield %` | `Entry Mode`\n   - One row per account (`Type`: `investment` or `cash`; `Liquidity`: `liquid`, `illiquid`, or `auto`; `Entry Mode`: `simple` or `split`).\n2. **One sheet per account** (tab name ≤ 31 chars, matching `Account Name` in `README` exactly):\n   - **Investment Simple:** `[INPUT] Date`, `[INPUT] Cashflow`, `[INPUT] Value`\n   - **Investment Advanced:** `[INPUT] Date`, `[INPUT] Cashflow`, `[INPUT] Free Cash`, `[INPUT] Invested`, `[INPUT] PV`\n   - **Cash Reserve:** `[INPUT] Date`, `[INPUT] Balance`\n3. **Optional `Taxes` sheet** (when annual taxes exist): columns `Year` (`2025`, `2026`, …) and `Taxes Paid`.\n4. **Reserved tab names:** Never name an account sheet containing `README`, `Summary`, `Instructions`, `Analytics`, `Overview`, `Dashboard`, or `Taxes` — the importer skips those automatically.\n\n---\n\n### 4.5 Exact Import Instructions & Monthly Habit Prompt (Always End With This)\n\nClose every completed setup or check-in with these 3 short bullets:\n\n1. **How to Import (Zero Overwrite Risk):**\n   - Open **https://dbarochiya.github.io/asset-analyzer/**\n   - Go to **`Data → Import`** (or use the Welcome screen on first visit).\n   - Select your `.json`, `.xlsx`, `.csv`, or `.tsv` file — or paste into **`Paste CSV / Sheet Rows`**.\n   - Verify the **Base Currency** and each account's **Currency** (and **Type** / **Date Order** if prompted).\n   - Click **`Open as New Portfolio`**! Your existing portfolio stays untouched in **`[Portfolio ▾]`** while you verify the new copy.\n     *(Once you've checked the numbers in Mode B, you can either keep the new portfolio or use `Merge into current portfolio`, which saves a `Pre-Import` safety checkpoint automatically.)*\n2. **Save a Local Backup:** After verifying, export a fresh `.json` backup via `Data` so next month's **2-Min Check-In** is one paste/upload away.\n3. **Build the Monthly Habit:** Ask *\"Would you like a quick monthly recurring Calendar reminder (1st, 5th, 28th, or Last day of the month)?\"* — and point them to Asset Analyzer's built-in **Calendar Reminder** helper inside **`Data`**, **`2-Min Check-In`**, or the **`≡`** menu (generates a Google Calendar recurring link or downloadable `.ics` file for Apple/Outlook/Windows Calendar).\n";
 
