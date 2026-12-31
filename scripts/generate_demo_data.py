@@ -26,12 +26,12 @@ GENERATED_AT = "2026-12-31 18:00:00"
 DAYS_PER_YEAR = 365.0
 
 SAMPLE_TAXES: dict[str, int] = {
-    "2021": 20000,
-    "2022": 35000,
-    "2023": 55000,
-    "2024": 120000,
-    "2025": 80000,
-    "2026": 95000,
+    "2021": 5000,
+    "2022": 10000,
+    "2023": 15000,
+    "2024": 30000,
+    "2025": 20000,
+    "2026": 25000,
 }
 
 DEFAULT_BENCHMARKS_PATH = Path(__file__).resolve().parent.parent / "benchmarks.json"
@@ -588,97 +588,88 @@ def generate_demo_payload(benchmarks_path: Path = DEFAULT_BENCHMARKS_PATH) -> di
     gold_inr = {mk: series["Gold"][mk] * fx_usdinr[mk] for mk in series["Gold"] if mk in fx_usdinr}
     gold_inr_ret = pct_return_series(gold_inr, months)
 
-    # 1. Nifty 50 Index (INR core anchor SIP)
-    nifty_cf = {
-        mk: 50000.0 if mk[:4] in ("2021", "2022") else (60000.0 if mk[:4] in ("2023", "2024") else 75000.0)
+    # 1. Equity Account (INR core anchor SIP, target ~Rs 12L)
+    equity_cf = {
+        mk: 10000.0 if mk[:4] in ("2021", "2022") else 15000.0
         for mk in months
     }
-    nifty_sim_ret = {
+    equity_sim_ret = {
         mk: max(-0.20, min(0.20, nifty_ret[mk] + 0.0010 + rng.gauss(0.0, 0.0035)))
         for mk in months
     }
-    nifty_rows = simulate_investment_account(months, nifty_cf, nifty_sim_ret, step=1000)
+    equity_rows = simulate_investment_account(months, equity_cf, equity_sim_ret, step=5000)
 
-    # 2. Flexi & Midcap MF (strong 2021-24 run, soft/flat 2026 -> triggers COOLING Regime Shift)
-    flexi_cf = {
-        mk: 30000.0 if mk[:4] in ("2021", "2022") else (35000.0 if mk[:4] in ("2023", "2024") else 40000.0)
-        for mk in months
-    }
-    flexi_sim_ret: dict[str, float] = {}
+    # 2. Mutual Fund (strong 2021-24 run, soft/flat 2026 -> triggers COOLING Regime Shift, target ~Rs 11L)
+    mf_cf = {mk: 10000.0 for mk in months}
+    mf_sim_ret: dict[str, float] = {}
     for mk in months:
         if mk[:4] == "2026":
-            # Soft/flat trailing 12M relative to its strong inception CAGR
             r = 0.45 * midcap_ret[mk] - 0.004 + rng.gauss(0.0, 0.008)
         elif mk[:4] == "2025":
             r = 0.90 * midcap_ret[mk] + 0.0005 + rng.gauss(0.0, 0.009)
         else:
             r = midcap_ret[mk] + 0.0020 + rng.gauss(0.0, 0.008)
-        flexi_sim_ret[mk] = max(-0.25, min(0.25, r))
-    flexi_rows = simulate_investment_account(months, flexi_cf, flexi_sim_ret, step=1000)
+        mf_sim_ret[mk] = max(-0.25, min(0.25, r))
+    mf_rows = simulate_investment_account(months, mf_cf, mf_sim_ret, step=5000)
 
-    # 3. US RSUs (Tech Co) (USD quarterly vests + 2 partial sells)
+    # 3. US Stocks / RSUs (USD quarterly vests + 2 round sells, target ~$11k-$12.5k)
     rsu_cf: dict[str, float] = {}
     for mk in months:
-        yr, mo = mk[:4], int(mk[5:7])
-        if mo in (1, 4, 7, 10):
-            rsu_cf[mk] = 5000.0 if yr in ("2021", "2022") else (6000.0 if yr in ("2023", "2024") else 8000.0)
+        mo = int(mk[5:7])
+        if mk == "2021-01":
+            rsu_cf[mk] = 1000.0
+        elif mo in (1, 4, 7, 10):
+            rsu_cf[mk] = 500.0
         else:
             rsu_cf[mk] = 0.0
-    rsu_cf["2023-06"] = -10000.0
-    rsu_cf["2025-09"] = -15000.0
+    rsu_cf["2023-06"] = -2000.0
+    rsu_cf["2025-09"] = -3000.0
     rsu_sim_ret = {
         mk: max(-0.25, min(0.25, 0.75 * nasdaq_ret[mk] + 0.25 * sp500_ret[mk] + 0.0018 + rng.gauss(0.0, 0.012)))
         for mk in months
     }
-    rsu_rows = simulate_investment_account(months, rsu_cf, rsu_sim_ret, step=100)
+    rsu_rows = simulate_investment_account(months, rsu_cf, rsu_sim_ret, step=250)
 
-    # 4. EPF & PPF (steady INR compounding ~0.65%/mo -> ~8.1% p.a., strictly not illiquid)
-    epf_cf = {mk: 20000.0 for mk in months}
+    # 4. EPF / PPF (steady INR compounding ~0.65%/mo -> ~8.1% p.a., strictly not illiquid, target ~Rs 7L)
+    epf_cf = {mk: (150000.0 if mk == "2021-01" else 5000.0) for mk in months}
     epf_sim_ret = {
         mk: max(0.0045, min(0.0085, 0.0065 + rng.gauss(0.0, 0.0004)))
         for mk in months
     }
-    epf_rows = simulate_investment_account(months, epf_cf, epf_sim_ret, step=1000)
+    epf_rows = simulate_investment_account(months, epf_cf, epf_sim_ret, step=5000)
 
-    # 5. Gold (ETF / SGB) (periodic round INR lumpsums tracking INR gold)
+    # 5. Gold (annual round Rs 50k lumpsums tracking INR gold, target ~Rs 4.5L)
     gold_cf = {mk: 0.0 for mk in months}
     gold_lumpsums = {
-        "2021-01": 100000.0,
-        "2021-11": 100000.0,
-        "2022-05": 100000.0,
-        "2022-10": 100000.0,
-        "2023-04": 150000.0,
-        "2023-11": 150000.0,
-        "2024-05": 150000.0,
-        "2024-10": 150000.0,
-        "2025-05": 200000.0,
-        "2025-11": 200000.0,
-        "2026-04": 200000.0,
-        "2026-10": 200000.0,
+        "2021-01": 50000.0,
+        "2022-05": 50000.0,
+        "2023-04": 50000.0,
+        "2024-05": 50000.0,
+        "2025-05": 50000.0,
+        "2026-04": 50000.0,
     }
     gold_cf.update(gold_lumpsums)
     gold_sim_ret = {
         mk: max(-0.20, min(0.20, gold_inr_ret[mk] + rng.gauss(0.0, 0.004)))
         for mk in months
     }
-    gold_rows = simulate_investment_account(months, gold_cf, gold_sim_ret, step=1000)
+    gold_rows = simulate_investment_account(months, gold_cf, gold_sim_ret, step=5000)
 
-    # 6. Smallcap Swing (active 2021-01..2024-06, full profitable exit in 2024-07)
+    # 6. Smallcap (Exited) (active 2021-01..2024-06, full profitable exit in 2024-07)
     sc_months = [mk for mk in months if mk <= "2024-07"]
-    sc_cf = {mk: (100000.0 if mk == "2021-01" else (0.0 if mk == "2024-07" else 20000.0)) for mk in sc_months}
+    sc_cf = {mk: (50000.0 if mk == "2021-01" else (0.0 if mk == "2024-07" else 5000.0)) for mk in sc_months}
     sc_sim_ret = {
         mk: max(-0.25, min(0.25, smallcap_ret[mk] + 0.0015 + rng.gauss(0.0, 0.010)))
         for mk in sc_months
     }
-    sc_rows = simulate_investment_account(sc_months, sc_cf, sc_sim_ret, step=1000, exit_month="2024-07")
+    sc_rows = simulate_investment_account(sc_months, sc_cf, sc_sim_ret, step=5000, exit_month="2024-07")
 
-    # 7. Emergency & Cash (72 rows of round reserve balances stepping Rs 6L -> Rs 9L)
+    # 7. Cash Reserve (72 rows stepping Rs 2L -> Rs 2.5L -> Rs 3L)
     cash_raw_rows: list[dict[str, Any]] = []
-    for idx, mk in enumerate(months):
+    for mk in months:
         iso = month_end_iso(mk)
-        bal = 600000.0 + ((idx + 1) // 6) * 25000.0
-        if bal > 900000.0:
-            bal = 900000.0
+        yr = mk[:4]
+        bal = 200000.0 if yr in ("2021", "2022") else (250000.0 if yr in ("2023", "2024") else 300000.0)
         cash_raw_rows.append({
             "date": iso,
             "epoch_ms": iso_to_epoch_ms(iso),
@@ -688,54 +679,54 @@ def generate_demo_payload(benchmarks_path: Path = DEFAULT_BENCHMARKS_PATH) -> di
 
     accounts: list[dict[str, Any]] = [
         {
-            "name": "Nifty 50 Index",
+            "name": "Equity Account",
             "type": "investment",
             "currency": "INR",
-            "rows": nifty_rows,
-            "analytics": compute_investment_analytics("Nifty 50 Index", nifty_rows, "INR"),
+            "rows": equity_rows,
+            "analytics": compute_investment_analytics("Equity Account", equity_rows, "INR"),
         },
         {
-            "name": "Flexi & Midcap MF",
+            "name": "Mutual Fund",
             "type": "investment",
             "currency": "INR",
-            "rows": flexi_rows,
-            "analytics": compute_investment_analytics("Flexi & Midcap MF", flexi_rows, "INR"),
+            "rows": mf_rows,
+            "analytics": compute_investment_analytics("Mutual Fund", mf_rows, "INR"),
         },
         {
-            "name": "US RSUs (Tech Co)",
+            "name": "US Stocks / RSUs",
             "type": "investment",
             "currency": "USD",
             "rows": rsu_rows,
-            "analytics": compute_investment_analytics("US RSUs (Tech Co)", rsu_rows, "USD"),
+            "analytics": compute_investment_analytics("US Stocks / RSUs", rsu_rows, "USD"),
         },
         {
-            "name": "EPF & PPF",
+            "name": "EPF / PPF",
             "type": "investment",
             "currency": "INR",
             "rows": epf_rows,
-            "analytics": compute_investment_analytics("EPF & PPF", epf_rows, "INR"),
+            "analytics": compute_investment_analytics("EPF / PPF", epf_rows, "INR"),
         },
         {
-            "name": "Gold (ETF / SGB)",
+            "name": "Gold",
             "type": "investment",
             "currency": "INR",
             "rows": gold_rows,
-            "analytics": compute_investment_analytics("Gold (ETF / SGB)", gold_rows, "INR"),
+            "analytics": compute_investment_analytics("Gold", gold_rows, "INR"),
         },
         {
-            "name": "Smallcap Swing",
+            "name": "Smallcap (Exited)",
             "type": "investment",
             "currency": "INR",
             "rows": sc_rows,
-            "analytics": compute_investment_analytics("Smallcap Swing", sc_rows, "INR"),
+            "analytics": compute_investment_analytics("Smallcap (Exited)", sc_rows, "INR"),
         },
         {
-            "name": "Emergency & Cash",
+            "name": "Cash Reserve",
             "type": "cash",
             "currency": "INR",
             "yield_pct": 6.5,
             "rows": cash_rows,
-            "analytics": compute_cash_analytics("Emergency & Cash", cash_rows, 6.5, "INR"),
+            "analytics": compute_cash_analytics("Cash Reserve", cash_rows, 6.5, "INR"),
         },
     ]
 
