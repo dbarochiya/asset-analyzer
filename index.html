@@ -9734,6 +9734,128 @@
       el.appendChild(addBtn);
     }
 
+    // ── Option 1: Actual month-by-month Cash Drag + consistent signed forward run-rate ──
+    function computeMonthlyCashDrag(cashAccounts, baseCur, fxMap, benchSeries, rfrOverride) {
+      const base = normalizeCurrency(baseCur) || getBaseCurrency();
+      const map = (fxMap && typeof fxMap === 'object') ? fxMap : FX_RATES;
+      const safeRate = Number.isFinite(Number(rfrOverride)) ? Number(rfrOverride) : (Number.isFinite(settingsRFR) ? settingsRFR : 7);
+      const benchMeta = _resolvePrimaryBenchMap(base, map, benchSeries);
+      const usable = (cashAccounts || []).filter(a => a && !a.analytics?.fx_missing);
+
+      let totalCash = 0;
+      let weightedYieldNum = 0;
+      let t12Safe = 0, t12Prim = 0, t12Months = 0, t12PrimMonths = 0, t12HasPrim = false;
+      let incSafe = 0, incPrim = 0, incMonths = 0, incPrimMonths = 0, incHasPrim = false;
+
+      usable.forEach(acc => {
+        const rawRows = (base === getBaseCurrency() && map === FX_RATES && acc.analytics)
+          ? getAccountBaseRows(acc)
+          : convertRowsToBaseCurrency(acc, base, map);
+        if (!rawRows.length || rawRows.some(r => r._fx_missing)) return;
+        const rows = [...rawRows].sort((x, y) => String(x.date || '').localeCompare(String(y.date || '')));
+        const yPct = Number(acc.yield_pct) || 0;
+        const lastRow = rows[rows.length - 1];
+        const endBal = Math.max(0, Number(lastRow.total_pv ?? lastRow.pv ?? lastRow.free_cash) || 0);
+        totalCash += endBal;
+        weightedYieldNum += endBal * yPct;
+
+        if (rows.length < 2) return;
+        const latestMs = new Date(lastRow.date).getTime();
+        if (!Number.isFinite(latestMs)) return;
+        const cutoff12m = latestMs - 366 * 86400000;
+
+        for (let i = 1; i < rows.length; i++) {
+          const prev = rows[i - 1];
+          const curr = rows[i];
+          const prevMs = new Date(prev.date).getTime();
+          const currMs = new Date(curr.date).getTime();
+          const dtDays = (currMs - prevMs) / 86400000;
+          if (!Number.isFinite(dtDays) || dtDays <= 0) continue;
+
+          const bal = Math.max(0, Number(prev.pv ?? prev.total_pv ?? prev.free_cash) || 0);
+          const cashEarned = bal * (Math.pow(1 + yPct / 100, dtDays / DAYS_PER_YEAR) - 1);
+          const safeEarned = bal * (Math.pow(1 + safeRate / 100, dtDays / DAYS_PER_YEAR) - 1);
+          const safeDrag = safeEarned - cashEarned;
+
+          const bStart = _lookupBenchValue(benchMeta, String(prev.date || '').slice(0, 7), base, map);
+          const bEnd = _lookupBenchValue(benchMeta, String(curr.date || '').slice(0, 7), base, map);
+          const primDrag = (bStart > 0 && bEnd > 0) ? (bal * (bEnd / bStart - 1) - cashEarned) : null;
+
+          incSafe += safeDrag;
+          incMonths++;
+          if (primDrag !== null) {
+            incPrim += primDrag;
+            incPrimMonths++;
+            incHasPrim = true;
+          }
+          if (prevMs >= cutoff12m) {
+            t12Safe += safeDrag;
+            t12Months++;
+            if (primDrag !== null) {
+              t12Prim += primDrag;
+              t12PrimMonths++;
+              t12HasPrim = true;
+            }
+          }
+        }
+      });
+
+      const weightedYield = totalCash > 0 ? weightedYieldNum / totalCash : 0;
+      const estSafeAnnual = totalCash * (safeRate - weightedYield) / 100;
+
+      let primaryCagrPct = null;
+      let primaryLabel = benchMeta.label || 'Index';
+      if (typeof DATA !== 'undefined' && DATA && Array.isArray(DATA.benchmarks) && DATA.benchmarks.length && base === getBaseCurrency() && !benchSeries) {
+        const primaryObj = getPrimaryBenchmark(DATA.benchmarks);
+        if (primaryObj && Number.isFinite(primaryObj.cagr_pct)) {
+          primaryCagrPct = primaryObj.cagr_pct;
+          primaryLabel = getBenchmarkKey(primaryObj.name);
+        }
+      }
+      if (primaryCagrPct === null && benchMeta.series) {
+        const sortedKeys = _getSortedSeriesKeys(benchMeta.series);
+        if (sortedKeys.length >= 2) {
+          const b0 = _lookupBenchValue(benchMeta, sortedKeys[0], base, map);
+          const b1 = _lookupBenchValue(benchMeta, sortedKeys[sortedKeys.length - 1], base, map);
+          const yrs = (new Date(`${sortedKeys[sortedKeys.length - 1]}-28`) - new Date(`${sortedKeys[0]}-28`)) / MS_PER_YEAR;
+          if (b0 > 0 && b1 > 0 && yrs > 0) primaryCagrPct = (Math.pow(b1 / b0, 1 / yrs) - 1) * 100;
+        }
+      }
+      const estPrimaryAnnual = primaryCagrPct !== null ? totalCash * (primaryCagrPct - weightedYield) / 100 : null;
+
+      return {
+        trailing12m: {
+          safeDrag: t12Months > 0 ? t12Safe : null,
+          primaryDrag: t12HasPrim ? t12Prim : null,
+          months: t12Months,
+          primaryMonths: t12PrimMonths
+        },
+        inception: {
+          safeDrag: incMonths > 0 ? incSafe : null,
+          primaryDrag: incHasPrim ? incPrim : null,
+          months: incMonths,
+          primaryMonths: incPrimMonths
+        },
+        forwardAnnual: {
+          estSafeAnnual,
+          estPrimaryAnnual,
+          totalCash,
+          weightedYield,
+          primaryLabel,
+          primaryCagrPct
+        }
+      };
+    }
+
+    function _fmtSignedCashDrag(val, curOverride) {
+      if (val === null || val === undefined || !Number.isFinite(val)) return { text: '—', cls: '' };
+      const rounded = Math.round(val);
+      if (rounded === 0) return { text: fmt(0, curOverride), cls: '' };
+      return rounded > 0
+        ? { text: '-' + fmt(Math.abs(val), curOverride), cls: 'negative' }
+        : { text: '+' + fmt(Math.abs(val), curOverride), cls: 'positive' };
+    }
+
     function buildCashReserveStrip(activeInv) {
       const strip = document.getElementById('cashReserveStrip');
       if (!strip) return;
@@ -9742,34 +9864,38 @@
         strip.innerHTML = '';
         return;
       }
-      const totalCash = cashAccounts.reduce((s, a) => s + (a.analytics?.final_total_pv || 0), 0);
-      const weightedYield = totalCash > 0
-        ? cashAccounts.reduce((s, a) => s + (a.analytics?.final_total_pv || 0) * (Number(a.yield_pct) || 0), 0) / totalCash
-        : 0;
+      const rfr = Number.isFinite(settingsRFR) ? settingsRFR : 7;
+      const drag = computeMonthlyCashDrag(cashAccounts, getBaseCurrency(), FX_RATES, null, rfr);
+      const totalCash = drag.forwardAnnual.totalCash;
+      const weightedYield = drag.forwardAnnual.weightedYield;
       const invPV = activeInv.filter(a => !a.analytics?.fx_missing).reduce((s, a) => s + (a.analytics?.final_total_pv || 0), 0);
       const netWorth = invPV + totalCash;
       const cashWeight = netWorth > 0 ? (totalCash / netWorth * 100) : 0;
-      const rfr = Number.isFinite(settingsRFR) ? settingsRFR : 7;
-      const fdOppCostAnnual = totalCash * Math.max(0, rfr - weightedYield) / 100;
+      const primaryLabel = drag.forwardAnnual.primaryLabel;
 
-      // Compare against primary benchmark for base currency
-      let primaryAnnualPct = null;
-      const primaryObj = getPrimaryBenchmark(DATA.benchmarks || []);
-      const primaryLabel = primaryObj ? getBenchmarkKey(primaryObj.name) : 'Index';
-      if (primaryObj && Number.isFinite(primaryObj.cagr_pct)) primaryAnnualPct = primaryObj.cagr_pct;
-      const primaryOppCostAnnual = primaryAnnualPct !== null ? totalCash * (primaryAnnualPct - weightedYield) / 100 : null;
+      const hasT12Safe = drag.trailing12m.months > 0 && drag.trailing12m.safeDrag !== null;
+      const hasT12Prim = drag.trailing12m.primaryMonths > 0 && drag.trailing12m.primaryDrag !== null;
+      const safeDisp = _fmtSignedCashDrag(hasT12Safe ? drag.trailing12m.safeDrag : drag.forwardAnnual.estSafeAnnual);
+      const primDisp = _fmtSignedCashDrag(hasT12Prim ? drag.trailing12m.primaryDrag : drag.forwardAnnual.estPrimaryAnnual);
+      const safeIncTxt = drag.inception.months > 0 ? _fmtSignedCashDrag(drag.inception.safeDrag).text : 'N/A';
+      const primIncTxt = drag.inception.primaryMonths > 0 ? _fmtSignedCashDrag(drag.inception.primaryDrag).text : 'N/A';
+      const safeFwdTxt = _fmtSignedCashDrag(drag.forwardAnnual.estSafeAnnual).text;
+      const primFwdTxt = drag.forwardAnnual.estPrimaryAnnual !== null ? _fmtSignedCashDrag(drag.forwardAnnual.estPrimaryAnnual).text : null;
+
+      const safeTitle = `Actual ${drag.trailing12m.months}m drag · Inception (${drag.inception.months}m): ${safeIncTxt} · Est. / yr (current balance): ${safeFwdTxt}`;
+      const primTitle = `Actual ${drag.trailing12m.primaryMonths}m drag · Inception (${drag.inception.primaryMonths}m): ${primIncTxt}${primFwdTxt !== null ? ` · Est. / yr (current balance): ${primFwdTxt}` : ''}`;
 
       strip.innerHTML = `
         <div class="cash-reserve-strip">
           <div>
-            <div style="font-size:12px;font-weight:700;color:var(--accent2);margin-bottom:2px;">💵 External Cash Reserve <span style="font-weight:500;color:var(--muted);font-size:11px;">(${cashAccounts.map(a => a.name).join(', ')} · excluded from NAV)</span></div>
-            <div style="font-size:11px;color:var(--muted);">Est. yield ${weightedYield.toFixed(1)}% p.a. · ${cashWeight.toFixed(1)}% of Total Net Worth</div>
+            <div style="font-size:12px;font-weight:700;color:var(--accent2);margin-bottom:2px;">💵 External Cash Reserve <span style="font-weight:500;color:var(--muted);font-size:11px;">(${cashAccounts.map(a => escHtml(a.name)).join(', ')} · excluded from NAV)</span></div>
+            <div style="font-size:11px;color:var(--muted);">Est. yield ${weightedYield.toFixed(1)}% p.a. · ${cashWeight.toFixed(1)}% of Total Net Worth · Forward est. / yr: <span class="${_fmtSignedCashDrag(drag.forwardAnnual.estSafeAnnual).cls}">${safeFwdTxt}</span> vs Safe${primFwdTxt !== null ? ` · <span class="${_fmtSignedCashDrag(drag.forwardAnnual.estPrimaryAnnual).cls}">${primFwdTxt}</span> vs ${escHtml(primaryLabel)}` : ''}</div>
           </div>
           <div class="cash-reserve-meta">
             <div><div class="cash-stat-label">Cash Balance</div><div class="cash-stat-val">${fmt(totalCash)}</div></div>
             <div><div class="cash-stat-label">Total Net Worth</div><div class="cash-stat-val" style="color:var(--accent2);">${fmt(netWorth)}</div></div>
-            <div><div class="cash-stat-label">vs Safe (${rfr}%) / yr</div><div class="cash-stat-val ${fdOppCostAnnual > 0 ? 'negative' : 'positive'}">${fdOppCostAnnual > 0 ? '-' : '+'}${fmt(Math.abs(fdOppCostAnnual))}</div></div>
-            ${primaryOppCostAnnual !== null ? `<div><div class="cash-stat-label">vs ${primaryLabel} (${primaryAnnualPct.toFixed(1)}%) / yr</div><div class="cash-stat-val ${primaryOppCostAnnual > 0 ? 'negative' : 'positive'}">${primaryOppCostAnnual > 0 ? '-' : '+'}${fmt(Math.abs(primaryOppCostAnnual))}</div></div>` : ''}
+            <div title="${escHtml(safeTitle)}"><div class="cash-stat-label">${hasT12Safe ? `Actual 12M vs Safe (${rfr}%)` : `Est. / yr vs Safe (${rfr}%)`}</div><div class="cash-stat-val ${safeDisp.cls}">${safeDisp.text}</div></div>
+            ${(hasT12Prim || drag.forwardAnnual.estPrimaryAnnual !== null) ? `<div title="${escHtml(primTitle)}"><div class="cash-stat-label">${hasT12Prim ? `Actual 12M vs ${escHtml(primaryLabel)}` : `Est. / yr vs ${escHtml(primaryLabel)}`}</div><div class="cash-stat-val ${primDisp.cls}">${primDisp.text}</div></div>` : ''}
           </div>
         </div>
       `;
@@ -11637,26 +11763,31 @@
         const bal = a.final_total_pv || 0;
         const yPct = Number(acc.yield_pct) || 0;
         const rfr = Number.isFinite(settingsRFR) ? settingsRFR : 7;
-        const fdDiff = bal * (rfr - yPct) / 100;
+        const drag = computeMonthlyCashDrag([acc], viewCur, FX_RATES, null, rfr);
+        const hasT12Safe = drag.trailing12m.months > 0 && drag.trailing12m.safeDrag !== null;
+        const hasT12Prim = drag.trailing12m.primaryMonths > 0 && drag.trailing12m.primaryDrag !== null;
+        const safeHero = _fmtSignedCashDrag(hasT12Safe ? drag.trailing12m.safeDrag : drag.forwardAnnual.estSafeAnnual, viewCur);
+        const primHero = _fmtSignedCashDrag(hasT12Prim ? drag.trailing12m.primaryDrag : drag.forwardAnnual.estPrimaryAnnual, viewCur);
+        const safeInc = drag.inception.months > 0 ? _fmtSignedCashDrag(drag.inception.safeDrag, viewCur).text : 'N/A';
+        const primInc = drag.inception.primaryMonths > 0 ? _fmtSignedCashDrag(drag.inception.primaryDrag, viewCur).text : 'N/A';
+        const safeFwd = _fmtSignedCashDrag(drag.forwardAnnual.estSafeAnnual, viewCur).text;
+        const primFwd = drag.forwardAnnual.estPrimaryAnnual !== null ? _fmtSignedCashDrag(drag.forwardAnnual.estPrimaryAnnual, viewCur).text : 'N/A';
         const baseBal = acc.analytics?.final_total_pv || 0;
         const invTotal = getInvestAccounts(DATA.accounts).filter(x => !x.analytics?.fx_missing).reduce((s, x) => s + (x.analytics?.final_total_pv || 0), 0);
         const allCash = getCashAccounts(DATA.accounts).filter(x => !x.analytics?.fx_missing).reduce((s, x) => s + (x.analytics?.final_total_pv || 0), 0);
         const nwShare = (!fxMissing && (invTotal + allCash) > 0) ? (baseBal / (invTotal + allCash) * 100).toFixed(1) : '0.0';
-        const primaryObj = getPrimaryBenchmark(DATA.benchmarks || []);
-        const primaryLbl = primaryObj ? getBenchmarkKey(primaryObj.name) : 'Index';
-        const primaryPct = primaryObj && Number.isFinite(primaryObj.cagr_pct) ? primaryObj.cagr_pct : null;
-        const primaryDiff = primaryPct !== null ? bal * (primaryPct - yPct) / 100 : null;
+        const primaryLbl = drag.forwardAnnual.primaryLabel;
 
         body.innerHTML = `
           ${fxBannerHtml}
           <div class="acc-hero-grid">
             <div class="card"><div class="card-label">Cash Balance (${viewCur})</div><div class="card-value" style="color:var(--accent2)">${fmt(bal, viewCur)}</div><div class="card-sub">${fxMissing ? 'FX missing' : `${nwShare}% of Net Worth`} · ${acc.rows.length} mo</div></div>
             <div class="card"><div class="card-label">Est. Yield (% p.a.)</div><div class="card-value" style="display:flex;align-items:center;gap:6px;"><input type="number" class="settings-input" style="width:74px;font-size:16px;" value="${yPct}" min="0" max="50" step="0.1" onchange="updateCashAccountYield(${i}, this.value)" /><span style="font-size:14px;color:var(--muted)">%</span></div><div class="card-sub">~${fmt(bal * yPct / 100, viewCur)} / yr earned</div></div>
-            <div class="card"><div class="card-label">Opp. Cost vs Safe (${rfr}%)</div><div class="card-value ${fdDiff > 0 ? 'negative' : 'positive'}">${fdDiff > 0 ? '-' : '+'}${fmt(Math.abs(fdDiff), viewCur)}</div><div class="card-sub">per year vs Safe Return Rate</div></div>
-            <div class="card"><div class="card-label">Opp. Cost vs ${primaryLbl}</div><div class="card-value ${primaryDiff !== null && primaryDiff > 0 ? 'negative' : 'neutral'}">${primaryDiff !== null ? `${primaryDiff > 0 ? '-' : '+'}${fmt(Math.abs(primaryDiff), viewCur)}` : '—'}</div><div class="card-sub">${primaryPct !== null ? `${primaryLbl} CAGR ${primaryPct.toFixed(1)}%` : 'Add investment data'}</div></div>
+            <div class="card"><div class="card-label">${hasT12Safe ? `vs Safe (${rfr}%) · 12M` : `vs Safe (${rfr}%) · Est./yr`}</div><div class="card-value ${safeHero.cls}">${safeHero.text}</div><div class="card-sub">Inception: ${safeInc} · Est./yr: ${safeFwd}</div></div>
+            <div class="card"><div class="card-label">${hasT12Prim ? `vs ${escHtml(primaryLbl)} · 12M` : `vs ${escHtml(primaryLbl)} · Est./yr`}</div><div class="card-value ${primHero.cls}">${primHero.text}</div><div class="card-sub">Inception: ${primInc} · Est./yr: ${primFwd}</div></div>
           </div>
-          ${hasRows ? `<div class="chart-card" style="margin-bottom:16px;"><div class="chart-title"><span class="chart-title-main">${acc.name} — Cash Balance History (${viewCur})</span><span class="acc-type-badge">Excluded from NAV</span></div><div class="acc-mini-chart-wrap"><canvas id="chartAccMini"></canvas></div></div>` : ''}
-          <div class="section-title" style="display:flex;justify-content:space-between;align-items:center;">${acc.name} &mdash; Monthly Balance History <span></span></div>
+          ${hasRows ? `<div class="chart-card" style="margin-bottom:16px;"><div class="chart-title"><span class="chart-title-main">${escHtml(acc.name)} — Cash Balance History (${viewCur})</span><span class="acc-type-badge">Excluded from NAV</span></div><div class="acc-mini-chart-wrap"><canvas id="chartAccMini"></canvas></div></div>` : ''}
+          <div class="section-title" style="display:flex;justify-content:space-between;align-items:center;">${escHtml(acc.name)} &mdash; Monthly Balance History <span></span></div>
           <div class="table-wrap">
             <div class="acc-edit-bar ${_accEditUnlocked ? 'unlocked' : ''}">
               <span>${_accEditUnlocked ? '✎ <strong>Edit Mode Active</strong> — changes save only when you click Save Changes.' : '🔒 <strong>Read-Only View</strong> — unlocks only when you choose Edit Data.'}</span>
@@ -12784,6 +12915,11 @@
       const pAlpha = (pRes && pRes.portXirr !== null && pRes.bmarkXirr !== null) ? (pRes.portXirr - pRes.bmarkXirr) : null;
       const fdAlpha = (fdRes && fdRes.portXirr !== null && fdRes.bmarkXirr !== null) ? (fdRes.portXirr - fdRes.bmarkXirr) : null;
 
+      const cashDragInfo = cashAccounts.length ? computeMonthlyCashDrag(cashAccounts, getBaseCurrency(), FX_RATES, null, rfr) : null;
+      const cashDragLine = (cashDragInfo && cashDragInfo.trailing12m.months > 0)
+        ? ` 12M drag vs Safe: <strong class="${_fmtSignedCashDrag(cashDragInfo.trailing12m.safeDrag).cls}">${_fmtSignedCashDrag(cashDragInfo.trailing12m.safeDrag).text}</strong>${cashDragInfo.trailing12m.primaryMonths > 0 ? ` · vs ${escHtml(cashDragInfo.forwardAnnual.primaryLabel)}: <strong class="${_fmtSignedCashDrag(cashDragInfo.trailing12m.primaryDrag).cls}">${_fmtSignedCashDrag(cashDragInfo.trailing12m.primaryDrag).text}</strong>` : ''}.`
+        : '';
+
       sigEl.innerHTML = `
         <div class="insight-signal-card ${timingGap >= 2 ? 'tone-good' : (timingGap <= -2 ? 'tone-warn' : '')}">
           <div class="insight-signal-kicker">Timing Alpha (XIRR vs NAV CAGR)</div>
@@ -12798,7 +12934,7 @@
         <div class="insight-signal-card ${topWeight > 65 || idlePct > 25 ? 'tone-warn' : 'tone-good'}">
           <div class="insight-signal-kicker">Cash Drag &amp; Concentration</div>
           <div class="insight-signal-title">${escHtml(topAcc.name)}: ${topWeight.toFixed(0)}% weight · ${idlePct.toFixed(1)}% cash</div>
-          <div class="insight-signal-body">Broker free cash: <strong>${fmt(brokerCash)}</strong>${extCash > 0 ? ` + External Cash Reserve: <strong>${fmt(extCash)}</strong>` : ''}. ${topWeight > 65 && invAccounts.length > 1 ? `High concentration in ${escHtml(topAcc.name)} (>65%).` : 'Account concentration looks balanced.'}</div>
+          <div class="insight-signal-body">Broker free cash: <strong>${fmt(brokerCash)}</strong>${extCash > 0 ? ` + External Cash Reserve: <strong>${fmt(extCash)}</strong>` : ''}.${cashDragLine} ${topWeight > 65 && invAccounts.length > 1 ? `High concentration in ${escHtml(topAcc.name)} (>65%).` : 'Account concentration looks balanced.'}</div>
         </div>
         <div class="insight-signal-card ${pAlpha !== null && pAlpha >= 0 ? 'tone-good' : (pAlpha !== null ? 'tone-warn' : '')}">
           <div class="insight-signal-kicker">Benchmark Verdict (Identical Cashflows)</div>
