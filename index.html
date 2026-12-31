@@ -172,6 +172,14 @@
       padding: 18px 22px
     }
 
+    .tab-bar-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
     .tabs {
       display: inline-flex;
       gap: 4px;
@@ -179,8 +187,83 @@
       border-radius: 999px;
       background: var(--bg2);
       border: 1px solid var(--border);
-      margin-bottom: 18px;
+      margin-bottom: 0;
       flex-wrap: wrap
+    }
+
+    .params-pill-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-left: auto;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg2);
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+      font-family: inherit;
+      font-variant-numeric: tabular-nums;
+      cursor: pointer;
+      white-space: nowrap;
+      flex: 0 0 auto;
+      transition: all .16s ease;
+    }
+
+    .params-pill-btn:hover {
+      color: var(--text);
+      border-color: rgba(129, 140, 248, .45);
+      background: rgba(99, 102, 241, .1);
+    }
+
+    .params-pill-btn.is-open {
+      color: #c7d2fe;
+      border-color: rgba(129, 140, 248, .55);
+      background: rgba(99, 102, 241, .18);
+    }
+
+    .params-caret {
+      font-size: 10px;
+      transition: transform .15s ease;
+    }
+
+    .params-pill-btn.is-open .params-caret {
+      transform: rotate(180deg);
+    }
+
+    .params-pill-compact { display: none; }
+
+    #settingsBar[hidden] {
+      display: none !important;
+    }
+
+    .params-close-btn {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      border-radius: 8px;
+      width: 26px;
+      height: 26px;
+      line-height: 1;
+      font-size: 12px;
+      cursor: pointer;
+      flex: 0 0 auto;
+      transition: all .15s;
+    }
+
+    .params-close-btn:hover {
+      color: var(--text);
+      border-color: var(--border-strong);
+      background: rgba(148, 163, 184, .1);
+    }
+
+    @media(max-width:540px) {
+      .tab-bar-row { gap: 6px; margin-bottom: 12px; }
+      .tab-bar-row .tabs { flex: 1 1 auto; min-width: 0; margin-bottom: 0; }
+      .params-pill-full { display: none; }
+      .params-pill-compact { display: inline; }
+      .params-pill-btn { padding: 7px 9px; font-size: 11.5px; gap: 4px; }
     }
 
     .tab-btn {
@@ -2001,7 +2084,7 @@
         flex-wrap: nowrap;
         scrollbar-width: none;
         -webkit-overflow-scrolling: touch;
-        margin-bottom: 12px;
+        margin-bottom: 0;
       }
 
       .tabs::-webkit-scrollbar {
@@ -5046,16 +5129,24 @@
 
   <div class="container">
 
-    <!-- TABS -->
-    <div class="tabs" id="tabBar">
+    <!-- TABS + COMPACT PARAMETERS PILL -->
+    <div class="tab-bar-row">
+      <div class="tabs" id="tabBar">
       <button class="tab-btn active" data-tab="overview" onclick="switchTab('overview')">Overview</button>
       <button class="tab-btn" data-tab="accounts" onclick="switchTab('accounts')"><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" style="margin-right:5px;"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>Accounts &amp; Data</button>
       <button class="tab-btn" data-tab="taxes" onclick="switchTab('taxes')"><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" style="margin-right:5px;"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1z"/><path d="M8 7h8M8 11h8M8 15h5"/></svg>Taxes</button>
       <button class="tab-btn" data-tab="insights" onclick="switchTab('insights')"><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" style="margin-right:5px;"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7c.7.6 1 1.4 1 2.3h6c0-.9.3-1.7 1-2.3A7 7 0 0 0 12 2z"/></svg>Insights</button>
     </div>
+      <button type="button" id="btnToggleParams" class="params-pill-btn" onclick="toggleSettingsDrawer()" aria-expanded="false" aria-controls="settingsBar" title="Parameters: Safe Return Rate, Inflation Rate &amp; Currency">
+        <svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:0;"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.77 1.02 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        <span class="params-pill-full" id="paramsPillFull">7% · 0% · INR</span>
+        <span class="params-pill-compact" id="paramsPillCompact">INR</span>
+        <span class="params-caret" aria-hidden="true">▾</span>
+      </button>
+    </div>
 
-    <!-- GLOBAL PARAMETERS BAR -->
-    <div class="settings-bar" id="settingsBar">
+    <!-- GLOBAL PARAMETERS BAR (collapsed by default behind Parameters pill) -->
+    <div class="settings-bar" id="settingsBar" hidden>
       <span class="settings-bar-label" style="display:inline-flex;align-items:center;gap:5px;"><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:0;"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.77 1.02 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>Parameters</span>
       <div class="settings-group">
         <span class="settings-bar-label" style="text-transform:none;letter-spacing:0">Safe Return Rate</span>
@@ -5084,6 +5175,7 @@
         </select>
       </div>
       <span class="settings-hint" style="font-size:10px;color:var(--muted);margin-left:auto">Changes apply instantly to KPIs, Sharpe ratio &amp; Taxes</span>
+      <button type="button" id="btnCloseParams" class="params-close-btn" onclick="closeSettingsDrawer()" aria-label="Close parameters" title="Close">✕</button>
     </div>
 
     <!-- OVERVIEW -->
@@ -6102,6 +6194,7 @@
       if (sharePdfHint) sharePdfHint.textContent = `Mask ${sym} Values`;
       if (typeof renderLearnCards === 'function') renderLearnCards();
       if (typeof syncDemoBannerUI === 'function') syncDemoBannerUI();
+      if (typeof syncParamsPillLabel === 'function') syncParamsPillLabel();
       syncGlobalMaskUI();
     }
 
@@ -7589,8 +7682,39 @@
       applyCurrencyLabels();
       if (!_currencyUserTouchedBenchmarks) applyDefaultBenchmarksForCurrency(getBaseCurrency());
     }
+    function syncParamsPillLabel() {
+      const rfr = Number.isFinite(settingsRFR) ? settingsRFR : 7;
+      const infl = Number.isFinite(settingsInflation) ? settingsInflation : 0;
+      const cur = getBaseCurrency();
+      const fmtRate = v => Number.isInteger(v) ? String(v) : String(Math.round(v * 100) / 100);
+      const fullEl = document.getElementById('paramsPillFull');
+      const compEl = document.getElementById('paramsPillCompact');
+      const btn = document.getElementById('btnToggleParams');
+      const fullTxt = `${fmtRate(rfr)}% · ${fmtRate(infl)}% · ${cur}`;
+      if (fullEl) fullEl.textContent = fullTxt;
+      if (compEl) compEl.textContent = cur;
+      if (btn) btn.title = `Parameters — Safe Rate ${fmtRate(rfr)}%, Inflation ${fmtRate(infl)}%, Currency ${cur}`;
+    }
+
+    function toggleSettingsDrawer(forceOpen) {
+      const bar = document.getElementById('settingsBar');
+      const btn = document.getElementById('btnToggleParams');
+      if (!bar) return;
+      const nextOpen = typeof forceOpen === 'boolean' ? forceOpen : bar.hidden;
+      bar.hidden = !nextOpen;
+      if (btn) {
+        btn.classList.toggle('is-open', nextOpen);
+        btn.setAttribute('aria-expanded', nextOpen ? 'true' : 'false');
+      }
+    }
+
+    function closeSettingsDrawer() {
+      toggleSettingsDrawer(false);
+    }
+
     function persistSettings() {
       localStorage.setItem('portfolio_settings', JSON.stringify({ rfr: settingsRFR, inflation: settingsInflation, currency: getBaseCurrency() }));
+      syncParamsPillLabel();
     }
     function onSettingChange() {
       const rfrVal = parseFloat(document.getElementById('inputRFR').value);
@@ -12872,6 +12996,17 @@
       if (wrap && !wrap.contains(e.target)) closeNavMenu();
       const pfWrap = document.getElementById('portfolioMenuWrap');
       if (pfWrap && !pfWrap.contains(e.target)) closePortfolioMenu();
+      const paramsBar = document.getElementById('settingsBar');
+      const paramsBtn = document.getElementById('btnToggleParams');
+      if (paramsBar && !paramsBar.hidden && !paramsBar.contains(e.target) && (!paramsBtn || !paramsBtn.contains(e.target))) {
+        closeSettingsDrawer();
+      }
+    });
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') {
+        const paramsBar = document.getElementById('settingsBar');
+        if (paramsBar && !paramsBar.hidden) closeSettingsDrawer();
+      }
     });
 
     let _deferredInstallPrompt = null;
