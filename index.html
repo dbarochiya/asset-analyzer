@@ -3815,12 +3815,16 @@
 
     /* ── PLAIN-ENGLISH LEARN CARDS (P1.7) ── */
     .learn-drawer {
-      margin: 6px 0 22px;
+      display: none;
+      margin: 6px 0 18px;
       border-radius: var(--r-md);
-      border: 1px solid var(--border);
-      background: rgba(15, 23, 42, .42);
+      border: 1px solid rgba(129, 140, 248, .28);
+      background: rgba(15, 23, 42, .68);
       overflow: hidden;
+      scroll-margin-top: 126px;
     }
+
+    .learn-drawer[open] { display: block; }
 
     .learn-pill-summary {
       list-style: none;
@@ -3940,17 +3944,36 @@
       .demo-banner-actions { width: 100%; }
     }
 
-    /* ── INSIGHTS SUB-NAVIGATOR ── */
+    /* ── INSIGHTS STICKY JUMP NAVIGATOR ── */
     .insights-subnav {
+      position: sticky;
+      top: 64px;
+      z-index: 40;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      padding: 5px;
+      padding: 6px;
       margin-bottom: 16px;
       border-radius: 12px;
-      background: var(--bg3);
-      border: 1px solid var(--border);
+      background: rgba(11, 17, 32, .92);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(148, 163, 184, .18);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, .28);
+    }
+
+    .insights-section {
+      scroll-margin-top: 126px;
+      padding-top: 26px;
+      margin-top: 26px;
+      border-top: 1px solid rgba(148, 163, 184, .12);
+    }
+
+    .insights-section.is-first {
+      padding-top: 0;
+      margin-top: 0;
+      border-top: none;
     }
 
     .insights-subnav-pills {
@@ -4012,7 +4035,7 @@
       display: flex;
       flex-wrap: wrap;
       gap: 8px;
-      margin: -6px 0 16px;
+      margin: -4px 0 4px;
     }
 
     .attention-chip {
@@ -5323,15 +5346,15 @@
       <div id="accLedgerBody"></div>
     </div>
 
-    <!-- INSIGHTS -->
+    <!-- INSIGHTS (single scrollable page + sticky jump-anchor nav & scroll-spy) -->
     <div id="content-insights" style="display:none">
-      <div class="insights-subnav" id="insightsSubNav" role="tablist" aria-label="Insights views">
+      <div class="insights-subnav" id="insightsSubNav" role="navigation" aria-label="Insights sections">
         <div class="insights-subnav-pills">
-          <button type="button" class="insights-nav-btn active" data-iview="summary" onclick="setInsightsView('summary')">Summary</button>
-          <button type="button" class="insights-nav-btn" data-iview="advisor" onclick="setInsightsView('advisor')">Advisor</button>
-          <button type="button" class="insights-nav-btn" data-iview="momentum" onclick="setInsightsView('momentum')">Momentum</button>
-          <button type="button" class="insights-nav-btn" data-iview="correlation" onclick="setInsightsView('correlation')">Correlation</button>
-          <button type="button" class="insights-nav-btn" data-iview="scorecards" onclick="setInsightsView('scorecards')">Scorecards</button>
+          <button type="button" class="insights-nav-btn active" data-iview="summary" onclick="scrollToInsightsSection('summary')">Diagnostics</button>
+          <button type="button" class="insights-nav-btn" data-iview="advisor" onclick="scrollToInsightsSection('advisor')">Advisor</button>
+          <button type="button" class="insights-nav-btn" data-iview="momentum" onclick="scrollToInsightsSection('momentum')">Momentum</button>
+          <button type="button" class="insights-nav-btn" data-iview="correlation" onclick="scrollToInsightsSection('correlation')">Correlation</button>
+          <button type="button" class="insights-nav-btn" data-iview="scorecards" onclick="scrollToInsightsSection('scorecards')">Scorecards</button>
         </div>
         <button type="button" class="insights-learn-btn" id="btnInsightsLearnToggle" onclick="toggleInsightsLearnDrawer()">Learn (5)</button>
       </div>
@@ -5344,46 +5367,45 @@
         <div class="learn-grid" id="learnCardsGrid"></div>
       </details>
 
-      <!-- Sub-tab 1: Summary (default calm landing view) -->
-      <div id="insightsPane-summary">
+      <!-- Section 1: Portfolio Diagnostics -->
+      <section id="insightsPane-summary" class="insights-section is-first">
         <div class="section-title">Portfolio Diagnostics <span style="font-size:10px;text-transform:none;letter-spacing:0;flex:none;">Full investment portfolio</span><span></span></div>
         <div class="insight-signals-grid" id="insightSignalsGrid"></div>
         <div id="insightsAttentionStrip" class="insights-attention-strip"></div>
-        <div id="insightsJumpGrid" class="insights-jump-grid"></div>
-      </div>
+      </section>
 
-      <!-- Sub-tab 2: Advisor + What-If Simulator -->
-      <div id="insightsPane-advisor" style="display:none;">
+      <!-- Section 2: Capital Allocation Advisor + What-If Simulator -->
+      <section id="insightsPane-advisor" class="insights-section">
         <div class="section-title">Capital Allocation Advisor <span style="font-size:10px;text-transform:none;letter-spacing:0;flex:none;">Where to invest next &middot; Watch / Trim / Drop</span><span></span></div>
         <div id="advisorNextBar"></div>
         <div class="advisor-grid" id="advisorCardsGrid"></div>
         <div id="whatIfAdvisorWrap"></div>
-        <div class="tax-section-note" style="margin:0 0 18px;">&#9432; Rule-based signal using pure time-weighted NAV CAGR, Sharpe vs Safe Rate, portfolio weight, drawdown &amp; correlation (&ge;6m history required). Informational only — check exit loads &amp; STCG/LTCG taxes before selling.</div>
-      </div>
+        <div class="tax-section-note" style="margin:0;">&#9432; Rule-based signal using pure time-weighted NAV CAGR, Sharpe vs Safe Rate, portfolio weight, drawdown &amp; correlation (&ge;6m history required). Informational only — check exit loads &amp; STCG/LTCG taxes before selling.</div>
+      </section>
 
-      <!-- Sub-tab 3: Momentum (Rolling 12M vs Inception) -->
-      <div id="insightsPane-momentum" style="display:none;">
+      <!-- Section 3: Rolling 12M vs Inception (Regime Shift) -->
+      <section id="insightsPane-momentum" class="insights-section">
         <div id="regimeShiftSection">
           <div class="section-title">Rolling 12M vs Inception <span style="font-size:10px;text-transform:none;letter-spacing:0;flex:none;">Regime shift check (&ge;12m active liquid accounts)</span><span></span></div>
           <div class="insights-filter-bar" id="regimeFilterBar"></div>
-          <div class="regime-list" id="regimeShiftList"></div>
+          <div class="regime-list" id="regimeShiftList" style="margin-bottom:0;"></div>
         </div>
-      </div>
+      </section>
 
-      <!-- Sub-tab 4: Correlation -->
-      <div id="insightsPane-correlation" style="display:none;">
-        <div id="correlationSection" style="margin-bottom:20px;">
+      <!-- Section 4: Pure-NAV Correlation Matrix -->
+      <section id="insightsPane-correlation" class="insights-section">
+        <div id="correlationSection">
           <div class="section-title">Diversification &amp; Correlation <span style="font-size:10px;text-transform:none;letter-spacing:0;flex:none;">Pure NAV returns (ex-cashflows)</span><span></span></div>
           <div class="corr-wrap" id="corrWrap"></div>
         </div>
-      </div>
+      </section>
 
-      <!-- Sub-tab 5: Upgraded Sortable Scorecards -->
-      <div id="insightsPane-scorecards" style="display:none;">
+      <!-- Section 5: Upgraded Sortable Account Scorecards -->
+      <section id="insightsPane-scorecards" class="insights-section" style="padding-bottom:12px;">
         <div class="section-title">Account Scorecards <span style="font-size:10px;text-transform:none;letter-spacing:0;flex:none;">Side-by-side risk &amp; return comparison</span><span></span></div>
         <div class="insights-filter-bar" id="scorecardSortBar"></div>
         <div id="insightScorecards"></div>
-      </div>
+      </section>
     </div>
 
   </div>
@@ -12269,8 +12291,11 @@
       };
     }
 
-    // ── Insights Sub-Navigator State & Controls ──
+    // ── Insights Sticky Jump-Anchor Nav & Scroll-Spy ──
+    const _INSIGHTS_SECTIONS = ['summary', 'advisor', 'momentum', 'correlation', 'scorecards'];
     let _insightsView = 'summary';
+    let _insightsSpyLockUntil = 0;
+    let _insightsSpyRaf = null;
     let _regimeFilter = 'all';
     let _scorecardSort = 'sharpe';
     let _lastRegimeData = null;
@@ -12287,18 +12312,69 @@
       if (!dr) return;
       dr.open = !dr.open;
       syncInsightsLearnBtn();
+      if (dr.open && typeof dr.scrollIntoView === 'function') {
+        dr.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
     }
 
-    function setInsightsView(view) {
-      const valid = ['summary', 'advisor', 'momentum', 'correlation', 'scorecards'];
-      _insightsView = valid.includes(view) ? view : 'summary';
+    function _setActiveInsightsNavPill(view) {
+      _insightsView = _INSIGHTS_SECTIONS.includes(view) ? view : 'summary';
       document.querySelectorAll('#insightsSubNav .insights-nav-btn').forEach(b => {
         b.classList.toggle('active', b.dataset.iview === _insightsView);
       });
-      valid.forEach(v => {
+    }
+
+    function scrollToInsightsSection(view) {
+      const targetKey = _INSIGHTS_SECTIONS.includes(view) ? view : 'summary';
+      _setActiveInsightsNavPill(targetKey);
+      _insightsSpyLockUntil = Date.now() + 650;
+      const el = document.getElementById(`insightsPane-${targetKey}`);
+      if (el && typeof el.scrollIntoView === 'function') {
+        el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }
+
+    function setInsightsView(view) {
+      const targetKey = _INSIGHTS_SECTIONS.includes(view) ? view : 'summary';
+      _setActiveInsightsNavPill(targetKey);
+      _INSIGHTS_SECTIONS.forEach(v => {
         const pane = document.getElementById(`insightsPane-${v}`);
-        if (pane) pane.style.display = (v === _insightsView) ? '' : 'none';
+        if (pane) pane.style.display = '';
       });
+    }
+
+    function updateInsightsScrollSpy() {
+      const root = document.getElementById('content-insights');
+      if (!root || root.style.display === 'none') return;
+      if (Date.now() < _insightsSpyLockUntil) return;
+      let activeKey = 'summary';
+      const winH = (typeof window !== 'undefined' && window.innerHeight) ? window.innerHeight : 900;
+      const docH = (typeof document !== 'undefined' && document.documentElement) ? document.documentElement.scrollHeight : 0;
+      const scrollY = (typeof window !== 'undefined' && window.scrollY) ? window.scrollY : 0;
+      if (docH > 0 && scrollY > 0 && (winH + scrollY) >= (docH - 40)) {
+        activeKey = 'scorecards';
+      } else {
+        for (const key of _INSIGHTS_SECTIONS) {
+          const el = document.getElementById(`insightsPane-${key}`);
+          if (!el || typeof el.getBoundingClientRect !== 'function') continue;
+          if (el.getBoundingClientRect().top <= 170) activeKey = key;
+        }
+      }
+      _setActiveInsightsNavPill(activeKey);
+    }
+
+    if (typeof window !== 'undefined' && window.addEventListener) {
+      window.addEventListener('scroll', () => {
+        if (typeof requestAnimationFrame === 'function') {
+          if (_insightsSpyRaf) return;
+          _insightsSpyRaf = requestAnimationFrame(() => {
+            _insightsSpyRaf = null;
+            updateInsightsScrollSpy();
+          });
+        } else {
+          updateInsightsScrollSpy();
+        }
+      }, { passive: true });
     }
 
     function setRegimeFilter(filter) {
@@ -12641,47 +12717,26 @@
       });
       _renderScorecardsFromCache();
 
-      // Summary Attention Strip & Quick-Jump Action Row
+      // Diagnostics Attention Strip (calm jump pills — sticky nav handles section navigation)
       const attEl = document.getElementById('insightsAttentionStrip');
-      const jumpEl = document.getElementById('insightsJumpGrid');
       const mixedFxCount = invAccounts.filter(a => isMixedCurrencyAccount(a, getBaseCurrency())).length;
       const illiqCount = invAccounts.filter(a => a.analytics?.is_illiquid).length;
       if (attEl) {
         const chips = [];
         if (regimeRes.cooling.length) {
-          chips.push(`<button type="button" class="attention-chip warn" onclick="setInsightsView('momentum');setRegimeFilter('cooling')">⚠ ${regimeRes.cooling.length} cooling vs inception → Momentum</button>`);
+          chips.push(`<button type="button" class="attention-chip warn" onclick="setRegimeFilter('cooling');scrollToInsightsSection('momentum')">⚠ ${regimeRes.cooling.length} cooling vs inception → Momentum</button>`);
         }
         if (advice.addList.length) {
           const idleSuffix = advice.deployableCash > 0 ? ` · ${fmtCompact(advice.deployableCash)} idle cash` : '';
-          chips.push(`<button type="button" class="attention-chip good" onclick="setInsightsView('advisor')">↗ ${advice.addList.length} ADD pick${advice.addList.length === 1 ? '' : 's'}${idleSuffix} → Advisor</button>`);
+          chips.push(`<button type="button" class="attention-chip good" onclick="scrollToInsightsSection('advisor')">↗ ${advice.addList.length} ADD pick${advice.addList.length === 1 ? '' : 's'}${idleSuffix} → Advisor</button>`);
         }
         if (mixedFxCount || illiqCount) {
           const parts = [];
           if (mixedFxCount) parts.push(`${mixedFxCount} mixed-FX`);
           if (illiqCount) parts.push(`${illiqCount} illiquid`);
-          chips.push(`<button type="button" class="attention-chip muted" onclick="setInsightsView('scorecards')">ⓘ ${parts.join(' · ')} → Scorecards</button>`);
+          chips.push(`<button type="button" class="attention-chip muted" onclick="scrollToInsightsSection('scorecards')">ⓘ ${parts.join(' · ')} → Scorecards</button>`);
         }
         attEl.innerHTML = chips.join('');
-      }
-      if (jumpEl) {
-        const corrElig = invAccounts.filter(a => !a.analytics?.is_illiquid && !a.analytics?.fx_missing).length;
-        jumpEl.innerHTML = `
-          <button type="button" class="insights-jump-card" onclick="setInsightsView('advisor')">
-            <div class="insights-jump-title">Advisor &amp; Simulator <span>→</span></div>
-            <div class="insights-jump-meta">${advice.addList.length ? `${advice.addList.length} ADD picks · 100% split` : 'View hold/trim guidance'}</div>
-          </button>
-          <button type="button" class="insights-jump-card" onclick="setInsightsView('momentum')">
-            <div class="insights-jump-title">Momentum Check <span>→</span></div>
-            <div class="insights-jump-meta">${regimeRes.cooling.length} cooling · ${regimeRes.recovering.length} recovering · ${regimeRes.steady.length} steady</div>
-          </button>
-          <button type="button" class="insights-jump-card" onclick="setInsightsView('correlation')">
-            <div class="insights-jump-title">Correlation Matrix <span>→</span></div>
-            <div class="insights-jump-meta">Pure-NAV Pearson r across ${corrElig} liquid account${corrElig === 1 ? '' : 's'}</div>
-          </button>
-          <button type="button" class="insights-jump-card" onclick="setInsightsView('scorecards')">
-            <div class="insights-jump-title">Account Scorecards <span>→</span></div>
-            <div class="insights-jump-meta">Sortable risk &amp; return table (${invAccounts.length} accounts)</div>
-          </button>`;
       }
 
       renderLearnCards();
