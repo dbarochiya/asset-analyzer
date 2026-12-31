@@ -8976,15 +8976,42 @@
       return hasBalance && !hasInvOrPv;
     }
 
-    function _parseImportNumber(raw) {
-      if (raw === null || raw === undefined) return 0;
-      if (typeof raw === 'number') return Number.isFinite(raw) ? raw : 0;
-      let s = String(raw).trim();
-      if (!s || s === '—' || s === '-' || s === 'N/A' || s === 'n/a') return 0;
-      // Strip common currency symbols, spaces, and thousands commas
-      s = s.replace(/^[₹$€£]|^(?:S\$|C\$|A\$|INR|USD|EUR|GBP|SGD|CAD|AUD)\s*/gi, '').replace(/[,\s]/g, '');
+    function _parseImportNumber(raw, opts = {}) {
+      const strict = Boolean(opts && opts.strict);
+      const fallback = strict ? NaN : 0;
+      if (raw === null || raw === undefined) return fallback;
+      if (typeof raw === 'number') return Number.isFinite(raw) ? (raw === 0 ? 0 : raw) : fallback;
+      let s = String(raw).trim().replace(/\u2212/g, '-');
+      if (!s || s === '—' || s === '-' || /^n\/a$/i.test(s)) return fallback;
+      // Multi-char currency prefixes MUST precede single-char symbols
+      const curRe = /^(?:S\$|C\$|A\$|INR|USD|EUR|GBP|SGD|CAD|AUD|[₹$€£])\s*/i;
+      // Handle currency before accounting parens, e.g. "$(5,000)" or "₹(1,00,000)"
+      let leadCur = false;
+      if (curRe.test(s)) { s = s.replace(curRe, ''); leadCur = true; }
+      let parenNeg = false;
+      const pm = s.match(/^\((.+)\)$/);
+      if (pm) { parenNeg = true; s = pm[1].trim(); }
+      let sign = 1;
+      let sawSign = false;
+      if (/^[+-]/.test(s)) {
+        if (parenNeg) return fallback;
+        sign = s[0] === '-' ? -1 : 1;
+        sawSign = true;
+        s = s.slice(1).trim();
+      }
+      if (!leadCur || parenNeg) s = s.replace(curRe, '');
+      if (/^[+-]/.test(s)) {
+        if (sawSign || parenNeg) return fallback;
+        sign = s[0] === '-' ? -1 : 1;
+        sawSign = true;
+        s = s.slice(1).trim();
+      }
+      s = s.replace(/[,_\s]/g, '');
+      if (!/^(?:\d+\.?\d*|\.\d+)$/.test(s)) return fallback;
       const n = Number(s);
-      return Number.isFinite(n) ? n : 0;
+      if (!Number.isFinite(n)) return fallback;
+      const signed = parenNeg ? -Math.abs(n) : (sign * n);
+      return signed === 0 ? 0 : signed;
     }
 
     function _cleanImportHeader(k) {
@@ -9245,7 +9272,7 @@
         if (r[1] === '' || r[1] === null || r[1] === undefined) return;
         const rawAmt = typeof r[1] === 'string' ? r[1].trim() : r[1];
         if (rawAmt === '') return;
-        const amt = _parseImportNumber(rawAmt);
+        const amt = _parseImportNumber(rawAmt, { strict: true });
         if (Number.isFinite(amt) && amt >= 0) out[yr] = amt;
       });
       return Object.keys(out).length ? out : null;
