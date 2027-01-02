@@ -482,6 +482,91 @@
         grid-template-columns: repeat(2, minmax(0, 1fr));
       }
     }
+    /* OVERVIEW 3-PART SINGLE-VIEW BENTO */
+    .kpi-grid.is-three-part {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr 0.95fr;
+      gap: 14px;
+      margin-bottom: 16px;
+      align-items: stretch;
+    }
+    .kpi-grid.is-three-part.is-two-part {
+      grid-template-columns: 1.35fr 1fr;
+    }
+    .kpi-group-panel {
+      background: linear-gradient(145deg, rgba(15, 23, 42, .94), rgba(30, 41, 59, .55));
+      border: 1px solid rgba(129, 140, 248, .24);
+      border-radius: var(--radius);
+      padding: 15px 17px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+      min-width: 0;
+    }
+    .kpi-group-panel.is-portfolio { border-color: rgba(129, 140, 248, .36); }
+    .kpi-group-tag {
+      font-size: 9.5px;
+      font-weight: 800;
+      letter-spacing: .09em;
+      text-transform: uppercase;
+      color: #a5b4fc;
+    }
+    .kpi-group-hero-val {
+      font-size: 30px;
+      font-weight: 800;
+      letter-spacing: -.03em;
+      line-height: 1.08;
+      font-variant-numeric: tabular-nums;
+      color: #f8fafc;
+    }
+    .kpi-group-sub { font-size: 11.5px; color: var(--muted); font-variant-numeric: tabular-nums; margin-top: 2px; }
+    .kpi-group-divider { height: 1px; background: rgba(148, 163, 184, .14); margin: 2px 0; }
+    .kpi-mini-trio {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .kpi-mini-stat-label { font-size: 10px; color: var(--muted); font-weight: 600; white-space: nowrap; }
+    .kpi-mini-stat-val { font-size: 15px; font-weight: 800; font-variant-numeric: tabular-nums; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .kpi-perf-split { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; align-items: start; }
+    .kpi-perf-big { font-size: 26px; font-weight: 800; letter-spacing: -.025em; font-variant-numeric: tabular-nums; line-height: 1.1; }
+    .kpi-cf-stack { display: flex; flex-direction: column; gap: 8px; flex: 1; justify-content: center; }
+    .kpi-cf-item {
+      background: rgba(15, 23, 42, .62);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 11px;
+      cursor: pointer;
+      transition: border-color .15s, transform .15s;
+      min-width: 0;
+    }
+    .kpi-cf-item:hover { border-color: rgba(129, 140, 248, .55); transform: translateY(-1px); }
+    .kpi-cf-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 2px; }
+    .kpi-cf-val { font-size: 16.5px; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1.15; }
+    .kpi-cf-sub { font-size: 10.5px; color: var(--muted); font-variant-numeric: tabular-nums; line-height: 1.3; }
+    .fire-journey-cta {
+      min-height: 44px;
+      padding: 10px 20px;
+      font-size: 13.5px;
+      font-weight: 700;
+      box-shadow: 0 4px 16px rgba(99, 102, 241, .35);
+    }
+    #fireFineTunePanel[hidden] { display: none !important; }
+    @media(max-width:1100px) {
+      .kpi-grid.is-three-part, .kpi-grid.is-three-part.is-two-part { grid-template-columns: 1fr 1fr; }
+      .kpi-group-panel.is-cashfire { grid-column: span 2; }
+      .kpi-group-panel.is-cashfire .kpi-cf-stack { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media(max-width:640px) {
+      .kpi-grid.is-three-part, .kpi-grid.is-three-part.is-two-part { grid-template-columns: 1fr; gap: 10px; }
+      .kpi-group-panel.is-cashfire { grid-column: auto; }
+      .kpi-group-panel.is-cashfire .kpi-cf-stack { grid-template-columns: 1fr; }
+      .kpi-group-hero-val { font-size: 26px; }
+      .kpi-perf-big { font-size: 22px; }
+      .kpi-mini-trio { gap: 6px; }
+      .kpi-mini-stat-val { font-size: 13.5px; }
+    }
     /* KPI BENTO HIERARCHY (Overview) */
     .kpi-grid.is-bento {
       display: flex;
@@ -6826,50 +6911,27 @@
     </div>
 
     <!-- INSIGHTS (single scrollable page + sticky jump-anchor nav & scroll-spy) -->
-    <!-- GOALS & FIRE (IDEA-15) — Calm 4-Band Full-Width Layout -->
+    <!-- GOALS & FIRE (IDEA-15) — Calm Full-Width Layout w/ Top Controls -->
     <div id="content-goals" style="display:none">
-      <div class="fire-header" style="margin-bottom:10px;">
+      <div class="fire-header" style="margin-bottom:12px;align-items:center;">
         <div>
           <div class="section-title" style="margin-bottom:3px;">Goals &amp; Financial Independence <span></span></div>
-          <div style="font-size:12.5px;color:var(--muted);max-width:680px;line-height:1.45;">Track your path to financial freedom — ongoing living costs plus life milestones, stress-tested against downturns.</div>
+          <div style="font-size:12.5px;color:var(--muted);max-width:620px;line-height:1.45;">Track your path to financial freedom — ongoing living costs plus life milestones, stress-tested against downturns.</div>
+        </div>
+        <div class="fire-header-actions" style="align-items:center;">
+          <button type="button" class="btn btn-accent fire-journey-cta" id="btnBuildFireJourney" onclick="openFireWizard(1)">&#10024; Build My FIRE Plan Journey</button>
+          <button type="button" class="btn" id="btnToggleFineTune" onclick="toggleFireFineTune()" aria-expanded="false" aria-controls="fireFineTunePanel">&#9881; Fine-Tune</button>
+          <button type="button" class="btn" id="btnFireShareJourney" onclick="openFireShareModal()">Share Journey</button>
+          <button type="button" class="btn" id="btnSaveStartingPoint" onclick="saveFirePlanBaseline()" title="Saves today's net worth, savings rate &amp; return assumption as your starting checkpoint so we can track whether you're Ahead, On Track, or Behind over time.">Save Starting Point</button>
         </div>
       </div>
 
-      <!-- Unconfigured CTA Banner (hidden once plan is set — Hero Band holds Edit Plan) -->
-      <div id="fireWizardCtaBanner"></div>
-
-      <!-- Band 1: Full-Width Hero Journey Band -->
-      <div class="fire-hero-card" id="fireHeroCard"></div>
-      <div class="fire-coast-note" id="fireCoastExplainer" style="display:none"></div>
-
-      <!-- Band 2: Trajectory Chart + 4-Card Stress Test + Actual vs Plan -->
-      <div class="chart-card" style="margin-bottom:14px;">
-        <div class="chart-title">
-          <span class="chart-title-main">FI Trajectory — Actual Net Worth → Real-Return &amp; Crash Projections <span class="chart-info-tip" title="Plots actual tracked net worth up to today, then projects Base, Low Return (-2.5%), and Early Crash (-30% Yr 1) paths toward Lean, Base, and Fat FI milestones.">&#9432;</span></span>
-          <div class="badge" id="fireChartBadge">real return</div>
+      <!-- Slide-Down Fine-Tune Assumptions Panel (directly below header, hidden by default) -->
+      <div class="fire-panel" id="fireFineTunePanel" hidden style="margin-bottom:14px;border-color:rgba(129,140,248,.38);">
+        <div class="fire-panel-title" style="margin-bottom:6px;">
+          <span>Fine-Tune Assumptions <span style="font-size:11px;font-weight:500;text-transform:none;letter-spacing:0;color:var(--muted);">— Core expenses, SWR, savings, return source &amp; what-if SIP</span></span>
+          <button type="button" class="params-close-btn" onclick="toggleFireFineTune(false)" aria-label="Close fine-tune panel" title="Close">✕</button>
         </div>
-        <div class="fire-chart-box"><canvas id="chartFireTrajectory"></canvas></div>
-        <div class="fire-caveat">Assumes constant real returns &amp; expenses; ignores sequence-of-returns risk beyond Year 1 crash and withdrawal taxes — pair with <strong>Taxes</strong> post-tax returns.</div>
-      </div>
-      <div class="fire-sensitivity-strip" id="fireSensitivityStrip" style="margin-bottom:10px;"></div>
-      <div id="fireExtraSipDeltaBox" style="margin-bottom:14px;"></div>
-      <div class="fire-panel" id="fireTrackingCard" style="margin-bottom:16px;"></div>
-
-      <!-- Band 3: Unified Life Building Blocks Grid (3x2 equal-height) -->
-      <div class="fire-panel" id="fireBuildingBlocksSection" style="margin-bottom:16px;">
-        <div class="fire-panel-title" style="margin-bottom:10px;">
-          <span>Life Building Blocks <span style="font-weight:500;text-transform:none;letter-spacing:0;">— click any card to edit ongoing &amp; lump-sum contributions</span></span>
-          <button type="button" class="entry-mini-btn" onclick="openFireModuleModal('custom_goal')">+ Add Custom Goal</button>
-        </div>
-        <div class="fire-blocks-grid" id="fireBlocksGrid"></div>
-      </div>
-
-      <!-- Band 4: Collapsible Fine-Tune Assumptions Drawer (collapsed when configured) -->
-      <details class="fire-panel" id="fireAssumptionsDrawer">
-        <summary style="cursor:pointer;font-size:13px;font-weight:700;color:var(--text);display:flex;align-items:center;justify-content:space-between;list-style:none;">
-          <span>Fine-Tune Assumptions <span style="font-size:11px;font-weight:500;color:var(--muted);">— Core expenses, SWR, savings, return source &amp; what-if SIP</span></span>
-          <span style="font-size:11px;color:#a5b4fc;">Expand ▾</span>
-        </summary>
         <div class="fire-drawer-grid">
           <div>
             <div class="fire-field">
@@ -6944,13 +7006,39 @@
               <input type="range" id="fireExtraSipRange" min="0" max="100000" step="1000" value="0" style="width:100%;accent-color:#6366f1;" oninput="syncFireExtraSip('range')">
             </div>
             <div style="display:flex;gap:8px;align-items:center;margin-top:8px;">
-              <button type="button" class="btn btn-accent" id="btnSaveFirePlan" style="flex:1;justify-content:center;" onclick="saveFirePlanBaseline()">Save Plan / Lock Baseline</button>
+              <button type="button" class="btn btn-accent" id="btnSaveFirePlan" style="flex:1;justify-content:center;" onclick="saveFirePlanBaseline()" title="Saves today's net worth, savings rate &amp; return assumption as your starting checkpoint.">Save Starting Point</button>
               <button type="button" class="entry-mini-btn" onclick="clearFireGoal()">Clear Goal</button>
             </div>
             <div id="fireSaveStatus" style="font-size:11px;color:#34d399;margin-top:6px;min-height:14px;"></div>
           </div>
         </div>
-      </details>
+      </div>
+
+      <!-- Band 1: Full-Width Hero Journey Band -->
+      <div class="fire-hero-card" id="fireHeroCard"></div>
+      <div class="fire-coast-note" id="fireCoastExplainer" style="display:none"></div>
+
+      <!-- Band 2: Trajectory Chart + 4-Card Stress Test + Actual vs Plan -->
+      <div class="chart-card" style="margin-bottom:14px;">
+        <div class="chart-title">
+          <span class="chart-title-main">FI Trajectory — Actual Net Worth → Real-Return &amp; Crash Projections <span class="chart-info-tip" title="Plots actual tracked net worth up to today, then projects Base, Low Return (-2.5%), and Early Crash (-30% Yr 1) paths toward Lean, Base, and Fat FI milestones.">&#9432;</span></span>
+          <div class="badge" id="fireChartBadge">real return</div>
+        </div>
+        <div class="fire-chart-box"><canvas id="chartFireTrajectory"></canvas></div>
+        <div class="fire-caveat">Assumes constant real returns &amp; expenses; ignores sequence-of-returns risk beyond Year 1 crash and withdrawal taxes — pair with <strong>Taxes</strong> post-tax returns.</div>
+      </div>
+      <div class="fire-sensitivity-strip" id="fireSensitivityStrip" style="margin-bottom:10px;"></div>
+      <div id="fireExtraSipDeltaBox" style="margin-bottom:14px;"></div>
+      <div class="fire-panel" id="fireTrackingCard" style="margin-bottom:16px;"></div>
+
+      <!-- Band 3: Unified Life Building Blocks Grid (3x2 equal-height) -->
+      <div class="fire-panel" id="fireBuildingBlocksSection" style="margin-bottom:16px;">
+        <div class="fire-panel-title" style="margin-bottom:10px;">
+          <span>Life Building Blocks <span style="font-weight:500;text-transform:none;letter-spacing:0;">— click any card to edit ongoing &amp; lump-sum contributions</span></span>
+          <button type="button" class="entry-mini-btn" onclick="openFireModuleModal('custom_goal')">+ Add Custom Goal</button>
+        </div>
+        <div class="fire-blocks-grid" id="fireBlocksGrid"></div>
+      </div>
     </div>
 
     <!-- MODAL: GUIDED INTERACTIVE FIRE WIZARD -->
@@ -12793,7 +12881,7 @@
         : kpiCard('invested', 'Invested Cost', fmt(totInvestedCost), 'actual amount in market', 'neutral');
 
       const cashAccounts = getCashAccounts(DATA.accounts).filter(a => !a.analytics?.fx_missing);
-      let totalCash = 0, cashCardHtml = '';
+      let totalCash = 0, cashItemHtml = '';
       if (cashAccounts.length) {
         const rfr = Number.isFinite(settingsRFR) ? settingsRFR : 7;
         const drag = computeMonthlyCashDrag(cashAccounts, getBaseCurrency(), FX_RATES, null, rfr);
@@ -12807,52 +12895,75 @@
         const primDisp = _fmtDragPhrase(hasT12Prim ? drag.trailing12m.primaryDrag : drag.forwardAnnual.estPrimaryAnnual, { behindWord: 'behind', aheadWord: 'ahead', perYr: !hasT12Prim });
         const cashTip = (hasT12Safe ? `Cash ~${fmt(drag.trailing12m.cashEarned)} vs Safe ~${fmt(drag.trailing12m.safeEarned)} (${drag.trailing12m.months}m)` : `Est. yield ${drag.forwardAnnual.weightedYield.toFixed(1)}% p.a.`) +
           (hasT12Prim ? ` · vs ${primaryLabel} ~${fmt(drag.trailing12m.primaryEarned)}` : '') + ' · Click to view Cash Reserve';
-        cashCardHtml = `<div class="card is-clickable" id="kpiCashReserveCard" onclick="openCashReserveFromOverview()" title="${escHtml(cashTip)}">
-          <div class="kpi-card-head"><div class="card-label">Cash Reserve</div><span style="font-size:10px;color:var(--accent2);font-weight:700;">↗</span></div>
-          <div class="card-value" style="color:var(--accent2);">${fmt(totalCash)}</div>
-          <div class="card-sub">${cashWeight.toFixed(1)}% · ${hasT12Safe ? '12M: ' : 'Est: '}<span class="${safeDisp.cls}">${safeDisp.text}</span> Safe${(hasT12Prim || drag.forwardAnnual.estPrimaryAnnual !== null) ? ` · <span class="${primDisp.cls}">${primDisp.text}</span> ${escHtml(primaryLabel.split(' ')[0])}` : ''}</div>
+        cashItemHtml = `<div class="kpi-cf-item" id="kpiCashReserveCard" onclick="openCashReserveFromOverview()" title="${escHtml(cashTip)}">
+          <div class="kpi-cf-top"><span class="kpi-mini-stat-label">Cash Reserve</span><span style="font-size:10px;color:var(--accent2);font-weight:700;">↗</span></div>
+          <div class="kpi-cf-val" style="color:var(--accent2);">${fmt(totalCash)}</div>
+          <div class="kpi-cf-sub">${cashWeight.toFixed(1)}% of NW · ${hasT12Safe ? '12M: ' : 'Est: '}<span class="${safeDisp.cls}">${safeDisp.text}</span> Safe${(hasT12Prim || drag.forwardAnnual.estPrimaryAnnual !== null) ? ` · <span class="${primDisp.cls}">${primDisp.text}</span> ${escHtml(primaryLabel.split(' ')[0])}` : ''}</div>
         </div>`;
       }
 
       const fireSnap = typeof getLiveFireSnapshot === 'function' ? getLiveFireSnapshot() : { configured: false };
-      let fireCardHtml = '';
+      let fireItemHtml = '';
       if (fireSnap && fireSnap.configured && fireSnap.metrics) {
         const fm = fireSnap.metrics;
         const badgeHtml = fireSnap.tracking
           ? `<span class="fire-status-badge ${fireSnap.tracking.statusCode}" style="padding:1px 7px;font-size:9.5px;">${escHtml(fireSnap.tracking.statusLabel)}</span>`
           : '';
         const barW = Math.min(100, Math.max(0, fm.progressPct));
-        fireCardHtml = `<div class="card is-clickable" id="kpiFireReadinessCard" onclick="switchTab('goals')" title="Click to open Goals &amp; FIRE">
-          <div class="kpi-card-head"><div class="card-label">FIRE Readiness</div>${badgeHtml}</div>
-          <div class="card-value" style="color:#a5b4fc;">${Math.min(999, fm.progressPct).toFixed(1)}%</div>
-          <div class="kpi-mini-bar"><div class="kpi-mini-bar-fill" style="width:${barW.toFixed(1)}%"></div></div>
-          <div class="card-sub">${fmtCompact(fm.currentNetWorth)} / ${fmtCompact(fm.targetFi)} · ${fm.simBase.capped ? fm.simBase.label : `${fm.simBase.label}`}</div>
+        fireItemHtml = `<div class="kpi-cf-item" id="kpiFireReadinessCard" onclick="switchTab('goals')" title="Click to open Goals &amp; FIRE">
+          <div class="kpi-cf-top"><span class="kpi-mini-stat-label">FIRE Readiness</span>${badgeHtml}</div>
+          <div class="kpi-cf-val" style="color:#a5b4fc;">${Math.min(999, fm.progressPct).toFixed(1)}%</div>
+          <div class="kpi-mini-bar" style="margin:5px 0 4px;"><div class="kpi-mini-bar-fill" style="width:${barW.toFixed(1)}%"></div></div>
+          <div class="kpi-cf-sub">${fmtCompact(fm.currentNetWorth)} / ${fmtCompact(fm.targetFi)} · ${fm.simBase.label}</div>
         </div>`;
       }
 
-      const heroNwCard = cashAccounts.length
-        ? kpiCard('pv', 'Total Net Worth', fmt(totPV + totalCash), `Invested ${fmtCompact(totPV)} + Cash ${fmtCompact(totalCash)}`, 'neutral')
-        : kpiCard('pv', 'Portfolio Value (PV)', fmt(totPV), pvSub, 'neutral');
-      const heroGainCard = kpiCard('gain_total', 'Total Gain', fmt(totGain), gainSub, cls(totGain));
-      const heroXirrNavCard = `<div class="card">
-        <div class="card-label">${tip('xirr', 'XIRR & NAV')}</div>
-        <div class="kpi-xirr-nav-split">
-          <div class="kpi-split-item"><div class="card-value ${cls(portXirr)}">${fmtp(portXirr)}</div><span class="kpi-split-tag">XIRR${realXirr !== null ? ` · Real ${fmtp(realXirr)}` : ''}</span></div>
-          <div class="kpi-split-item"><div class="card-value neutral">${fmtNav(finalNav)}${isExited ? ' <span class="exit-badge">Exited</span>' : ''}</div><span class="kpi-split-tag">NAV</span></div>
+      const hasPanel3 = Boolean(cashItemHtml || fireItemHtml);
+      const timingDiff = portXirr - cagr;
+      const timingNote = `${timingDiff >= 0 ? '+' : ''}${timingDiff.toFixed(1)}pp vs NAV · ${isExited ? 'Realised exit' : 'Cashflow timing'}`;
+      const costMiniLabel = allSimple ? 'Tracking Mode' : 'Invested Cost';
+      const costMiniVal = allSimple ? 'Simple' : fmtCompact(totInvestedCost);
+
+      const panel1 = `<div class="kpi-group-panel is-portfolio">
+        <div>
+          <div class="kpi-group-tag">Portfolio</div>
+          <div style="font-size:11px;color:var(--muted);margin-top:4px;">${tip('pv', cashAccounts.length ? 'Total Net Worth' : 'Portfolio Value (PV)')}</div>
+          <div class="kpi-group-hero-val">${cashAccounts.length ? fmt(totPV + totalCash) : fmt(totPV)}</div>
+          <div class="kpi-group-sub">${cashAccounts.length ? `Invested <strong>${fmtCompact(totPV)}</strong> + Cash <strong>${fmtCompact(totalCash)}</strong>` : pvSub}</div>
         </div>
-        <div class="card-sub">${cagrSub}</div>
+        <div class="kpi-group-divider"></div>
+        <div class="kpi-mini-trio">
+          <div title="${escHtml(fmt(totInv))}"><div class="kpi-mini-stat-label">${tip('total_invested', 'Net Cashflow')}</div><div class="kpi-mini-stat-val">${fmtCompact(totInv)}</div></div>
+          <div title="${escHtml(allSimple ? '3-field Simple mode' : fmt(totInvestedCost))}"><div class="kpi-mini-stat-label">${tip('invested', costMiniLabel)}</div><div class="kpi-mini-stat-val">${costMiniVal}</div></div>
+          <div title="${escHtml(allSimple ? `${fmt(totGain)} (${fmtp(ret)})` : `Total ${fmt(totGain)} · R ${fmt(totRealised)} · U ${fmt(totUnrealised)}`)}"><div class="kpi-mini-stat-label">${tip('gain_total', 'Total Gain')}</div><div class="kpi-mini-stat-val ${cls(totGain)}">${totGain >= 0 ? '+' : ''}${fmtCompact(totGain)}</div></div>
+        </div>
       </div>`;
 
-      const subCards = [
-        kpiCard('total_invested', 'Net Cashflow (Inv)', fmt(totInv), isExited ? `Fully exited · In: ${fmtCompact(grossIn)}` : 'overall invested', 'neutral'),
-        costCard,
-        cashCardHtml,
-        fireCardHtml
-      ].filter(Boolean);
+      const panel2 = `<div class="kpi-group-panel">
+        <div class="kpi-group-tag">Performance</div>
+        <div class="kpi-perf-split">
+          <div>
+            <div style="font-size:10.5px;color:var(--muted);margin-bottom:2px;">${tip('xirr', 'XIRR')}</div>
+            <div class="kpi-perf-big ${cls(portXirr)}">${fmtp(portXirr)}</div>
+            <div class="kpi-group-sub">${realXirr !== null ? `Real ${fmtp(realXirr)}` : 'MWR ann.'}</div>
+          </div>
+          <div>
+            <div style="font-size:10.5px;color:var(--muted);margin-bottom:2px;">${tip('nav', 'NAV')}</div>
+            <div class="kpi-perf-big neutral">${fmtNav(finalNav)}${isExited ? ' <span class="exit-badge">Exited</span>' : ''}</div>
+            <div class="kpi-group-sub">${cagrSub}</div>
+          </div>
+        </div>
+        <div class="kpi-group-divider"></div>
+        <div class="kpi-group-sub">${timingNote}</div>
+      </div>`;
+
+      const panel3 = hasPanel3
+        ? `<div class="kpi-group-panel is-cashfire"><div class="kpi-group-tag">Cash &amp; FIRE</div><div class="kpi-cf-stack">${cashItemHtml}${fireItemHtml}</div></div>`
+        : '';
 
       const kpiGridEl = document.getElementById('kpiGrid');
-      kpiGridEl.className = 'kpi-grid is-bento';
-      kpiGridEl.innerHTML = `<div class="kpi-bento-hero">${heroNwCard}${heroGainCard}${heroXirrNavCard}</div><div class="kpi-bento-sub ${subCards.length === 4 ? 'is-4' : ''}">${subCards.join('')}</div>`;
+      kpiGridEl.className = hasPanel3 ? 'kpi-grid is-three-part' : 'kpi-grid is-three-part is-two-part';
+      kpiGridEl.innerHTML = panel1 + panel2 + panel3;
       const mixEl = document.getElementById('kpiMixedModeNote');
       if (mixEl) {
         mixEl.innerHTML = mixedModes
@@ -16547,16 +16658,13 @@
       if (rawMods.kids && typeof rawMods.kids === 'object') {
         const k = rawMods.kids;
         const cnt = Math.round(_clamp(num0(k.count), 0, 4));
-        const hasVals = num0(k.monthly_expense) > 0 || num0(k.birth_lump_sum) > 0 || num0(k.college_lump_sum) > 0;
-        const scope = (k.amount_scope === 'per_kid' || k.amount_scope === 'total')
-          ? k.amount_scope
-          : (cnt > 0 && hasVals ? 'total' : 'per_kid');
+        const div = (k.amount_scope === 'total' && cnt > 0) ? cnt : 1;
         m.kids = {
           count: cnt,
-          amount_scope: scope,
-          birth_lump_sum: num0(k.birth_lump_sum),
-          monthly_expense: num0(k.monthly_expense),
-          college_lump_sum: num0(k.college_lump_sum),
+          amount_scope: 'per_kid',
+          birth_lump_sum: num0(k.birth_lump_sum) / div,
+          monthly_expense: num0(k.monthly_expense) / div,
+          college_lump_sum: num0(k.college_lump_sum) / div,
           college_target_year: yrOpt(k.college_target_year),
           edu_inflation_pct: pctOpt(k.edu_inflation_pct),
           note: str(k.note)
@@ -16865,10 +16973,8 @@
         housingMonthly = mods.housing.buy_ongoing_monthly;
       }
 
-      // Kids (per_kid multiplies monthly/birth/college by count; count === 0 contributes 0)
-      const kidsMult = mods.kids.count > 0
-        ? (mods.kids.amount_scope === 'per_kid' ? mods.kids.count : 1)
-        : 0;
+      // Kids (always per-kid multiplied by count; count === 0 contributes 0)
+      const kidsMult = mods.kids.count > 0 ? mods.kids.count : 0;
       const kidsMonthly = mods.kids.monthly_expense * kidsMult;
       const kidsBirthLump = mods.kids.birth_lump_sum * kidsMult;
       const kidsCollegeRaw = mods.kids.college_lump_sum * kidsMult;
@@ -17400,14 +17506,14 @@
       }
       if (mods.housing.note) hMeta += ` · ${escHtml(mods.housing.note)}`;
 
-      // Kids summary
-      const kMult = mods.kids.count > 0 ? (mods.kids.amount_scope === 'per_kid' ? mods.kids.count : 1) : 0;
+      // Kids summary (always per-kid multiplied by count)
+      const kMult = mods.kids.count > 0 ? mods.kids.count : 0;
       const kMoTot = mods.kids.monthly_expense * kMult;
       const kBirthTot = mods.kids.birth_lump_sum * kMult;
       const kColPv = snap?.metrics?.breakdown ? snap.metrics.breakdown.kidsCollegeLump : (mods.kids.college_lump_sum * kMult);
       const kLump = kBirthTot + kColPv;
       const kEduTag = mods.kids.edu_inflation_pct !== null && mods.kids.edu_inflation_pct !== undefined ? ` · ${mods.kids.edu_inflation_pct}% edu infl` : '';
-      const kScopeTag = mods.kids.count > 1 ? (mods.kids.amount_scope === 'per_kid' ? ` (${mods.kids.count}× per kid)` : ' (combined)') : '';
+      const kScopeTag = mods.kids.count > 1 ? ` (${mods.kids.count}× per kid)` : '';
       const kMeta = mods.kids.count === 0
         ? 'No kids expenses planned yet.'
         : `${mods.kids.count} kid${mods.kids.count === 1 ? '' : 's'}${kScopeTag} · Birth ${fmtCompact(kBirthTot)} · College ${fmtCompact(kColPv)}${mods.kids.college_target_year ? ` (${mods.kids.college_target_year})` : ''}${kEduTag}${mods.kids.note ? ` · ${escHtml(mods.kids.note)}` : ''}`;
@@ -17550,20 +17656,13 @@
         titleEl.textContent = '👶 Kids & Education';
         const k = mods.kids;
         bodyEl.innerHTML = `
+          ${field('modKidsCount', 'Number of Kids (0–4)', k.count, 'number', '0', 'min="0" max="4" step="1"')}
           <div class="fire-grid-2">
-            ${field('modKidsCount', 'Number of Kids (0–4)', k.count, 'number', '0', 'min="0" max="4" step="1"')}
-            <div class="fire-field"><label for="modKidsScope">Amounts Are</label>
-              <select id="modKidsScope" class="form-input">
-                <option value="per_kid" ${k.amount_scope === 'per_kid' ? 'selected' : ''}>Per kid (multiplied by count)</option>
-                <option value="total" ${k.amount_scope === 'total' ? 'selected' : ''}>Total across all kids</option>
-              </select>
-            </div>
+            ${field('modKidsMonthly', `Monthly Expense (per kid, ${sym})`, k.monthly_expense || '', 'number', 'e.g. 15000', 'min="0" step="500"')}
+            ${field('modKidsBirth', `Early / Birth Lump Sum (per kid, ${sym})`, k.birth_lump_sum || '', 'number', 'e.g. 200000', 'min="0" step="10000"')}
           </div>
-          <div class="fire-grid-2">
-            ${field('modKidsMonthly', `Monthly Expense (${sym})`, k.monthly_expense || '', 'number', 'e.g. 15000', 'min="0" step="500"')}
-            ${field('modKidsBirth', `Early / Birth Lump Sum (${sym})`, k.birth_lump_sum || '', 'number', 'e.g. 200000', 'min="0" step="10000"')}
-          </div>
-          ${field('modKidsCollege', `College Lump Sum (${sym})`, k.college_lump_sum || '', 'number', 'e.g. 2000000', 'min="0" step="50000"')}
+          ${field('modKidsCollege', `College Lump Sum (per kid, ${sym})`, k.college_lump_sum || '', 'number', 'e.g. 2000000', 'min="0" step="50000"')}
+          <div style="font-size:10.5px;color:var(--muted);margin:-4px 0 8px;">All amounts are <strong>per kid</strong> and multiplied automatically by Number of Kids.</div>
           <div class="fire-grid-2">
             ${field('modKidsCollegeYr', 'College Target Year (optional)', k.college_target_year || '', 'number', 'e.g. 2042', 'min="2025" max="2100"')}
             ${field('modKidsEduInfl', 'Education Inflation % (optional)', k.edu_inflation_pct !== null && k.edu_inflation_pct !== undefined ? k.edu_inflation_pct : '', 'number', 'e.g. 8–10%', 'min="0" max="30" step="0.5"')}
@@ -17653,7 +17752,7 @@
         const eduRaw = val('modKidsEduInfl');
         mods.kids = {
           count: Math.round(_clamp(num('modKidsCount'), 0, 4)),
-          amount_scope: val('modKidsScope') === 'total' ? 'total' : 'per_kid',
+          amount_scope: 'per_kid',
           monthly_expense: num('modKidsMonthly'),
           birth_lump_sum: num('modKidsBirth'),
           college_lump_sum: num('modKidsCollege'),
@@ -17766,12 +17865,12 @@
       if (!el || !_wizDraft) return;
       const k = _wizDraft.modules.kids;
       if (k.count === 0) { el.textContent = '0 kids — adds nothing to your FIRE target.'; return; }
-      const mult = k.amount_scope === 'per_kid' ? k.count : 1;
+      const mult = k.count;
       const parts = [];
-      if (k.monthly_expense > 0) parts.push(`${k.count > 1 && k.amount_scope === 'per_kid' ? `${k.count} × ${fmtCompact(k.monthly_expense)} = ` : ''}${fmtCompact(k.monthly_expense * mult)}/mo`);
+      if (k.monthly_expense > 0) parts.push(`${k.count > 1 ? `${k.count} × ${fmtCompact(k.monthly_expense)} = ` : ''}${fmtCompact(k.monthly_expense * mult)}/mo`);
       if (k.birth_lump_sum > 0) parts.push(`Birth: ${fmtCompact(k.birth_lump_sum * mult)}`);
       if (k.college_lump_sum > 0) parts.push(`College: ${fmtCompact(k.college_lump_sum * mult)}`);
-      el.innerHTML = parts.length ? `Total for <strong>${k.count} kid${k.count > 1 ? 's' : ''}</strong>: ${parts.join(' · ')}` : `Planning for ${k.count} kid${k.count > 1 ? 's' : ''} — enter any costs above.`;
+      el.innerHTML = parts.length ? `Total for <strong>${k.count} kid${k.count > 1 ? 's' : ''}</strong>: ${parts.join(' · ')}` : `Planning for ${k.count} kid${k.count > 1 ? 's' : ''} — enter any per-kid costs above.`;
     }
 
     function wizSetStep(n) { _wizStep = _clamp(n, 1, 7); renderFireWizard(); }
@@ -17893,20 +17992,17 @@
           ${h.mode === 'buying' ? `<div class="fire-grid-2"><div class="fire-field"><label>Purchase / Down Payment (${sym})</label><input type="number" class="form-input" value="${h.buy_amount || ''}" min="0" step="10000" oninput="wizUpdate('modules.housing.buy_amount', Math.max(0,+this.value||0))"></div><div class="fire-field"><label>Target Year (optional)</label><input type="number" class="form-input" value="${h.buy_target_year || ''}" min="2025" max="2100" oninput="wizUpdate('modules.housing.buy_target_year', this.value?Math.round(+this.value):null)"></div></div><div class="fire-field"><label>Ongoing Upkeep / mo (${sym})</label><input type="number" class="form-input" value="${h.buy_ongoing_monthly || ''}" min="0" step="500" oninput="wizUpdate('modules.housing.buy_ongoing_monthly', Math.max(0,+this.value||0))"></div>` : ''}`;
       } else if (_wizStep === 3) {
         const k = md.kids;
-        const mult = k.count > 0 ? (k.amount_scope === 'per_kid' ? k.count : 1) : 0;
+        const mult = k.count > 0 ? k.count : 0;
         body.innerHTML = `
           <div style="font-size:15px;font-weight:800;color:#f8fafc;margin-bottom:4px;">Any kids to plan for (now or later)?</div>
-          <div style="font-size:12px;color:var(--muted);margin-bottom:10px;">No pressure — keep 0 to skip. All numbers are in today&apos;s money.</div>
-          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
-            <div class="fire-wiz-pills" style="margin-bottom:0;">${[0, 1, 2, 3, 4].map(n => `<button type="button" class="fire-wiz-pill ${k.count === n ? 'active' : ''}" onclick="wizUpdate('modules.kids.count',${n});renderFireWizard()">${n === 0 ? 'None (0)' : `${n} Kid${n > 1 ? 's' : ''}`}</button>`).join('')}</div>
-            ${k.count > 1 ? `<select class="form-input" style="width:auto;padding:5px 9px;font-size:11.5px;" onchange="wizUpdate('modules.kids.amount_scope',this.value);_updateWizKidsHint()"><option value="per_kid" ${k.amount_scope === 'per_kid' ? 'selected' : ''}>Per kid (×${k.count})</option><option value="total" ${k.amount_scope === 'total' ? 'selected' : ''}>Total combined</option></select>` : ''}
+          <div style="font-size:12px;color:var(--muted);margin-bottom:10px;">No pressure — keep 0 to skip. Enter <strong>per-kid</strong> numbers in today&apos;s money; we&apos;ll multiply automatically.</div>
+          <div class="fire-wiz-pills" style="margin-bottom:10px;">${[0, 1, 2, 3, 4].map(n => `<button type="button" class="fire-wiz-pill ${k.count === n ? 'active' : ''}" onclick="wizUpdate('modules.kids.count',${n});renderFireWizard()">${n === 0 ? 'None (0)' : `${n} Kid${n > 1 ? 's' : ''}`}</button>`).join('')}</div>
+          <div class="fire-grid-2">
+            <div class="fire-field"><label>Early one-time costs (per kid, ${sym})</label><input type="number" class="form-input" value="${k.birth_lump_sum || ''}" min="0" step="10000" oninput="wizUpdate('modules.kids.birth_lump_sum', Math.max(0,+this.value||0));_updateWizKidsHint()"></div>
+            <div class="fire-field"><label>Extra monthly spending (per kid, ${sym})</label><input type="number" class="form-input" value="${k.monthly_expense || ''}" min="0" step="500" oninput="wizUpdate('modules.kids.monthly_expense', Math.max(0,+this.value||0));_updateWizKidsHint()"></div>
           </div>
           <div class="fire-grid-2">
-            <div class="fire-field"><label>Early one-time costs (birth, gear) (${sym})</label><input type="number" class="form-input" value="${k.birth_lump_sum || ''}" min="0" step="10000" oninput="wizUpdate('modules.kids.birth_lump_sum', Math.max(0,+this.value||0));_updateWizKidsHint()"></div>
-            <div class="fire-field"><label>Extra monthly spending (school, food, activities) (${sym})</label><input type="number" class="form-input" value="${k.monthly_expense || ''}" min="0" step="500" oninput="wizUpdate('modules.kids.monthly_expense', Math.max(0,+this.value||0));_updateWizKidsHint()"></div>
-          </div>
-          <div class="fire-grid-2">
-            <div class="fire-field"><label>College fund later (in today&apos;s money) (${sym})</label><input type="number" class="form-input" value="${k.college_lump_sum || ''}" min="0" step="50000" oninput="wizUpdate('modules.kids.college_lump_sum', Math.max(0,+this.value||0));_updateWizKidsHint()"></div>
+            <div class="fire-field"><label>College fund later (per kid, ${sym})</label><input type="number" class="form-input" value="${k.college_lump_sum || ''}" min="0" step="50000" oninput="wizUpdate('modules.kids.college_lump_sum', Math.max(0,+this.value||0));_updateWizKidsHint()"></div>
             <div class="fire-field"><label>Target Year (optional)</label><input type="number" class="form-input" value="${k.college_target_year || ''}" min="2025" max="2100" oninput="wizUpdate('modules.kids.college_target_year', this.value?Math.round(+this.value):null)"></div>
           </div>
           <div id="wizKidsHint" class="fire-coast-note" style="margin:4px 0 0;">${k.count === 0 ? '0 kids — adds nothing to your FIRE target.' : `Total for <strong>${k.count} kid${k.count > 1 ? 's' : ''}</strong>: ${fmtCompact(k.monthly_expense * mult)}/mo · Birth: ${fmtCompact(k.birth_lump_sum * mult)} · College: ${fmtCompact(k.college_lump_sum * mult)}`}</div>`;
@@ -18078,12 +18174,14 @@
       const zeroWarnEl = document.getElementById('fireZeroInflWarn');
       if (zeroWarnEl) zeroWarnEl.style.display = retInfo.inflationPct === 0 ? 'flex' : 'none';
 
+      const hasStartPt = Boolean(goalsData?.baseline?.date);
+      const spTxt = hasStartPt ? 'Reset Starting Point' : 'Save Starting Point';
+      ['btnSaveStartingPoint', 'btnSaveFirePlan'].forEach(id => {
+        const b = document.getElementById(id);
+        if (b) b.textContent = spTxt;
+      });
       const ctaEl = document.getElementById('fireWizardCtaBanner');
-      if (ctaEl) {
-        ctaEl.innerHTML = snap.configured
-          ? ''
-          : `<div class="fire-cta-banner is-hero"><div><div style="font-size:14.5px;font-weight:800;color:#f8fafc;">Ready to find your real FIRE number?</div><div style="font-size:12px;color:#cbd5e1;">Answer 7 simple steps (2 min) — combines ongoing costs, housing, kids, insurance, emergency fund &amp; goals.</div></div><button type="button" class="btn btn-accent" onclick="openFireWizard(1)">&#10024; Build My FIRE Plan →</button></div>`;
-      }
+      if (ctaEl) ctaEl.innerHTML = '';
 
       const rrEl = document.getElementById('fireReturnReadout');
       if (rrEl) {
@@ -18172,16 +18270,11 @@
               </div>
             </div>
             <div>
-              <div class="fire-hero-right-grid">
+              <div class="fire-hero-right-grid" style="margin-bottom:0;">
                 <div class="fire-stat-tile"><div class="fire-stat-label">Est. Years &amp; Date</div><div class="fire-stat-value" style="color:#5eead4;">${m.simBase.label}</div><div style="font-size:10.5px;color:var(--muted);">${escHtml(m.estDateBase)}</div></div>
                 <div class="fire-stat-tile"><div class="fire-stat-label">Monthly Savings</div><div class="fire-stat-value">${fmtCompact(m.monthlyContribution)}</div><div style="font-size:10.5px;color:var(--muted);">${m.realReturnPct.toFixed(1)}% real/yr</div></div>
                 <div class="fire-stat-tile"><div class="fire-stat-label">Target Today</div><div class="fire-stat-value" style="color:#a5b4fc;">${fmtCompact(m.targetFi)}</div><div style="font-size:10.5px;color:var(--muted);">NW ${fmtCompact(m.currentNetWorth)}</div></div>
                 <div class="fire-stat-tile"><div class="fire-stat-label">Gap Left</div><div class="fire-stat-value" style="color:${m.gap <= 0 ? '#34d399' : '#f8fafc'};">${m.gap <= 0 ? 'Reached!' : fmtCompact(m.gap)}</div><div style="font-size:10.5px;color:var(--muted);">${Math.min(999, m.progressPct).toFixed(0)}% funded</div></div>
-              </div>
-              <div class="fire-hero-actions">
-                <button type="button" class="btn btn-accent" style="flex:1;justify-content:center;" onclick="openFireWizard(1)">&#10024; Edit Plan (Wizard)</button>
-                <button type="button" class="btn" onclick="openFireShareModal()">Share Journey</button>
-                <button type="button" class="btn" onclick="saveFirePlanBaseline()">Lock Baseline</button>
               </div>
             </div>
           </div>`;
@@ -18213,7 +18306,7 @@
             ? `<div class="fire-warn-note" style="margin-top:8px;">Behind plan by <strong>${fmt(Math.abs(tr.deltaNW))}</strong> (${tr.deltaPct.toFixed(1)}%). Add ~<strong>${fmt(tr.catchUpMonthly)}/mo</strong> extra over the next 24 months to catch up.</div>` : '';
           trackEl.innerHTML = `
             <div class="fire-panel-title">
-              <span>Actual Progress vs FIRE Assumptions <span style="font-weight:500;text-transform:none;letter-spacing:0;">(baseline ${escHtml(tr.baselineDate)} · ${tr.monthsElapsed} mo)</span></span>
+              <span>Actual Progress vs FIRE Assumptions <span style="font-weight:500;text-transform:none;letter-spacing:0;">(Since ${escHtml(tr.baselineDate)} · ${tr.monthsElapsed} mo)</span></span>
               <span class="fire-status-badge ${tr.statusCode}">${escHtml(tr.statusLabel)}</span>
             </div>
             <div class="fire-table-wrap">
@@ -18234,10 +18327,18 @@
       renderFireTrajectoryChart(snap);
     }
 
+    function toggleFireFineTune(forceOpen) {
+      const panel = document.getElementById('fireFineTunePanel');
+      const btn = document.getElementById('btnToggleFineTune');
+      if (!panel) return;
+      const nextOpen = typeof forceOpen === 'boolean' ? forceOpen : panel.hidden;
+      panel.hidden = !nextOpen;
+      if (btn) btn.setAttribute('aria-expanded', nextOpen ? 'true' : 'false');
+    }
+
     function buildGoalsTab() {
       _populateFireFormFromState();
-      const drawer = document.getElementById('fireAssumptionsDrawer');
-      if (drawer) drawer.open = !(goalsData?.fire?.monthly_expenses > 0);
+      toggleFireFineTune(false);
       renderGoalsVisuals();
     }
 
@@ -18497,6 +18598,8 @@
           const el = document.getElementById(mid);
           if (el && el.classList.contains('open')) closeModal(mid);
         });
+        const ftPanel = document.getElementById('fireFineTunePanel');
+        if (ftPanel && !ftPanel.hidden) toggleFireFineTune(false);
       }
     });
 
