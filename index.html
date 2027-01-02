@@ -3690,8 +3690,25 @@
     .fire-milestone-tick-label.is-reached { color: #4ade80; }
     .fire-sensitivity-strip {
       display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-template-columns: repeat(4, minmax(0, 1fr));
       gap: 10px;
+    }
+    .fire-cta-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      background: linear-gradient(135deg, rgba(99, 102, 241, .14), rgba(20, 184, 166, .08));
+      border: 1px solid rgba(129, 140, 248, .38);
+      border-radius: 12px;
+      padding: 11px 15px;
+      margin-bottom: 14px;
+    }
+    .fire-cta-banner.is-hero {
+      padding: 16px 18px;
+      border-color: rgba(129, 140, 248, .55);
+      background: linear-gradient(135deg, rgba(99, 102, 241, .2), rgba(20, 184, 166, .12));
     }
     .fire-sens-card {
       background: var(--bg2);
@@ -3877,6 +3894,7 @@
     @media(max-width:960px) {
       .fire-layout { grid-template-columns: 1fr; }
       .fire-blocks-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .fire-sensitivity-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
     @media(max-width:600px) {
       .fire-preset-grid, .fire-hero-stats, .fire-sensitivity-strip, .fire-grid-2, .fire-blocks-grid, .fire-wiz-modes { grid-template-columns: 1fr; }
@@ -6740,6 +6758,9 @@
         </div>
       </div>
 
+      <!-- Prominent Guided Wizard CTA Banner -->
+      <div id="fireWizardCtaBanner"></div>
+
       <!-- 1-Click Prebuilt FIRE Presets (fixed multipliers: Lean 0.75x, Regular 1.0x, Fat 1.5x) -->
       <div class="fire-preset-grid" id="firePresetsBar">
         <button type="button" class="fire-preset-pill" data-preset="lean" onclick="selectFirePreset('lean')">
@@ -6771,13 +6792,19 @@
               <input type="number" id="fireExpenseInput" class="form-input" min="0" step="1000" placeholder="e.g. 50000" oninput="onFireInputChange()">
             </div>
           </div>
-          <div class="fire-field">
-            <label for="fireSwrInput">Safe Withdrawal Rate (SWR %) <span class="fire-tip-btn" data-tip="fire_swr">?</span></label>
-            <div class="fire-input-row">
+          <div class="fire-grid-2">
+            <div class="fire-field">
+              <label for="fireSwrInput">Safe Withdrawal Rate % <span class="fire-tip-btn" data-tip="fire_swr">?</span></label>
               <input type="number" id="fireSwrInput" class="form-input" min="2" max="6" step="0.1" value="3.5" oninput="onFireInputChange()">
-              <span id="fireSwrDefaultHint" style="font-size:11px;color:var(--muted);white-space:nowrap;">Default 3.5%</span>
+              <div id="fireSwrDefaultHint" style="font-size:10px;color:var(--muted);margin-top:2px;">Default 3.5%</div>
+            </div>
+            <div class="fire-field">
+              <label for="fireInflationInput">Est. Inflation % <span class="fire-tip-btn" data-tip="fire_inflation">?</span></label>
+              <input type="number" id="fireInflationInput" class="form-input" min="0" max="30" step="0.5" placeholder="6.0" oninput="onFireInputChange()">
+              <div id="fireInflationHint" style="font-size:10px;color:var(--muted);margin-top:2px;"></div>
             </div>
           </div>
+          <div id="fireZeroInflWarn" class="fire-warn-note" style="display:none;margin-bottom:8px;">0% inflation ignores rising prices — real returns will be overstated.</div>
           <div class="fire-field">
             <label for="fireContribInput">Monthly Contribution <span class="fire-tip-btn" data-tip="fire_contrib">?</span></label>
             <div class="fire-input-row">
@@ -8769,6 +8796,8 @@
       nav: "MF-style NAV: starts at 100. Cashflows buy new units at the current NAV so only portfolio performance (not cash injections) moves the NAV — identical to how mutual funds report.",
       fire_expense: "Expected monthly living expenses today (in today's purchasing power / base currency). Inflation is handled automatically via real returns.",
       fire_swr: "Safe Withdrawal Rate — % of your invested portfolio you plan to withdraw each year in retirement. Default 3.5% for INR (longer inflation risk), 4.0% for global currencies. Range: 2%–6%.",
+      fire_inflation: "Annual inflation assumed for your FIRE plan (defaults to 6.0% for INR, 3.0% for global currencies when global Inflation is 0%). Used in the Fisher equation to compute honest real returns.",
+      fire_edu_infl: "Optional annual education inflation % (often 8–10%). When above general inflation, college lump sums are scaled up in today's real terms.",
       fire_contrib: "Total monthly amount you add toward wealth building across accounts. Click 'Use 12M avg' to pull your actual trailing 12-month net cashflow.",
       fire_cash: "Include external cash reserve accounts (FD, emergency bank cash) in your net worth progress toward FI.",
       fire_age: "Optional current age. Paired with Target Retire Age, this calculates your Coast FI number.",
@@ -11087,8 +11116,8 @@
         const demoBaseNW = demoJan25 ? Math.round(demoJan25.net_worth) : 3566470;
         const demoModules = {
           housing: { mode: 'renting', monthly_rent: 15000, emi_monthly: 0, emi_years_left: 0, buy_amount: 0, buy_target_year: null, buy_ongoing_monthly: 0, note: '' },
-          kids: { count: 0, birth_lump_sum: 0, monthly_expense: 0, college_lump_sum: 0, college_target_year: null, note: '' },
-          insurance: { annual_premium: 25000, medical_buffer: 200000, note: '' },
+          kids: { count: 0, birth_lump_sum: 0, monthly_expense: 0, college_lump_sum: 0, college_target_year: null, edu_inflation_pct: null, note: '' },
+          insurance: { annual_premium: 25000, medical_buffer: 200000, medical_inflation_pct: null, note: '' },
           emergency: { target_months: 6 },
           travel: { annual_budget: 100000, note: '' }
         };
@@ -11097,23 +11126,25 @@
             preset: 'regular',
             monthly_expenses: 50000,
             swr_pct: 3.5,
+            inflation_pct: 6.0,
             monthly_contribution: 40000,
             include_cash: true,
             current_age: 32,
             retire_age: 50,
-            return_source: 'safe',
-            custom_nominal_return_pct: 10
+            return_source: 'custom',
+            custom_nominal_return_pct: 11
           },
           modules: demoModules,
           custom_goals: [
             { id: 'goal_demo_sabbatical', name: 'Sabbatical', target_amount: 1000000, target_date: '2028-12-31', linked_account: '__all__', alloc_pct: 100, include_in_fire: true }
           ]
         };
+        const demoRealRet = Math.round((((1 + 0.11) / (1 + 0.06)) - 1) * 10000) / 100; // +4.72% real/yr
         const demoTotalFi = Math.round(((50000 + 15000) * 12 + 25000 + 100000) / 0.035 + 200000 + 1000000);
         demoGoalsSeed.baseline = {
           date: '2025-01-31',
           net_worth: demoBaseNW,
-          expected_real_return_pct: 7,
+          expected_real_return_pct: demoRealRet,
           monthly_contribution: 40000,
           fi_number: demoTotalFi,
           preset: 'regular'
@@ -16057,17 +16088,18 @@
       const goalRows = [];
       if (normGoals.fire) {
         const f = normGoals.fire;
-        [
-          ['preset', f.preset ?? 'regular'],
-          ['monthly_expenses', f.monthly_expenses ?? ''],
-          ['swr_pct', f.swr_pct ?? ''],
-          ['monthly_contribution', f.monthly_contribution ?? ''],
-          ['include_cash', f.include_cash === false ? 'false' : 'true'],
-          ['current_age', f.current_age ?? ''],
-          ['retire_age', f.retire_age ?? ''],
-          ['return_source', f.return_source ?? 'safe'],
-          ['custom_nominal_return_pct', f.custom_nominal_return_pct ?? 10]
-        ].forEach(([k, v]) => goalRows.push(['FIRE', k, v, '', '', '', '', '']));
+          [
+            ['preset', f.preset ?? 'regular'],
+            ['monthly_expenses', f.monthly_expenses ?? ''],
+            ['swr_pct', f.swr_pct ?? ''],
+            ['inflation_pct', f.inflation_pct === null || f.inflation_pct === undefined ? '' : f.inflation_pct],
+            ['monthly_contribution', f.monthly_contribution ?? ''],
+            ['include_cash', f.include_cash === false ? 'false' : 'true'],
+            ['current_age', f.current_age ?? ''],
+            ['retire_age', f.retire_age ?? ''],
+            ['return_source', f.return_source ?? 'safe'],
+            ['custom_nominal_return_pct', f.custom_nominal_return_pct ?? 10]
+          ].forEach(([k, v]) => goalRows.push(['FIRE', k, v, '', '', '', '', '']));
       }
       if (normGoals.modules && typeof normGoals.modules === 'object') {
         Object.entries(normGoals.modules).forEach(([mName, mObj]) => {
@@ -16380,11 +16412,27 @@
       return (normalizeCurrency(cur) || getBaseCurrency()) === 'INR' ? 3.5 : 4.0;
     }
 
+    function _defaultInflationForCurrency(cur) {
+      return (normalizeCurrency(cur) || getBaseCurrency()) === 'INR' ? 6.0 : 3.0;
+    }
+
+    function resolveFireInflationPct(fireCfg) {
+      const f = fireCfg || goalsData?.fire || {};
+      if (f.inflation_pct !== null && f.inflation_pct !== undefined && f.inflation_pct !== '' && Number.isFinite(Number(f.inflation_pct))) {
+        return { pct: _clamp(Number(f.inflation_pct), 0, 30), source: 'plan' };
+      }
+      if (Number.isFinite(settingsInflation) && settingsInflation > 0) {
+        return { pct: _clamp(settingsInflation, 0, 30), source: 'global' };
+      }
+      const cur = getBaseCurrency();
+      return { pct: _defaultInflationForCurrency(cur), source: 'regional_default', currency: cur };
+    }
+
     function _emptyFireModules() {
       return {
         housing: { mode: 'owned', monthly_rent: 0, emi_monthly: 0, emi_years_left: 0, buy_amount: 0, buy_target_year: null, buy_ongoing_monthly: 0, note: '' },
-        kids: { count: 0, birth_lump_sum: 0, monthly_expense: 0, college_lump_sum: 0, college_target_year: null, note: '' },
-        insurance: { annual_premium: 0, medical_buffer: 0, note: '' },
+        kids: { count: 0, birth_lump_sum: 0, monthly_expense: 0, college_lump_sum: 0, college_target_year: null, edu_inflation_pct: null, note: '' },
+        insurance: { annual_premium: 0, medical_buffer: 0, medical_inflation_pct: null, note: '' },
         emergency: { target_months: 0 },
         travel: { annual_budget: 0, note: '' }
       };
@@ -16394,6 +16442,7 @@
       const m = _emptyFireModules();
       if (!rawMods || typeof rawMods !== 'object') return m;
       const num0 = v => { const n = Number(v); return Number.isFinite(n) && n >= 0 ? n : 0; };
+      const pctOpt = v => { if (v === '' || v === null || v === undefined) return null; const n = Number(v); return Number.isFinite(n) && n >= 0 ? _clamp(n, 0, 30) : null; };
       const yrOpt = v => { const n = Number(v); return v !== '' && v !== null && v !== undefined && Number.isFinite(n) && n >= 2000 && n <= 2150 ? Math.round(n) : null; };
       const str = v => String(v ?? '').trim().slice(0, 120);
       if (rawMods.housing && typeof rawMods.housing === 'object') {
@@ -16418,6 +16467,7 @@
           monthly_expense: num0(k.monthly_expense),
           college_lump_sum: num0(k.college_lump_sum),
           college_target_year: yrOpt(k.college_target_year),
+          edu_inflation_pct: pctOpt(k.edu_inflation_pct),
           note: str(k.note)
         };
       }
@@ -16426,6 +16476,7 @@
         m.insurance = {
           annual_premium: num0(ins.annual_premium),
           medical_buffer: num0(ins.medical_buffer),
+          medical_inflation_pct: pctOpt(ins.medical_inflation_pct),
           note: str(ins.note)
         };
       }
@@ -16448,6 +16499,7 @@
         const retSrc = (rf.return_source === 'historical' || rf.return_source === 'custom') ? rf.return_source : 'safe';
         const exp = Number(rf.monthly_expenses);
         const swr = Number(rf.swr_pct);
+        const inflRaw = rf.inflation_pct === '' || rf.inflation_pct === null || rf.inflation_pct === undefined ? null : Number(rf.inflation_pct);
         const contrib = Number(rf.monthly_contribution);
         const cAge = rf.current_age === '' || rf.current_age === null || rf.current_age === undefined ? null : Number(rf.current_age);
         const rAge = rf.retire_age === '' || rf.retire_age === null || rf.retire_age === undefined ? null : Number(rf.retire_age);
@@ -16456,6 +16508,7 @@
           preset,
           monthly_expenses: Number.isFinite(exp) && exp >= 0 ? exp : 0,
           swr_pct: Number.isFinite(swr) && swr > 0 ? _clamp(swr, 2, 6) : _defaultSwrForCurrency(),
+          inflation_pct: (inflRaw !== null && Number.isFinite(inflRaw) && inflRaw >= 0) ? _clamp(inflRaw, 0, 30) : null,
           monthly_contribution: Number.isFinite(contrib) && contrib >= 0 ? contrib : 0,
           include_cash: rf.include_cash !== false,
           current_age: (cAge !== null && Number.isFinite(cAge) && cAge > 0 && cAge <= 120) ? Math.round(cAge) : null,
@@ -16648,6 +16701,31 @@
       return { reached: false, months: null, years: null, capped: true, label: `${maxYears}+ yrs`, points };
     }
 
+    function simulateMonthsWithCrash(startNW, monthlyContrib, realReturnPct, targetFI, crashPct = -0.30, maxYears = 60) {
+      const nw0 = Math.max(0, Number(startNW) || 0);
+      const contrib = Number(monthlyContrib) || 0;
+      const target = Math.max(0, Number(targetFI) || 0);
+      const maxMonths = Math.max(12, Math.round((Number(maxYears) || 60) * 12));
+      const rAnnual = Math.max(-0.99, (Number(realReturnPct) || 0) / 100);
+      const rMonthlyNormal = Math.abs(rAnnual) < 1e-12 ? 0 : Math.pow(1 + rAnnual, 1 / 12) - 1;
+      const rCrashMonthly = Math.pow(Math.max(0.05, 1 + crashPct), 1 / 12) - 1;
+      const points = [nw0];
+      if (target <= 0 || nw0 >= target) return { reached: true, months: 0, years: 0, capped: false, label: 'Reached!', points };
+      let bal = nw0;
+      for (let m = 1; m <= maxMonths; m++) {
+        const rm = m <= 12 ? rCrashMonthly : rMonthlyNormal;
+        bal = bal * (1 + rm) + contrib;
+        if (!Number.isFinite(bal) || bal < 0) bal = 0;
+        points.push(bal);
+        if (bal >= target) {
+          const yrs = m / 12;
+          return { reached: true, months: m, years: yrs, capped: false, label: `${yrs.toFixed(1)} yrs`, points };
+        }
+        if (bal === 0 && contrib <= 0) break;
+      }
+      return { reached: false, months: null, years: null, capped: true, label: `${maxYears}+ yrs`, points };
+    }
+
     function computeFireMetrics(opts = {}) {
       const f = opts.fireConfig || {};
       const mods = _normalizeModules(opts.modules);
@@ -16660,25 +16738,46 @@
       const nw = Math.max(0, Number(opts.currentNetWorth) || 0);
       const cashBalance = Math.max(0, Number(opts.cashReserveBalance) || 0);
       const rReal = Number.isFinite(Number(opts.realReturnPct)) ? Number(opts.realReturnPct) : 0;
+      const inflPct = opts.inflationPct !== undefined && opts.inflationPct !== null && Number.isFinite(Number(opts.inflationPct))
+        ? Math.max(0, Number(opts.inflationPct))
+        : resolveFireInflationPct(f).pct;
+      const rNom = opts.nominalReturnPct !== undefined && opts.nominalReturnPct !== null && Number.isFinite(Number(opts.nominalReturnPct))
+        ? Number(opts.nominalReturnPct)
+        : (((1 + rReal / 100) * (1 + inflPct / 100) - 1) * 100);
       const extraSip = Math.max(0, Number(opts.extraMonthlySip) || 0);
       const refDate = String(opts.referenceDate || getLocalTodayISO()).slice(0, 10);
+      const refYear = Number(refDate.slice(0, 4)) || new Date().getUTCFullYear();
 
-      // Housing
+      // Housing (EMI uses exact Present Value of fixed-nominal annuity discounted at monthly nominal return!)
       let housingMonthly = 0;
       let housingLump = 0;
+      let housingEmiRaw = 0;
       if (mods.housing.mode === 'renting') {
         housingMonthly = mods.housing.monthly_rent;
       } else if (mods.housing.mode === 'emi') {
-        housingLump = mods.housing.emi_monthly * 12 * mods.housing.emi_years_left;
+        const nEmi = Math.round(mods.housing.emi_years_left * 12);
+        housingEmiRaw = mods.housing.emi_monthly * nEmi;
+        if (nEmi > 0 && mods.housing.emi_monthly > 0) {
+          const rNomM = rNom > -99 ? Math.pow(1 + rNom / 100, 1 / 12) - 1 : 0;
+          housingLump = Math.abs(rNomM) > 1e-12
+            ? mods.housing.emi_monthly * (1 - Math.pow(1 + rNomM, -nEmi)) / rNomM
+            : housingEmiRaw;
+        }
       } else if (mods.housing.mode === 'buying') {
         housingLump = mods.housing.buy_amount;
         housingMonthly = mods.housing.buy_ongoing_monthly;
       }
 
-      // Kids
+      // Kids (with optional education inflation real-PV scaling when edu_inflation_pct > general inflation)
       const kidsMonthly = mods.kids.monthly_expense;
       const kidsBirthLump = mods.kids.birth_lump_sum;
-      const kidsCollegeLump = mods.kids.college_lump_sum;
+      const kidsCollegeRaw = mods.kids.college_lump_sum;
+      let kidsCollegeLump = kidsCollegeRaw;
+      const eduInflPct = mods.kids.edu_inflation_pct;
+      if (kidsCollegeRaw > 0 && eduInflPct !== null && Number.isFinite(eduInflPct) && eduInflPct > inflPct && mods.kids.college_target_year && mods.kids.college_target_year > refYear) {
+        const yrsToCollege = mods.kids.college_target_year - refYear;
+        kidsCollegeLump = kidsCollegeRaw * Math.pow((1 + eduInflPct / 100) / (1 + inflPct / 100), yrsToCollege);
+      }
       const kidsLump = kidsBirthLump + kidsCollegeLump;
 
       // Insurance & Travel
@@ -16717,9 +16816,7 @@
 
       const cAge = f.current_age !== null && f.current_age !== undefined && f.current_age !== '' ? Number(f.current_age) : null;
       const rAge = f.retire_age !== null && f.retire_age !== undefined && f.retire_age !== '' ? Number(f.retire_age) : null;
-      let coastFi = null;
-      let yearsToRetire = null;
-      let isCoastReached = false;
+      let coastFi = null, yearsToRetire = null, isCoastReached = false;
       if (cAge !== null && rAge !== null && Number.isFinite(cAge) && Number.isFinite(rAge) && rAge > cAge && targetFi > 0) {
         yearsToRetire = rAge - cAge;
         const growthBase = 1 + Math.max(-0.99, rReal / 100);
@@ -16729,17 +16826,28 @@
         }
       }
 
-      const simLow = simulateMonthsToFI(nw, contrib, rReal - 2, targetFi, 60);
+      // 4-Card Stress Tests: Base, Low Return (-2.5%), Early Crash (-30% Yr 1), Stagnation (-1% real)
       const simBase = simulateMonthsToFI(nw, contrib, rReal, targetFi, 60);
+      const simLow = simulateMonthsToFI(nw, contrib, rReal - 2.5, targetFi, 60);
+      const simCrash = simulateMonthsWithCrash(nw, contrib, rReal, targetFi, -0.30, 60);
+      const simStag = simulateMonthsToFI(nw, contrib, -1.0, targetFi, 60);
       const simHigh = simulateMonthsToFI(nw, contrib, rReal + 2, targetFi, 60);
       const simExtra = extraSip > 0 ? simulateMonthsToFI(nw, contrib + extraSip, rReal, targetFi, 60) : simBase;
 
-      let extraYearsSaved = 0;
-      let extraUnlocksFi = false;
+      let extraYearsSaved = 0, extraUnlocksFi = false;
       if (extraSip > 0 && targetFi > 0) {
         if (simBase.years !== null && simExtra.years !== null) extraYearsSaved = Math.max(0, simBase.years - simExtra.years);
         else if (simBase.years === null && simExtra.years !== null) extraUnlocksFi = true;
       }
+
+      const futureNominalFi = (!simBase.capped && simBase.years !== null && inflPct > 0)
+        ? targetFi * Math.pow(1 + inflPct / 100, simBase.years)
+        : null;
+      const futureYear = (!simBase.capped && simBase.months !== null)
+        ? Number(_addMonthsIso(refDate, simBase.months).slice(0, 4))
+        : null;
+
+      const deltaYrs = (sim) => (simBase.years !== null && sim && sim.years !== null) ? sim.years - simBase.years : null;
 
       const barMax = Math.max(fatFi, nw, 1);
       const fmtEstDate = sim => {
@@ -16753,54 +16861,26 @@
 
       return {
         configured: (coreMonthly > 0 || baseOngoingAnnual > 0 || lumpSumTotal > 0) && targetFi > 0,
-        preset,
-        presetMult,
-        coreMonthly,
-        swr,
-        monthlyContribution: contrib,
-        realReturnPct: rReal,
-        currentNetWorth: nw,
-        cashReserveBalance: cashBalance,
+        preset, presetMult, coreMonthly, swr, inflationPct: inflPct, nominalReturnPct: rNom,
+        monthlyContribution: contrib, realReturnPct: rReal, currentNetWorth: nw, cashReserveBalance: cashBalance,
         breakdown: {
-          housingMonthly, housingLump,
-          kidsMonthly, kidsBirthLump, kidsCollegeLump, kidsLump,
-          insuranceAnnual, medicalBufferLump,
+          housingMonthly, housingLump, housingEmiRaw,
+          kidsMonthly, kidsBirthLump, kidsCollegeRaw, kidsCollegeLump, kidsLump, eduInflPct,
+          insuranceAnnual, medicalBufferLump, medicalInflPct: mods.insurance.medical_inflation_pct,
           travelAnnual,
           emergencyTarget, emergencyFunded, emergencyGap,
-          customGoalsIncludedLump,
-          baseOngoingAnnual, baseOngoingCorpus
+          customGoalsIncludedLump, baseOngoingAnnual, baseOngoingCorpus
         },
-        ongoingAnnual,
-        ongoingCorpus,
-        lumpSumTotal,
-        annualExpenses: ongoingAnnual,
-        leanFi,
-        baseFi,
-        fatFi,
-        targetFi,
-        currentMultiple,
-        baseMultiple,
-        targetMultiple,
-        progressPct,
-        gap,
-        coastFi,
-        yearsToRetire,
-        retireAge: rAge,
-        isCoastReached,
-        leanReached: leanFi > 0 && nw >= leanFi,
-        baseReached: baseFi > 0 && nw >= baseFi,
-        fatReached: fatFi > 0 && nw >= fatFi,
-        barMax,
-        leanBarPct: (leanFi / barMax) * 100,
-        baseBarPct: (baseFi / barMax) * 100,
-        fatBarPct: (fatFi / barMax) * 100,
-        currentBarPct: Math.min(100, (nw / barMax) * 100),
-        simLow, simBase, simHigh, simExtra,
+        ongoingAnnual, ongoingCorpus, lumpSumTotal, annualExpenses: ongoingAnnual,
+        leanFi, baseFi, fatFi, targetFi, futureNominalFi, futureYear,
+        currentMultiple, baseMultiple, targetMultiple, progressPct, gap,
+        coastFi, yearsToRetire, retireAge: rAge, isCoastReached,
+        leanReached: leanFi > 0 && nw >= leanFi, baseReached: baseFi > 0 && nw >= baseFi, fatReached: fatFi > 0 && nw >= fatFi,
+        barMax, leanBarPct: (leanFi / barMax) * 100, baseBarPct: (baseFi / barMax) * 100, fatBarPct: (fatFi / barMax) * 100, currentBarPct: Math.min(100, (nw / barMax) * 100),
+        simBase, simLow, simCrash, simStag, simHigh, simExtra,
+        lowDeltaYears: deltaYrs(simLow), crashDeltaYears: deltaYrs(simCrash), stagDeltaYears: deltaYrs(simStag),
         extraSip, extraYearsSaved, extraUnlocksFi,
-        estDateLow: fmtEstDate(simLow),
-        estDateBase: fmtEstDate(simBase),
-        estDateHigh: fmtEstDate(simHigh),
-        estDateExtra: fmtEstDate(simExtra),
+        estDateLow: fmtEstDate(simLow), estDateBase: fmtEstDate(simBase), estDateCrash: fmtEstDate(simCrash), estDateStag: fmtEstDate(simStag), estDateHigh: fmtEstDate(simHigh), estDateExtra: fmtEstDate(simExtra),
         referenceDate: refDate
       };
     }
@@ -16926,19 +17006,20 @@
     function resolveFireRealReturn(fireCfg) {
       const f = fireCfg || goalsData?.fire || {};
       const src = f.return_source || 'safe';
-      const infl = Number.isFinite(settingsInflation) ? settingsInflation : 0;
+      const inflInfo = resolveFireInflationPct(f);
+      const infl = inflInfo.pct;
       if (src === 'historical') {
         const hist = getHistoricalRealNavCagr(DATA?.accounts || [], infl);
-        if (hist.nominalCagrPct !== null) return { source: 'historical', nominalPct: hist.nominalCagrPct, realPct: hist.realCagrPct, years: hist.years, lowHistory: hist.lowHistory };
+        if (hist.nominalCagrPct !== null) return { source: 'historical', nominalPct: hist.nominalCagrPct, realPct: hist.realCagrPct, inflationPct: infl, inflSource: inflInfo.source, years: hist.years, lowHistory: hist.lowHistory };
         const safeNom = Number.isFinite(settingsRFR) ? settingsRFR : 7;
-        return { source: 'historical', nominalPct: safeNom, realPct: computeRealReturnRate(safeNom, infl), years: hist.years, lowHistory: true, fallback: true };
+        return { source: 'historical', nominalPct: safeNom, realPct: computeRealReturnRate(safeNom, infl), inflationPct: infl, inflSource: inflInfo.source, years: hist.years, lowHistory: true, fallback: true };
       }
       if (src === 'custom') {
         const nom = Number.isFinite(Number(f.custom_nominal_return_pct)) ? Number(f.custom_nominal_return_pct) : 10;
-        return { source: 'custom', nominalPct: nom, realPct: computeRealReturnRate(nom, infl), years: null, lowHistory: false };
+        return { source: 'custom', nominalPct: nom, realPct: computeRealReturnRate(nom, infl), inflationPct: infl, inflSource: inflInfo.source, years: null, lowHistory: false };
       }
       const safeNom = Number.isFinite(settingsRFR) ? settingsRFR : 7;
-      return { source: 'safe', nominalPct: safeNom, realPct: computeRealReturnRate(safeNom, infl), years: null, lowHistory: false };
+      return { source: 'safe', nominalPct: safeNom, realPct: computeRealReturnRate(safeNom, infl), inflationPct: infl, inflSource: inflInfo.source, years: null, lowHistory: false };
     }
 
     function getLiveFireSnapshot() {
@@ -16955,6 +17036,8 @@
         currentNetWorth: nwInfo.netWorth,
         cashReserveBalance: cashBalance,
         realReturnPct: retInfo.realPct,
+        nominalReturnPct: retInfo.nominalPct,
+        inflationPct: retInfo.inflationPct,
         referenceDate: nwInfo.latestDate,
         extraMonthlySip: _fireExtraSipDraft
       });
@@ -16983,6 +17066,7 @@
       if (!goalsData.fire || typeof goalsData.fire !== 'object') {
         goalsData.fire = {
           preset: 'regular', monthly_expenses: 0, swr_pct: _defaultSwrForCurrency(),
+          inflation_pct: null,
           monthly_contribution: 0, include_cash: true, current_age: null, retire_age: null,
           return_source: 'safe', custom_nominal_return_pct: 10
         };
@@ -17002,8 +17086,10 @@
       if (swrHint) swrHint.textContent = `Default ${_defaultSwrForCurrency().toFixed(1)}%`;
 
       const set = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
+      const inflInfo = resolveFireInflationPct(f);
       set('fireExpenseInput', f && f.monthly_expenses > 0 ? f.monthly_expenses : '');
       set('fireSwrInput', f ? f.swr_pct : _defaultSwrForCurrency());
+      set('fireInflationInput', inflInfo.pct);
       set('fireContribInput', f && f.monthly_contribution > 0 ? f.monthly_contribution : '');
       const cashEl = document.getElementById('fireIncludeCash');
       if (cashEl) cashEl.checked = f ? f.include_cash !== false : true;
@@ -17031,6 +17117,8 @@
       const f = _ensureFireDraftObject();
       const exp = parseFloat(document.getElementById('fireExpenseInput')?.value);
       const swr = parseFloat(document.getElementById('fireSwrInput')?.value);
+      const inflRaw = document.getElementById('fireInflationInput')?.value;
+      const inflNum = parseFloat(inflRaw);
       const con = parseFloat(document.getElementById('fireContribInput')?.value);
       const cAge = parseFloat(document.getElementById('fireCurrentAge')?.value);
       const rAge = parseFloat(document.getElementById('fireRetireAge')?.value);
@@ -17038,6 +17126,7 @@
       const cust = parseFloat(document.getElementById('fireCustomReturnInput')?.value);
       f.monthly_expenses = Number.isFinite(exp) && exp >= 0 ? exp : 0;
       f.swr_pct = Number.isFinite(swr) && swr > 0 ? _clamp(swr, 2, 6) : _defaultSwrForCurrency();
+      f.inflation_pct = (inflRaw !== '' && inflRaw !== undefined && Number.isFinite(inflNum) && inflNum >= 0) ? _clamp(inflNum, 0, 30) : null;
       f.monthly_contribution = Number.isFinite(con) && con >= 0 ? con : 0;
       f.include_cash = Boolean(document.getElementById('fireIncludeCash')?.checked ?? true);
       f.current_age = Number.isFinite(cAge) && cAge > 0 ? Math.round(cAge) : null;
@@ -17109,7 +17198,8 @@
       const metrics = computeFireMetrics({
         fireConfig: f, modules: goalsData.modules, customGoals: goalsData.custom_goals || [],
         currentNetWorth: nwInfo.netWorth, cashReserveBalance: cashBalance,
-        realReturnPct: retInfo.realPct, referenceDate: nwInfo.latestDate
+        realReturnPct: retInfo.realPct, nominalReturnPct: retInfo.nominalPct, inflationPct: retInfo.inflationPct,
+        referenceDate: nwInfo.latestDate
       });
       goalsData.baseline = {
         date: nwInfo.latestDate,
@@ -17165,7 +17255,7 @@
       if (!el) return;
       const nwInfo = getCurrentPortfolioNetWorth(true);
       const t12 = getTrailing12mAvgCashflow(DATA?.accounts || []);
-      const hist = getHistoricalRealNavCagr(DATA?.accounts || [], Number.isFinite(settingsInflation) ? settingsInflation : 0);
+      const hist = getHistoricalRealNavCagr(DATA?.accounts || [], resolveFireInflationPct(goalsData?.fire).pct);
       const taxVals = Object.values(taxData || {}).map(Number).filter(v => Number.isFinite(v) && v > 0);
       const taxAvg = taxVals.length ? taxVals.reduce((s, v) => s + v, 0) / taxVals.length : 0;
       const chips = [
@@ -17198,29 +17288,36 @@
         hImpact = `+${fmtCompact(mods.housing.monthly_rent)}/mo`;
         hMeta = `Ongoing rent added to your annual corpus.`;
       } else if (mods.housing.mode === 'emi') {
-        const lump = mods.housing.emi_monthly * 12 * mods.housing.emi_years_left;
+        const emiMeta = snap?.metrics?.breakdown;
+        const nEmi = Math.round(mods.housing.emi_years_left * 12);
+        const rawEmi = emiMeta ? emiMeta.housingEmiRaw : (mods.housing.emi_monthly * nEmi);
+        const rNomM = retInfo.nominalPct > -99 ? Math.pow(1 + retInfo.nominalPct / 100, 1 / 12) - 1 : 0;
+        const pvEmi = emiMeta ? emiMeta.housingLump : (Math.abs(rNomM) > 1e-12 && nEmi > 0 ? mods.housing.emi_monthly * (1 - Math.pow(1 + rNomM, -nEmi)) / rNomM : rawEmi);
         hTitle = 'Ongoing EMI';
-        hImpact = `+${fmtCompact(lump)} lump`;
-        hMeta = `${fmtCompact(mods.housing.emi_monthly)}/mo × ${mods.housing.emi_years_left} yrs remaining (capitalized).`;
+        hImpact = `+${fmtCompact(pvEmi)} PV`;
+        hMeta = `PV needed today: <strong>${fmtCompact(pvEmi)}</strong> (vs ${fmtCompact(rawEmi)} raw remaining payments) · ${fmtCompact(mods.housing.emi_monthly)}/mo × ${mods.housing.emi_years_left} yrs.`;
       } else if (mods.housing.mode === 'buying') {
         hTitle = 'Buying a Home';
         hImpact = `+${fmtCompact(mods.housing.buy_amount)} lump${mods.housing.buy_ongoing_monthly > 0 ? ` · +${fmtCompact(mods.housing.buy_ongoing_monthly)}/mo` : ''}`;
-        hMeta = `${mods.housing.buy_target_year ? `Target ${mods.housing.buy_target_year} · ` : ''}Down payment / outright buy reserve.`;
+        hMeta = `${mods.housing.buy_target_year ? `Target ${mods.housing.buy_target_year} · ` : ''}Today&apos;s prices — inflation handled via real returns.`;
       }
       if (mods.housing.note) hMeta += ` · ${escHtml(mods.housing.note)}`;
 
       // Kids summary
-      const kLump = mods.kids.birth_lump_sum + mods.kids.college_lump_sum;
+      const kColPv = snap?.metrics?.breakdown ? snap.metrics.breakdown.kidsCollegeLump : mods.kids.college_lump_sum;
+      const kLump = mods.kids.birth_lump_sum + kColPv;
+      const kEduTag = mods.kids.edu_inflation_pct !== null && mods.kids.edu_inflation_pct !== undefined ? ` · ${mods.kids.edu_inflation_pct}% edu infl` : '';
       const kMeta = mods.kids.count === 0 && kLump === 0 && mods.kids.monthly_expense === 0
         ? 'No kids expenses planned yet.'
-        : `${mods.kids.count} kid${mods.kids.count === 1 ? '' : 's'} · Birth ${fmtCompact(mods.kids.birth_lump_sum)} · College ${fmtCompact(mods.kids.college_lump_sum)}${mods.kids.college_target_year ? ` (${mods.kids.college_target_year})` : ''}${mods.kids.note ? ` · ${escHtml(mods.kids.note)}` : ''}`;
+        : `${mods.kids.count} kid${mods.kids.count === 1 ? '' : 's'} · Birth ${fmtCompact(mods.kids.birth_lump_sum)} · College ${fmtCompact(kColPv)}${mods.kids.college_target_year ? ` (${mods.kids.college_target_year})` : ''}${kEduTag}${mods.kids.note ? ` · ${escHtml(mods.kids.note)}` : ''}`;
       const kImpact = (mods.kids.monthly_expense > 0 ? `+${fmtCompact(mods.kids.monthly_expense)}/mo` : '') +
         (kLump > 0 ? `${mods.kids.monthly_expense > 0 ? ' · ' : ''}+${fmtCompact(kLump)} lump` : '') || fmt(0);
 
       // Insurance summary
       const iImpact = (mods.insurance.annual_premium > 0 ? `+${fmtCompact(mods.insurance.annual_premium)}/yr` : '') +
         (mods.insurance.medical_buffer > 0 ? `${mods.insurance.annual_premium > 0 ? ' · ' : ''}+${fmtCompact(mods.insurance.medical_buffer)} lump` : '') || fmt(0);
-      const iMeta = `Health & term premiums (ongoing) + medical buffer reserve.${mods.insurance.note ? ` · ${escHtml(mods.insurance.note)}` : ''}`;
+      const iMedTag = mods.insurance.medical_inflation_pct !== null && mods.insurance.medical_inflation_pct !== undefined ? ` · ${mods.insurance.medical_inflation_pct}% med infl` : '';
+      const iMeta = `Health & term premiums (ongoing) + medical buffer reserve${iMedTag}.${mods.insurance.note ? ` · ${escHtml(mods.insurance.note)}` : ''}`;
 
       // Emergency summary
       const eImpact = emTarget === 0 ? 'Off' : (emGap <= 0 ? 'Funded ✓' : `+${fmtCompact(emGap)} gap`);
@@ -17271,15 +17368,19 @@
           realReturnPct: retInfo.realPct,
           referenceDate: nwInfo.latestDate
         });
+        const isSharedWithFire = gm.linkedAccount === '__all__' && gm.includeInFire;
         const barW = Math.min(100, gm.fundedPct);
         const sipTxt = gm.gap <= 0 ? `<span style="color:#34d399;font-weight:700;">Funded!</span>`
           : (gm.isPast ? `<span style="color:#fbbf24;">Past due</span>`
             : (gm.requiredMonthlySip === null ? `Gap ${fmtCompact(gm.gap)}` : `SIP ${fmtCompact(gm.requiredMonthlySip)}/mo`));
         const scopeTxt = gm.linkedAccount === '__all__' ? 'All Accounts' : gm.linkedAccount;
+        const metaHtml = isSharedWithFire
+          ? `<span class="fire-coast-badge" style="padding:1px 7px;font-size:10px;margin-right:4px;">Shared w/ FIRE NW</span>${fmtCompact(gm.targetAmount)} included inside Total FIRE Target${gm.targetDate ? ` · Due ${escHtml(gm.targetDate)}` : ''}.`
+          : `${escHtml(scopeTxt)}${gm.allocPct < 100 ? ` · ${gm.allocPct}%` : ''}${gm.linkedAccount === '__all__' ? ' (of total NW)' : ''}${gm.targetDate ? ` · Due ${escHtml(gm.targetDate)}` : ''} · <strong>${gm.fundedPct.toFixed(0)}%</strong> (${sipTxt})`;
         cards.push(`<div class="fire-block-card">
           <div class="fire-block-head"><div class="fire-block-title">🎯 ${escHtml(gm.name)}</div><span class="fire-block-impact" style="color:${gm.includeInFire ? '#a5b4fc' : 'var(--muted)'};">${gm.includeInFire ? `+${fmtCompact(gm.targetAmount)}` : 'Excluded'}</span></div>
-          <div class="fire-block-meta">${escHtml(scopeTxt)}${gm.allocPct < 100 ? ` · ${gm.allocPct}%` : ''}${gm.targetDate ? ` · Due ${escHtml(gm.targetDate)}` : ''} · <strong>${gm.fundedPct.toFixed(0)}%</strong> (${sipTxt})</div>
-          <div class="fire-goal-bar" style="margin:3px 0;"><div class="fire-goal-bar-fill" style="width:${barW.toFixed(1)}%"></div></div>
+          <div class="fire-block-meta">${metaHtml}</div>
+          ${isSharedWithFire ? '' : `<div class="fire-goal-bar" style="margin:3px 0;"><div class="fire-goal-bar-fill" style="width:${barW.toFixed(1)}%"></div></div>`}
           <div class="fire-block-foot">
             <button type="button" class="fire-inc-toggle ${gm.includeInFire ? 'is-on' : ''}" data-gid="${escHtml(gm.id)}" onclick="toggleCustomGoalInFire(this.dataset.gid)">${gm.includeInFire ? '✓ In FIRE' : '+ Include'}</button>
             <div style="display:flex;gap:5px;">
@@ -17349,14 +17450,20 @@
             ${field('modKidsBirth', `Upfront / Birth Lump Sum (${sym})`, k.birth_lump_sum || '', 'number', 'e.g. 200000', 'min="0" step="10000"')}
             ${field('modKidsCollege', `College Lump Sum (${sym})`, k.college_lump_sum || '', 'number', 'e.g. 2000000', 'min="0" step="50000"')}
           </div>
-          ${field('modKidsCollegeYr', 'College Target Year (optional)', k.college_target_year || '', 'number', 'e.g. 2042', 'min="2025" max="2100"')}
-          ${field('modNote', 'Note (optional)', k.note || '', 'text', 'In today\'s purchasing power', 'maxlength="120"')}`;
+          <div class="fire-grid-2">
+            ${field('modKidsCollegeYr', 'College Target Year (optional)', k.college_target_year || '', 'number', 'e.g. 2042', 'min="2025" max="2100"')}
+            ${field('modKidsEduInfl', 'Education Inflation % (optional)', k.edu_inflation_pct !== null && k.edu_inflation_pct !== undefined ? k.edu_inflation_pct : '', 'number', 'e.g. 8–10%', 'min="0" max="30" step="0.5"')}
+          </div>
+          ${field('modNote', 'Note (optional)', k.note || '', 'text', "Today's prices — inflation handled via real returns", 'maxlength="120"')}`;
       } else if (kind === 'insurance') {
         titleEl.textContent = '🏥 Insurance & Healthcare';
         const ins = mods.insurance;
         bodyEl.innerHTML = `
           ${field('modInsAnnual', `Annual Health + Term Premium (${sym}/yr)`, ins.annual_premium || '', 'number', 'e.g. 25000', 'min="0" step="1000"')}
-          ${field('modInsBuffer', `One-Time Medical Buffer (${sym})`, ins.medical_buffer || '', 'number', 'e.g. 200000', 'min="0" step="10000"')}
+          <div class="fire-grid-2">
+            ${field('modInsBuffer', `One-Time Medical Buffer (${sym})`, ins.medical_buffer || '', 'number', 'e.g. 200000', 'min="0" step="10000"')}
+            ${field('modInsMedInfl', 'Medical Inflation % (optional)', ins.medical_inflation_pct !== null && ins.medical_inflation_pct !== undefined ? ins.medical_inflation_pct : '', 'number', 'e.g. 10%', 'min="0" max="30" step="0.5"')}
+          </div>
           ${field('modNote', 'Note (optional)', ins.note || '', 'text', 'e.g. Family floater + term cover', 'maxlength="120"')}`;
       } else if (kind === 'emergency') {
         titleEl.textContent = '🛡️ Emergency Fund';
@@ -17426,19 +17533,23 @@
         };
         goalsData.modules = mods;
       } else if (_fireModKind === 'kids') {
+        const eduRaw = val('modKidsEduInfl');
         mods.kids = {
           count: Math.round(_clamp(num('modKidsCount'), 0, 4)),
           monthly_expense: num('modKidsMonthly'),
           birth_lump_sum: num('modKidsBirth'),
           college_lump_sum: num('modKidsCollege'),
           college_target_year: yr('modKidsCollegeYr'),
+          edu_inflation_pct: eduRaw !== '' && eduRaw !== undefined && Number.isFinite(parseFloat(eduRaw)) ? _clamp(parseFloat(eduRaw), 0, 30) : null,
           note: String(val('modNote') || '').trim().slice(0, 120)
         };
         goalsData.modules = mods;
       } else if (_fireModKind === 'insurance') {
+        const medRaw = val('modInsMedInfl');
         mods.insurance = {
           annual_premium: num('modInsAnnual'),
           medical_buffer: num('modInsBuffer'),
+          medical_inflation_pct: medRaw !== '' && medRaw !== undefined && Number.isFinite(parseFloat(medRaw)) ? _clamp(parseFloat(medRaw), 0, 30) : null,
           note: String(val('modNote') || '').trim().slice(0, 120)
         };
         goalsData.modules = mods;
@@ -17480,6 +17591,7 @@
           preset: (fCur.preset === 'lean' || fCur.preset === 'fat') ? fCur.preset : 'regular',
           monthly_expenses: Number(fCur.monthly_expenses) > 0 ? Number(fCur.monthly_expenses) : 50000,
           swr_pct: Number(fCur.swr_pct) > 0 ? Number(fCur.swr_pct) : _defaultSwrForCurrency(),
+          inflation_pct: fCur.inflation_pct !== null && fCur.inflation_pct !== undefined ? Number(fCur.inflation_pct) : resolveFireInflationPct(fCur).pct,
           monthly_contribution: Number(fCur.monthly_contribution) >= 0 && fCur.monthly_contribution !== undefined ? Number(fCur.monthly_contribution) : Math.max(0, Math.round(getTrailing12mAvgCashflow(DATA?.accounts || []).avgMonthly)),
           include_cash: fCur.include_cash !== false,
           current_age: fCur.current_age ?? 32,
@@ -17506,6 +17618,8 @@
         currentNetWorth: nwInfo.netWorth,
         cashReserveBalance: cashBalance,
         realReturnPct: retInfo.realPct,
+        nominalReturnPct: retInfo.nominalPct,
+        inflationPct: retInfo.inflationPct,
         referenceDate: nwInfo.latestDate
       });
     }
@@ -17517,6 +17631,15 @@
       bar.innerHTML = `
         <div><div style="font-size:10px;text-transform:uppercase;color:var(--muted);font-weight:700;">Live Total FIRE Target</div><div style="font-size:20px;font-weight:800;color:#e0e7ff;">${fmt(m.targetFi)}</div></div>
         <div style="font-size:11.5px;color:#cbd5e1;text-align:right;">Ongoing <strong>${fmtCompact(m.ongoingCorpus)}</strong> + Lump Sums <strong>${fmtCompact(m.lumpSumTotal)}</strong><br><span style="color:#5eead4;">${m.progressPct.toFixed(1)}% funded · ${m.simBase.label}</span></div>`;
+    }
+
+    function _updateWizEmiPvHint() {
+      const el = document.getElementById('wizEmiPvHint');
+      if (!el || !_wizDraft) return;
+      const h = _wizDraft.modules.housing;
+      const wm = _computeWizMetrics();
+      const emiRaw = h.emi_monthly * Math.round(h.emi_years_left * 12);
+      el.innerHTML = `PV needed today: <strong>${fmt(wm.breakdown.housingLump)}</strong> (vs ${fmt(emiRaw)} raw remaining payments) — discounted at ${wm.nominalReturnPct.toFixed(1)}% nominal.`;
     }
 
     function wizSetStep(n) { _wizStep = _clamp(n, 1, 7); renderFireWizard(); }
@@ -17567,7 +17690,8 @@
       const m = computeFireMetrics({
         fireConfig: goalsData.fire, modules: goalsData.modules, customGoals: goalsData.custom_goals,
         currentNetWorth: nwInfo.netWorth, cashReserveBalance: cashBalance,
-        realReturnPct: retInfo.realPct, referenceDate: nwInfo.latestDate
+        realReturnPct: retInfo.realPct, nominalReturnPct: retInfo.nominalPct, inflationPct: retInfo.inflationPct,
+        referenceDate: nwInfo.latestDate
       });
       goalsData.baseline = {
         date: nwInfo.latestDate,
@@ -17609,19 +17733,21 @@
             <div class="fire-field"><label>SWR % (Default ${_defaultSwrForCurrency().toFixed(1)}%)</label><input type="number" class="form-input" value="${f.swr_pct}" min="2" max="6" step="0.1" oninput="wizUpdate('fire.swr_pct', Math.min(6, Math.max(2, +this.value||${_defaultSwrForCurrency()})))"></div>
           </div>
           <div class="fire-grid-2">
-            <div class="fire-field"><label>Current Age</label><input type="number" class="form-input" value="${f.current_age ?? ''}" min="10" max="100" oninput="wizUpdate('fire.current_age', this.value?Math.round(+this.value):null)"></div>
-            <div class="fire-field"><label>Target Retire Age (for Coast FI)</label><input type="number" class="form-input" value="${f.retire_age ?? ''}" min="15" max="100" oninput="wizUpdate('fire.retire_age', this.value?Math.round(+this.value):null)"></div>
+            <div class="fire-field"><label>Est. Inflation % (${getBaseCurrency() === 'INR' ? 'INR default 6%' : 'default 3%'})</label><input type="number" class="form-input" value="${f.inflation_pct}" min="0" max="30" step="0.5" oninput="wizUpdate('fire.inflation_pct', Math.max(0, Math.min(30, this.value===''?${_defaultInflationForCurrency()}:+this.value)))"></div>
+            <div class="fire-field"><label>Current Age / Retire Age</label><div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;"><input type="number" class="form-input" placeholder="Now" value="${f.current_age ?? ''}" min="10" max="100" oninput="wizUpdate('fire.current_age', this.value?Math.round(+this.value):null)"><input type="number" class="form-input" placeholder="Retire" value="${f.retire_age ?? ''}" min="15" max="100" oninput="wizUpdate('fire.retire_age', this.value?Math.round(+this.value):null)"></div></div>
           </div>`;
       } else if (_wizStep === 2) {
         const h = md.housing;
+        const wm = _computeWizMetrics();
+        const emiRaw = h.emi_monthly * Math.round(h.emi_years_left * 12);
         body.innerHTML = `
-          <div style="font-size:12px;color:var(--muted);margin-bottom:10px;">How is your housing handled? Rent adds to your ongoing corpus; EMI payoff &amp; buying a home add as clear lump sums.</div>
+          <div style="font-size:12px;color:var(--muted);margin-bottom:10px;">How is your housing handled? Rent adds to your ongoing corpus; EMI payoff uses Present Value discounted at nominal return; Buying a Home adds as today&apos;s-price lump sum.</div>
           <div class="fire-wiz-modes">
-            ${[['owned', 'Sorted (Owned)', 'Paid off — adds 0'], ['renting', 'Renting', 'Monthly rent → ongoing'], ['emi', 'Ongoing EMI', 'Remaining EMI → lump sum'], ['buying', 'Buying a Home', 'Purchase/down payment lump sum']].map(([k, t, d]) =>
+            ${[['owned', 'Sorted (Owned)', 'Paid off — adds 0'], ['renting', 'Renting', 'Monthly rent → ongoing'], ['emi', 'Ongoing EMI', 'PV of remaining EMI'], ['buying', 'Buying a Home', 'Purchase/down payment lump sum']].map(([k, t, d]) =>
               `<button type="button" class="fire-wiz-mode-btn ${h.mode === k ? 'active' : ''}" onclick="wizUpdate('modules.housing.mode','${k}');renderFireWizard()"><strong>${t}</strong><div style="font-size:10.5px;color:var(--muted);margin-top:2px;">${d}</div></button>`).join('')}
           </div>
           ${h.mode === 'renting' ? `<div class="fire-field"><label>Monthly Rent (${sym})</label><input type="number" class="form-input" value="${h.monthly_rent || ''}" min="0" step="500" oninput="wizUpdate('modules.housing.monthly_rent', Math.max(0,+this.value||0))"></div>` : ''}
-          ${h.mode === 'emi' ? `<div class="fire-grid-2"><div class="fire-field"><label>Monthly EMI (${sym})</label><input type="number" class="form-input" value="${h.emi_monthly || ''}" min="0" step="500" oninput="wizUpdate('modules.housing.emi_monthly', Math.max(0,+this.value||0))"></div><div class="fire-field"><label>Years Remaining</label><input type="number" class="form-input" value="${h.emi_years_left || ''}" min="0" max="50" step="0.5" oninput="wizUpdate('modules.housing.emi_years_left', Math.max(0,+this.value||0))"></div></div>` : ''}
+          ${h.mode === 'emi' ? `<div class="fire-grid-2"><div class="fire-field"><label>Monthly EMI (${sym})</label><input type="number" class="form-input" value="${h.emi_monthly || ''}" min="0" step="500" oninput="wizUpdate('modules.housing.emi_monthly', Math.max(0,+this.value||0));_updateWizEmiPvHint()"></div><div class="fire-field"><label>Years Remaining</label><input type="number" class="form-input" value="${h.emi_years_left || ''}" min="0" max="50" step="0.5" oninput="wizUpdate('modules.housing.emi_years_left', Math.max(0,+this.value||0));_updateWizEmiPvHint()"></div></div><div id="wizEmiPvHint" class="fire-coast-note" style="margin:4px 0 0;">PV needed today: <strong>${fmt(wm.breakdown.housingLump)}</strong> (vs ${fmt(emiRaw)} raw remaining payments) — discounted at ${wm.nominalReturnPct.toFixed(1)}% nominal.</div>` : ''}
           ${h.mode === 'buying' ? `<div class="fire-grid-2"><div class="fire-field"><label>Purchase / Down Payment (${sym})</label><input type="number" class="form-input" value="${h.buy_amount || ''}" min="0" step="10000" oninput="wizUpdate('modules.housing.buy_amount', Math.max(0,+this.value||0))"></div><div class="fire-field"><label>Target Year (optional)</label><input type="number" class="form-input" value="${h.buy_target_year || ''}" min="2025" max="2100" oninput="wizUpdate('modules.housing.buy_target_year', this.value?Math.round(+this.value):null)"></div></div><div class="fire-field"><label>Ongoing Upkeep / mo (${sym})</label><input type="number" class="form-input" value="${h.buy_ongoing_monthly || ''}" min="0" step="500" oninput="wizUpdate('modules.housing.buy_ongoing_monthly', Math.max(0,+this.value||0))"></div>` : ''}`;
       } else if (_wizStep === 3) {
         const k = md.kids;
@@ -17658,7 +17784,7 @@
           </div>`;
       } else if (_wizStep === 6) {
         const t12 = getTrailing12mAvgCashflow(DATA?.accounts || []);
-        const hist = getHistoricalRealNavCagr(DATA?.accounts || [], Number.isFinite(settingsInflation) ? settingsInflation : 0);
+        const hist = getHistoricalRealNavCagr(DATA?.accounts || [], resolveFireInflationPct(goalsData?.fire).pct);
         body.innerHTML = `
           <div class="fire-grid-2">
             <div class="fire-field"><label>Monthly Contribution (${sym}) ${t12.months > 0 ? `<button type="button" class="entry-mini-btn" onclick="wizUpdate('fire.monthly_contribution',${Math.max(0, Math.round(t12.avgMonthly))});renderFireWizard()">Use 12M avg (${fmtCompact(t12.avgMonthly)})</button>` : ''}</label><input type="number" class="form-input" value="${f.monthly_contribution}" min="0" step="1000" oninput="wizUpdate('fire.monthly_contribution', Math.max(0,+this.value||0))"></div>
@@ -17689,15 +17815,16 @@
                 ${b.kidsMonthly > 0 ? `<tr><td>Kids Monthly</td><td>Ongoing</td><td>${fmt(b.kidsMonthly * m.presetMult * 12)}/yr</td><td>${fmt((b.kidsMonthly * m.presetMult * 12) / (m.swr / 100))}</td></tr>` : ''}
                 ${b.insuranceAnnual > 0 ? `<tr><td>Insurance Premiums</td><td>Ongoing</td><td>${fmt(b.insuranceAnnual * m.presetMult)}/yr</td><td>${fmt((b.insuranceAnnual * m.presetMult) / (m.swr / 100))}</td></tr>` : ''}
                 ${b.travelAnnual > 0 ? `<tr><td>Travel &amp; Fun</td><td>Ongoing</td><td>${fmt(b.travelAnnual * m.presetMult)}/yr</td><td>${fmt((b.travelAnnual * m.presetMult) / (m.swr / 100))}</td></tr>` : ''}
-                ${b.housingLump > 0 ? `<tr><td>Housing (EMI / Buy)</td><td>Lump Sum</td><td>One-time</td><td>${fmt(b.housingLump)}</td></tr>` : ''}
-                ${b.kidsLump > 0 ? `<tr><td>Kids (Birth + College)</td><td>Lump Sum</td><td>One-time</td><td>${fmt(b.kidsLump)}</td></tr>` : ''}
+                ${b.housingLump > 0 ? `<tr><td>Housing (${md.housing.mode === 'emi' ? 'EMI PV' : 'Buy'})</td><td>Lump Sum</td><td>${md.housing.mode === 'emi' ? `vs ${fmtCompact(b.housingEmiRaw)} raw` : 'Today\'s prices'}</td><td>${fmt(b.housingLump)}</td></tr>` : ''}
+                ${b.kidsLump > 0 ? `<tr><td>Kids (Birth + College)</td><td>Lump Sum</td><td>${b.eduInflPct ? `${b.eduInflPct}% edu infl` : 'Today\'s prices'}</td><td>${fmt(b.kidsLump)}</td></tr>` : ''}
                 ${b.medicalBufferLump > 0 ? `<tr><td>Medical Buffer</td><td>Lump Sum</td><td>One-time</td><td>${fmt(b.medicalBufferLump)}</td></tr>` : ''}
                 <tr><td>Emergency Fund (${md.emergency.target_months} mo)</td><td>Lump Sum</td><td>Funded ${fmtCompact(b.emergencyFunded)}</td><td>${fmt(b.emergencyGap)}</td></tr>
-                ${b.customGoalsIncludedLump > 0 ? `<tr><td>Included Custom Goals</td><td>Lump Sum</td><td>One-time</td><td>${fmt(b.customGoalsIncludedLump)}</td></tr>` : ''}
+                ${b.customGoalsIncludedLump > 0 ? `<tr><td>Included Custom Goals</td><td>Lump Sum</td><td>Shared w/ FIRE NW</td><td>${fmt(b.customGoalsIncludedLump)}</td></tr>` : ''}
                 <tr style="background:rgba(99,102,241,0.12);font-weight:800;"><td>Total FIRE Number</td><td colspan="2">Ongoing ${fmtCompact(m.ongoingCorpus)} + Lump ${fmtCompact(m.lumpSumTotal)}</td><td style="color:#a5b4fc;">${fmt(m.targetFi)}</td></tr>
               </tbody>
             </table>
           </div>
+          ${m.futureNominalFi && m.futureYear ? `<div style="font-size:11.5px;color:var(--muted);margin-top:8px;"><strong>${fmtCompact(m.targetFi)}</strong> in today&apos;s money · <strong>≈ ${fmtCompact(m.futureNominalFi)} in ${m.futureYear}</strong> (at ${m.inflationPct.toFixed(1)}% inflation) · Real return: <strong>${m.realReturnPct >= 0 ? '+' : ''}${m.realReturnPct.toFixed(2)}%/yr</strong>.</div>` : ''}
           ${m.coastFi !== null ? `<div class="fire-coast-note" style="margin:10px 0 0;">${formatCoastFiHtml(m)}</div>` : ''}`;
       }
 
@@ -17730,21 +17857,21 @@
         hist = fromBase.length >= 2 ? fromBase : histFull.slice(-24);
       } else hist = histFull.slice(-24);
 
-      const simMaxMonths = Math.max(12, Math.min(600, Math.max(m.simBase.months ?? 240, Math.min(360, m.simLow.months ?? 240)) + 12));
+      const simMaxMonths = Math.max(12, Math.min(600, Math.max(m.simBase.months ?? 240, Math.min(360, m.simCrash.months ?? 240), Math.min(360, m.simLow.months ?? 240)) + 12));
       const step = simMaxMonths <= 60 ? 1 : (simMaxMonths <= 180 ? 3 : 6);
       const lastHist = hist.length ? hist[hist.length - 1] : { month: m.referenceDate.slice(0, 7), net_worth: m.currentNetWorth };
       const labels = hist.map(p => p.month);
       const actualData = hist.map(p => Math.round(p.net_worth));
       const baseProj = hist.map((_, i) => i === hist.length - 1 ? Math.round(lastHist.net_worth) : null);
       const lowProj = hist.map((_, i) => i === hist.length - 1 ? Math.round(lastHist.net_worth) : null);
-      const highProj = hist.map((_, i) => i === hist.length - 1 ? Math.round(lastHist.net_worth) : null);
+      const crashProj = hist.map((_, i) => i === hist.length - 1 ? Math.round(lastHist.net_worth) : null);
       const getPt = (sim, mo) => (sim && Array.isArray(sim.points) && mo < sim.points.length) ? Math.round(sim.points[mo]) : null;
       for (let mo = step; mo <= simMaxMonths; mo += step) {
         labels.push(_addMonthsIso(lastHist.month, mo));
         actualData.push(null);
         baseProj.push(getPt(m.simBase, mo));
         lowProj.push(getPt(m.simLow, mo));
-        highProj.push(getPt(m.simHigh, mo));
+        crashProj.push(getPt(m.simCrash, mo));
       }
 
       chartInstances.chartFireTrajectory = new Chart(canvas.getContext('2d'), {
@@ -17754,8 +17881,8 @@
           datasets: [
             { label: 'Actual Net Worth', data: actualData, borderColor: '#f8fafc', backgroundColor: 'rgba(99, 102, 241, 0.14)', borderWidth: 2.6, pointRadius: 0, tension: 0.25, fill: true, spanGaps: false },
             { label: `Base (${m.realReturnPct.toFixed(1)}% real)`, data: baseProj, borderColor: '#14b8a6', borderWidth: 2.4, pointRadius: 0, tension: 0.2, spanGaps: false },
-            { label: `+2% (${(m.realReturnPct + 2).toFixed(1)}%)`, data: highProj, borderColor: '#22c55e', borderWidth: 1.6, borderDash: [5, 5], pointRadius: 0, tension: 0.2, spanGaps: false },
-            { label: `-2% (${(m.realReturnPct - 2).toFixed(1)}%)`, data: lowProj, borderColor: '#f59e0b', borderWidth: 1.6, borderDash: [5, 5], pointRadius: 0, tension: 0.2, spanGaps: false },
+            { label: `Low Return (${(m.realReturnPct - 2.5).toFixed(1)}%)`, data: lowProj, borderColor: '#f59e0b', borderWidth: 1.6, borderDash: [5, 5], pointRadius: 0, tension: 0.2, spanGaps: false },
+            { label: 'Early Crash (−30% Yr 1)', data: crashProj, borderColor: '#ef4444', borderWidth: 1.9, borderDash: [6, 4], pointRadius: 0, tension: 0.2, spanGaps: false },
             { label: `Lean FI (${fmtCompact(m.leanFi)})`, data: labels.map(() => Math.round(m.leanFi)), borderColor: 'rgba(56, 189, 248, 0.55)', borderWidth: 1.2, borderDash: [6, 6], pointRadius: 0, fill: false },
             { label: `Base FI (${fmtCompact(m.baseFi)})`, data: labels.map(() => Math.round(m.baseFi)), borderColor: 'rgba(129, 140, 248, 0.85)', borderWidth: 1.5, borderDash: [8, 5], pointRadius: 0, fill: false },
             { label: `Fat FI (${fmtCompact(m.fatFi)})`, data: labels.map(() => Math.round(m.fatFi)), borderColor: 'rgba(244, 114, 182, 0.55)', borderWidth: 1.2, borderDash: [6, 6], pointRadius: 0, fill: false }
@@ -17785,10 +17912,25 @@
       renderFireSmartPrefills();
 
       const retInfo = snap.retInfo || resolveFireRealReturn(goalsData?.fire || {});
+      const inflHintEl = document.getElementById('fireInflationHint');
+      if (inflHintEl) {
+        inflHintEl.textContent = retInfo.inflSource === 'regional_default'
+          ? `Est. inflation: ${retInfo.inflationPct.toFixed(1)}% (${getBaseCurrency() === 'INR' ? 'INR' : 'global'} default)`
+          : (retInfo.inflSource === 'global' ? `From Parameters (${retInfo.inflationPct.toFixed(1)}%)` : `Plan inflation: ${retInfo.inflationPct.toFixed(1)}%`);
+      }
+      const zeroWarnEl = document.getElementById('fireZeroInflWarn');
+      if (zeroWarnEl) zeroWarnEl.style.display = retInfo.inflationPct === 0 ? '' : 'none';
+
+      const ctaEl = document.getElementById('fireWizardCtaBanner');
+      if (ctaEl) {
+        ctaEl.innerHTML = snap.configured
+          ? `<div class="fire-cta-banner"><div style="font-size:12.5px;color:#e2e8f0;"><strong>Want to adjust Housing, Kids, Insurance, Travel, or Stress Tests?</strong></div><button type="button" class="btn btn-accent" onclick="openFireWizard(1)">&#10024; Build / Edit My FIRE Plan</button></div>`
+          : `<div class="fire-cta-banner is-hero"><div><div style="font-size:14.5px;font-weight:800;color:#f8fafc;">Ready to find your real FIRE number?</div><div style="font-size:12px;color:#cbd5e1;">Answer 7 simple steps (2 min) — combines ongoing costs, housing, kids, insurance, emergency fund &amp; goals.</div></div><button type="button" class="btn btn-accent" onclick="openFireWizard(1)">&#10024; Build My FIRE Plan →</button></div>`;
+      }
+
       const rrEl = document.getElementById('fireReturnReadout');
       if (rrEl) {
-        const infl = Number.isFinite(settingsInflation) ? settingsInflation : 0;
-        let html = `Nominal <strong>${retInfo.nominalPct.toFixed(2)}%</strong> − Inflation ${infl.toFixed(1)}% (Fisher) = <strong style="color:#a5b4fc;">${retInfo.realPct >= 0 ? '+' : ''}${retInfo.realPct.toFixed(2)}% real/yr</strong>`;
+        let html = `Nominal <strong>${retInfo.nominalPct.toFixed(2)}%</strong> ÷ ${retInfo.inflationPct.toFixed(1)}% inflation (Fisher) = <strong style="color:#a5b4fc;">${retInfo.realPct >= 0 ? '+' : ''}${retInfo.realPct.toFixed(2)}% real/yr</strong>`;
         if (retInfo.source === 'historical' && retInfo.lowHistory) {
           html += `<div class="fire-warn-note">⚠ Less than 2 years of NAV history (${(retInfo.years || 0).toFixed(1)} yrs) — historical CAGR can swing sharply.${retInfo.fallback ? ' Falling back to Safe Rate.' : ''}</div>`;
         }
@@ -17830,12 +17972,15 @@
       const coastBadge = m.coastFi !== null ? `<span class="fire-coast-badge">${m.isCoastReached ? '✓ Coast FI Reached' : `Coast FI ${fmtCompact(m.coastFi)}`}</span>` : '';
       if (heroEl) {
         const clampPos = p => Math.min(94, Math.max(6, p));
+        const fvHtml = m.futureNominalFi && m.futureYear
+          ? `<div style="font-size:11px;color:var(--muted);margin-top:4px;"><strong>${fmtCompact(m.targetFi)}</strong> in today&apos;s money · <strong>≈ ${fmtCompact(m.futureNominalFi)} in ${m.futureYear}</strong> (at ${m.inflationPct.toFixed(1)}% inflation)</div>`
+          : '';
         heroEl.innerHTML = `
           <div class="fire-hero-top">
             <div>
               <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#a5b4fc;margin-bottom:4px;">${escHtml(presetLbl)} · Progress to FI</div>
               <div class="fire-hero-pct">${Math.min(999, m.progressPct).toFixed(1)}%</div>
-              <div class="fire-hero-sub">${m.currentMultiple.toFixed(1)}× / ${m.targetMultiple.toFixed(1)}× ongoing annual · ${m.simBase.label} (${escHtml(m.estDateBase)})</div>
+              <div class="fire-hero-sub">${fmtCompact(m.currentNetWorth)} saved · <strong>${m.currentMultiple.toFixed(1)} yrs</strong> of annual expenses covered (need <strong>${m.targetMultiple.toFixed(1)} yrs</strong>) · ${m.simBase.label} (${escHtml(m.estDateBase)})</div>
             </div>
             <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">${coastBadge}${statusBadge}</div>
           </div>
@@ -17846,6 +17991,7 @@
             <span>=</span>
             <strong style="color:#a5b4fc;">${fmt(m.targetFi)}</strong>
           </div>
+          ${fvHtml}
           <div class="fire-hero-stats">
             <div class="fire-stat-tile"><div class="fire-stat-label">Current Net Worth</div><div class="fire-stat-value">${fmt(m.currentNetWorth)}</div></div>
             <div class="fire-stat-tile"><div class="fire-stat-label">Total FIRE Target</div><div class="fire-stat-value" style="color:#a5b4fc;">${fmt(m.targetFi)}</div></div>
@@ -17865,10 +18011,12 @@
       }
 
       if (sensEl) {
+        const dTxt = d => d === null ? '' : (d > 0.04 ? ` · +${d.toFixed(1)} yrs` : (d < -0.04 ? ` · ${d.toFixed(1)} yrs` : ''));
         sensEl.innerHTML = `
-          <div class="fire-sens-card"><div class="fire-sens-rate">-2% (${(m.realReturnPct - 2).toFixed(1)}% real)</div><div class="fire-sens-yrs" style="color:#fbbf24;">${m.simLow.label}</div><div class="fire-sens-date">${escHtml(m.estDateLow)}</div></div>
-          <div class="fire-sens-card is-base"><div class="fire-sens-rate">Base (${m.realReturnPct.toFixed(1)}% real)</div><div class="fire-sens-yrs" style="color:#5eead4;">${m.simBase.label}</div><div class="fire-sens-date">${escHtml(m.estDateBase)}</div></div>
-          <div class="fire-sens-card"><div class="fire-sens-rate">+2% (${(m.realReturnPct + 2).toFixed(1)}% real)</div><div class="fire-sens-yrs" style="color:#34d399;">${m.simHigh.label}</div><div class="fire-sens-date">${escHtml(m.estDateHigh)}</div></div>`;
+          <div class="fire-sens-card is-base"><div class="fire-sens-rate">Base Plan (${m.realReturnPct.toFixed(1)}% real)</div><div class="fire-sens-yrs" style="color:#5eead4;">${m.simBase.label}</div><div class="fire-sens-date">${escHtml(m.estDateBase)}</div></div>
+          <div class="fire-sens-card"><div class="fire-sens-rate">Low Return (${(m.realReturnPct - 2.5).toFixed(1)}%)</div><div class="fire-sens-yrs" style="color:#fbbf24;">${m.simLow.label}</div><div class="fire-sens-date">${escHtml(m.estDateLow)}${dTxt(m.lowDeltaYears)}</div></div>
+          <div class="fire-sens-card"><div class="fire-sens-rate">Early Crash (−30% Yr 1)</div><div class="fire-sens-yrs" style="color:#f87171;">${m.simCrash.label}</div><div class="fire-sens-date">${escHtml(m.estDateCrash)}${dTxt(m.crashDeltaYears)}</div></div>
+          <div class="fire-sens-card"><div class="fire-sens-rate">Stagnation (−1.0% real)</div><div class="fire-sens-yrs" style="color:#94a3b8;">${m.simStag.label}</div><div class="fire-sens-date">${escHtml(m.estDateStag)}${dTxt(m.stagDeltaYears)}</div></div>`;
       }
 
       if (deltaBox) {
@@ -18012,7 +18160,7 @@
       ctx.fillStyle = '#f8fafc'; ctx.font = '800 84px Inter, -apple-system, sans-serif';
       ctx.fillText(`${Math.min(999, stats.progress_pct).toFixed(1)}%`, P + 36, heroY + 136, 420);
       ctx.fillStyle = '#cbd5e1'; ctx.font = '600 20px Inter, -apple-system, sans-serif';
-      ctx.fillText(`${stats.current_multiple.toFixed(1)}× / ${stats.target_multiple.toFixed(1)}× ongoing annual`, P + 38, heroY + 174, 560);
+      ctx.fillText(`${stats.current_multiple.toFixed(1)} yrs covered  (need ${stats.target_multiple.toFixed(1)} yrs)`, P + 38, heroY + 174, 560);
       ctx.fillStyle = '#94a3b8'; ctx.font = '600 16px Inter, -apple-system, sans-serif';
       ctx.fillText(`Ongoing ${stats.display_ongoing_corpus}  +  Lump Sums ${stats.display_lump_sums}  =  ${stats.display_target_fi}`, P + 38, heroY + 202, 620);
 
