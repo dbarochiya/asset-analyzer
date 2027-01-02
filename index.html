@@ -497,14 +497,15 @@
       background: linear-gradient(145deg, rgba(15, 23, 42, .94), rgba(30, 41, 59, .55));
       border: 1px solid rgba(129, 140, 248, .24);
       border-radius: var(--radius);
-      padding: 15px 17px;
+      padding: 12px 15px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: 10px;
+      gap: 8px;
       min-width: 0;
     }
     .kpi-group-panel.is-portfolio { border-color: rgba(129, 140, 248, .36); }
+    .kpi-group-body { display: flex; flex-direction: column; justify-content: center; flex: 1; }
     .kpi-group-tag {
       font-size: 9.5px;
       font-weight: 800;
@@ -521,7 +522,9 @@
       color: #f8fafc;
     }
     .kpi-group-sub { font-size: 11.5px; color: var(--muted); font-variant-numeric: tabular-nums; margin-top: 2px; }
-    .kpi-group-divider { height: 1px; background: rgba(148, 163, 184, .14); margin: 2px 0; }
+    .kpi-group-sub.is-wrap { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 8px; row-gap: 1px; }
+    .kpi-sub-part { white-space: nowrap; }
+    .kpi-group-divider { height: 1px; background: rgba(148, 163, 184, .14); margin: 1px 0; }
     .kpi-mini-trio {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -529,28 +532,30 @@
     }
     .kpi-mini-stat-label { font-size: 10px; color: var(--muted); font-weight: 600; white-space: nowrap; }
     .kpi-mini-stat-val { font-size: 15px; font-weight: 800; font-variant-numeric: tabular-nums; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .kpi-perf-split { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; align-items: start; }
+    .kpi-perf-split { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; align-items: start; margin: auto 0; }
     .kpi-perf-big { font-size: 26px; font-weight: 800; letter-spacing: -.025em; font-variant-numeric: tabular-nums; line-height: 1.1; }
-    .kpi-cf-stack { display: flex; flex-direction: column; gap: 8px; flex: 1; justify-content: center; }
+    .kpi-cf-stack { display: flex; flex-direction: column; gap: 7px; flex: 1; justify-content: center; }
     .kpi-cf-item {
       background: rgba(15, 23, 42, .62);
       border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 9px 11px;
+      padding: 8px 11px;
       cursor: pointer;
       transition: border-color .15s, transform .15s;
       min-width: 0;
     }
     .kpi-cf-item:hover { border-color: rgba(129, 140, 248, .55); transform: translateY(-1px); }
     .kpi-cf-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 2px; }
-    .kpi-cf-val { font-size: 16.5px; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1.15; }
-    .kpi-cf-sub { font-size: 10.5px; color: var(--muted); font-variant-numeric: tabular-nums; line-height: 1.3; }
+    .kpi-cf-val { font-size: 15.5px; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1.15; }
+    .kpi-cf-sub { font-size: 10.5px; color: var(--muted); font-variant-numeric: tabular-nums; line-height: 1.25; }
     .fire-journey-cta {
-      min-height: 44px;
-      padding: 10px 20px;
-      font-size: 13.5px;
-      font-weight: 700;
-      box-shadow: 0 4px 16px rgba(99, 102, 241, .35);
+      height: 36px;
+      min-height: 36px;
+      padding: 0 16px;
+      font-size: 13px;
+      font-weight: 600;
+      border-radius: 9px;
+      box-shadow: 0 4px 14px rgba(99, 102, 241, .32);
     }
     #fireFineTunePanel[hidden] { display: none !important; }
     @media(max-width:1100px) {
@@ -613,6 +618,11 @@
       grid-template-columns: minmax(0, 1.45fr) minmax(280px, 1fr);
       gap: 18px;
       align-items: center;
+    }
+    .fire-hero-left { display: flex; flex-direction: column; justify-content: center; min-width: 0; }
+    .fire-hero-badges { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 6px; }
+    @media(max-width:540px) {
+      .fire-hero-badges { gap: 6px; }
     }
     .fire-hero-right-grid {
       display: grid;
@@ -3611,13 +3621,70 @@
 
     .fire-header {
       display: flex;
-      align-items: flex-start;
+      align-items: center;
       justify-content: space-between;
       gap: 14px;
-      flex-wrap: wrap;
+      flex-wrap: nowrap;
       margin-bottom: 14px;
     }
-    .fire-header-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .fire-header-intro { min-width: 0; flex: 1 1 auto; }
+    .fire-header-sub { font-size: 12.5px; color: var(--muted); max-width: 520px; line-height: 1.42; }
+    .fire-header-actions { display: flex; gap: 7px; align-items: center; flex-wrap: nowrap; flex: 0 0 auto; }
+    .fire-header-actions > .btn {
+      height: 36px;
+      min-height: 36px;
+      padding: 0 13px;
+      font-size: 12px;
+      font-weight: 600;
+      border-radius: 9px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      white-space: nowrap;
+      line-height: 1;
+    }
+    .fire-header-actions > .btn.fire-journey-cta {
+      padding: 0 16px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    @media(max-width:980px) {
+      .fire-header { flex-wrap: wrap; align-items: flex-start; gap: 10px; }
+      .fire-header-actions { flex-wrap: wrap; }
+    }
+    @media(max-width:540px) {
+      .fire-header-actions {
+        display: grid;
+        grid-template-columns: minmax(0, 0.92fr) minmax(0, 1fr) minmax(0, 1.24fr);
+        width: 100%;
+        gap: 6px;
+      }
+      .fire-header-actions > .btn {
+        font-size: 11px;
+        padding: 0 6px;
+        min-width: 0;
+        width: 100%;
+      }
+      .fire-header-actions > .btn.fire-journey-cta {
+        grid-column: 1 / -1;
+        font-size: 13px;
+        padding: 0 14px;
+      }
+    }
+    .fire-btn-ghost {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+      height: 34px;
+      padding: 0 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-family: inherit;
+      transition: color .15s, background .15s, border-color .15s;
+    }
+    .fire-btn-ghost:hover { color: var(--red); background: rgba(239, 68, 68, .08); border-color: rgba(239, 68, 68, .28); }
     .fire-guide-card {
       background: linear-gradient(135deg, rgba(99, 102, 241, .12), rgba(15, 23, 42, .92));
       border: 1px solid rgba(129, 140, 248, .34);
@@ -3712,6 +3779,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
+      flex-wrap: wrap;
     }
     .fire-field { margin-bottom: 11px; }
     .fire-field label {
@@ -3927,6 +3995,88 @@
     .fire-table { width: 100%; border-collapse: collapse; font-size: 12px; font-variant-numeric: tabular-nums; }
     .fire-table th { text-align: left; padding: 8px 10px; color: var(--muted); font-size: 10.5px; text-transform: uppercase; letter-spacing: .04em; border-bottom: 1px solid var(--border); }
     .fire-table td { padding: 9px 10px; border-bottom: 1px solid rgba(148, 163, 184, .1); }
+    .fire-wiz-summary-table th:last-child, .fire-wiz-summary-table td.wiz-s-impact, .fire-wiz-summary-table td.wiz-s-tot-val { text-align: right; white-space: nowrap; }
+    .wiz-s-pill {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 700;
+      background: rgba(99, 102, 241, .16);
+      color: #c7d2fe;
+      border: 1px solid rgba(129, 140, 248, .28);
+      white-space: nowrap;
+    }
+    .wiz-s-pill.is-lump { background: rgba(20, 184, 166, .14); color: #5eead4; border-color: rgba(20, 184, 166, .3); }
+    .fire-wiz-summary-table tr.wiz-s-total { background: rgba(99, 102, 241, .12); font-weight: 800; }
+    .fire-wiz-summary-table td.wiz-s-tot-val { color: #a5b4fc; }
+    @media(max-width:540px) {
+      .fire-wiz-summary-wrap { overflow-x: visible; }
+      .fire-wiz-summary-table, .fire-wiz-summary-table tbody { display: block; width: 100%; }
+      .fire-wiz-summary-table thead { display: none; }
+      .fire-wiz-summary-table tbody tr {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        grid-template-areas: "comp impact" "type amt";
+        gap: 4px 10px;
+        align-items: center;
+        padding: 9px 4px;
+        border-bottom: 1px solid rgba(148, 163, 184, .12);
+      }
+      .fire-wiz-summary-table tbody tr td { border-bottom: none; padding: 0; min-width: 0; }
+      .fire-wiz-summary-table td.wiz-s-comp { grid-area: comp; font-weight: 600; color: var(--text); font-size: 12px; }
+      .fire-wiz-summary-table td.wiz-s-impact { grid-area: impact; font-weight: 800; color: #f8fafc; font-size: 12.5px; }
+      .fire-wiz-summary-table td.wiz-s-type { grid-area: type; }
+      .fire-wiz-summary-table td.wiz-s-amt { grid-area: amt; text-align: right; color: var(--muted); font-size: 11px; }
+      .fire-wiz-summary-table tbody tr.wiz-s-total {
+        grid-template-areas: "comp impact" "break break";
+        border-radius: 9px;
+        margin-top: 6px;
+        padding: 10px;
+        border-bottom: none;
+      }
+      .fire-wiz-summary-table td.wiz-s-tot-lbl { grid-area: comp; font-size: 12.5px; color: #f8fafc; }
+      .fire-wiz-summary-table td.wiz-s-tot-val { grid-area: impact; font-size: 14px; }
+      .fire-wiz-summary-table td.wiz-s-tot-break { grid-area: break; font-size: 11px; font-weight: 600; color: #cbd5e1; line-height: 1.35; }
+    }
+    .fire-actual-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .fire-actual-card {
+      background: rgba(15, 23, 42, .62);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      min-width: 0;
+    }
+    .fire-actual-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .fire-actual-label { font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+    .fire-actual-delta {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 10.5px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      background: rgba(148, 163, 184, .1);
+    }
+    .fire-actual-delta.pos { background: rgba(16, 185, 129, .14); color: #34d399; border-color: rgba(16, 185, 129, .36); }
+    .fire-actual-delta.neg { background: rgba(245, 158, 11, .14); color: #fbbf24; border-color: rgba(245, 158, 11, .36); }
+    .fire-actual-val { font-size: 20px; font-weight: 800; color: #f8fafc; font-variant-numeric: tabular-nums; line-height: 1.15; }
+    .fire-actual-plan { font-size: 11.5px; color: var(--muted); font-variant-numeric: tabular-nums; line-height: 1.35; }
+    @media(max-width:640px) {
+      .fire-actual-grid { grid-template-columns: 1fr; gap: 9px; }
+      .fire-actual-val { font-size: 18px; }
+    }
     .fire-goal-row {
       background: rgba(15, 23, 42, .55);
       border: 1px solid var(--border);
@@ -4006,8 +4156,10 @@
       padding: 13px 14px;
       display: flex;
       flex-direction: column;
+      justify-content: space-between;
       gap: 6px;
       min-width: 0;
+      min-height: 120px;
       transition: border-color .15s;
     }
     .fire-block-card:hover { border-color: rgba(129, 140, 248, .42); }
@@ -4058,12 +4210,12 @@
     }
     .fire-wiz-pill.active { border-color: rgba(129, 140, 248, .75); background: rgba(99, 102, 241, .24); color: #e0e7ff; }
     .fire-wiz-foot { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--border); flex-wrap: wrap; }
-    @media(max-width:960px) {
+    @media(max-width:959px) {
       .fire-layout { grid-template-columns: 1fr; }
       .fire-blocks-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .fire-sensitivity-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
-    @media(max-width:600px) {
+    @media(max-width:639px) {
       .fire-preset-grid, .fire-hero-stats, .fire-sensitivity-strip, .fire-grid-2, .fire-blocks-grid, .fire-wiz-modes { grid-template-columns: 1fr; }
       .fire-hero-pct { font-size: 32px; }
       .fire-chart-box { height: 240px; }
@@ -4343,7 +4495,7 @@
     .exit-badge {
       display: inline-flex;
       align-items: center;
-      padding: 1px 7px;
+      padding: 1px 5px;
       border-radius: var(--r-pill);
       font-size: 10px;
       font-weight: 700;
@@ -4352,7 +4504,8 @@
       background: rgba(16, 185, 129, .14);
       color: var(--accent2);
       border: 1px solid rgba(16, 185, 129, .3);
-      margin-left: 5px;
+      margin-left: 6px;
+      vertical-align: middle;
     }
 
     .btn.mask-active {
@@ -6913,12 +7066,12 @@
     <!-- INSIGHTS (single scrollable page + sticky jump-anchor nav & scroll-spy) -->
     <!-- GOALS & FIRE (IDEA-15) — Calm Full-Width Layout w/ Top Controls -->
     <div id="content-goals" style="display:none">
-      <div class="fire-header" style="margin-bottom:12px;align-items:center;">
-        <div>
+      <div class="fire-header" style="margin-bottom:12px;">
+        <div class="fire-header-intro">
           <div class="section-title" style="margin-bottom:3px;">Goals &amp; Financial Independence <span></span></div>
-          <div style="font-size:12.5px;color:var(--muted);max-width:620px;line-height:1.45;">Track your path to financial freedom — ongoing living costs plus life milestones, stress-tested against downturns.</div>
+          <div class="fire-header-sub">Track your path to financial freedom — ongoing living costs plus life milestones, stress-tested against downturns.</div>
         </div>
-        <div class="fire-header-actions" style="align-items:center;">
+        <div class="fire-header-actions">
           <button type="button" class="btn btn-accent fire-journey-cta" id="btnBuildFireJourney" onclick="openFireWizard(1)">&#10024; Build My FIRE Plan Journey</button>
           <button type="button" class="btn" id="btnToggleFineTune" onclick="toggleFireFineTune()" aria-expanded="false" aria-controls="fireFineTunePanel">&#9881; Fine-Tune</button>
           <button type="button" class="btn" id="btnFireShareJourney" onclick="openFireShareModal()">Share Journey</button>
@@ -7005,12 +7158,12 @@
               </div>
               <input type="range" id="fireExtraSipRange" min="0" max="100000" step="1000" value="0" style="width:100%;accent-color:#6366f1;" oninput="syncFireExtraSip('range')">
             </div>
-            <div style="display:flex;gap:8px;align-items:center;margin-top:8px;">
-              <button type="button" class="btn btn-accent" id="btnSaveFirePlan" style="flex:1;justify-content:center;" onclick="saveFirePlanBaseline()" title="Saves today's net worth, savings rate &amp; return assumption as your starting checkpoint.">Save Starting Point</button>
-              <button type="button" class="entry-mini-btn" onclick="clearFireGoal()">Clear Goal</button>
-            </div>
             <div id="fireSaveStatus" style="font-size:11px;color:#34d399;margin-top:6px;min-height:14px;"></div>
           </div>
+        </div>
+        <div style="display:flex;justify-content:flex-end;align-items:center;gap:8px;margin-top:10px;padding-top:10px;border-top:1px solid var(--border);">
+          <button type="button" class="fire-btn-ghost" onclick="clearFireGoal()">Clear Goal</button>
+          <button type="button" class="btn btn-accent" style="height:34px;min-height:34px;padding:0 16px;font-size:12px;font-weight:600;border-radius:8px;" onclick="toggleFireFineTune(false)">Done</button>
         </div>
       </div>
 
@@ -12863,8 +13016,10 @@
         ? `MWR annualised · Real: ${fmtp(realXirr)}`
         : (isExited ? 'Realised exit XIRR' : 'MWR annualised');
       const cagrSub = isExited
-        ? `EXITED · Exit NAV (CAGR ${fmtp(cagr)})`
-        : (realCagr !== null ? `CAGR: ${fmtp(cagr)} · Real: ${fmtp(realCagr)}` : 'CAGR: ' + fmtp(cagr));
+        ? `<span class="kpi-sub-part">EXITED</span><span class="kpi-sub-part">Exit NAV (CAGR ${fmtp(cagr)})</span>`
+        : (realCagr !== null
+          ? `<span class="kpi-sub-part">CAGR: ${fmtp(cagr)}</span><span class="kpi-sub-part">Real: ${fmtp(realCagr)}</span>`
+          : `<span class="kpi-sub-part">CAGR: ${fmtp(cagr)}</span>`);
 
       const simpleCount = active.filter(a => !accountUsesSplitFields(a)).length;
       const splitCount = active.length - simpleCount;
@@ -12925,9 +13080,9 @@
       const costMiniVal = allSimple ? 'Simple' : fmtCompact(totInvestedCost);
 
       const panel1 = `<div class="kpi-group-panel is-portfolio">
-        <div>
-          <div class="kpi-group-tag">Portfolio</div>
-          <div style="font-size:11px;color:var(--muted);margin-top:4px;">${tip('pv', cashAccounts.length ? 'Total Net Worth' : 'Portfolio Value (PV)')}</div>
+        <div class="kpi-group-tag">Portfolio</div>
+        <div class="kpi-group-body">
+          <div style="font-size:11px;color:var(--muted);">${tip('pv', cashAccounts.length ? 'Total Net Worth' : 'Portfolio Value (PV)')}</div>
           <div class="kpi-group-hero-val">${cashAccounts.length ? fmt(totPV + totalCash) : fmt(totPV)}</div>
           <div class="kpi-group-sub">${cashAccounts.length ? `Invested <strong>${fmtCompact(totPV)}</strong> + Cash <strong>${fmtCompact(totalCash)}</strong>` : pvSub}</div>
         </div>
@@ -12949,8 +13104,8 @@
           </div>
           <div>
             <div style="font-size:10.5px;color:var(--muted);margin-bottom:2px;">${tip('nav', 'NAV')}</div>
-            <div class="kpi-perf-big neutral">${fmtNav(finalNav)}${isExited ? ' <span class="exit-badge">Exited</span>' : ''}</div>
-            <div class="kpi-group-sub">${cagrSub}</div>
+            <div class="kpi-perf-big neutral">${fmtNav(finalNav)}${isExited ? '<span class="exit-badge">Exited</span>' : ''}</div>
+            <div class="kpi-group-sub is-wrap">${cagrSub}</div>
           </div>
         </div>
         <div class="kpi-group-divider"></div>
@@ -17582,7 +17737,7 @@
             : (gm.requiredMonthlySip === null ? `Gap ${fmtCompact(gm.gap)}` : `SIP ${fmtCompact(gm.requiredMonthlySip)}/mo`));
         const scopeTxt = gm.linkedAccount === '__all__' ? 'All Accounts' : gm.linkedAccount;
         const metaHtml = isSharedWithFire
-          ? `<span class="fire-coast-badge" style="padding:1px 7px;font-size:10px;margin-right:4px;">Shared w/ FIRE NW</span>${fmtCompact(gm.targetAmount)} included inside Total FIRE Target${gm.targetDate ? ` · Due ${escHtml(gm.targetDate)}` : ''}.`
+          ? `<div style="margin-bottom:4px;"><span class="fire-coast-badge" style="padding:1px 7px;font-size:10px;">Shared w/ FIRE NW</span></div><div>${fmtCompact(gm.targetAmount)} included inside Total FIRE Target${gm.targetDate ? ` · Due ${escHtml(gm.targetDate)}` : ''}.</div>`
           : `${escHtml(scopeTxt)}${gm.allocPct < 100 ? ` · ${gm.allocPct}%` : ''}${gm.linkedAccount === '__all__' ? ' (of total NW)' : ''}${gm.targetDate ? ` · Due ${escHtml(gm.targetDate)}` : ''} · <strong>${gm.fundedPct.toFixed(0)}%</strong> (${sipTxt})`;
         cards.push(`<div class="fire-block-card">
           <div class="fire-block-head"><div class="fire-block-title">🎯 ${escHtml(gm.name)}</div><span class="fire-block-impact" style="color:${gm.includeInFire ? '#a5b4fc' : 'var(--muted)'};">${gm.includeInFire ? `+${fmtCompact(gm.targetAmount)}` : 'Excluded'}</span></div>
@@ -17597,12 +17752,6 @@
           </div>
         </div>`);
       });
-
-      cards.push(`<button type="button" class="fire-block-card is-add" onclick="openFireModuleModal('custom_goal')">
-        <div style="font-size:20px;line-height:1;">＋</div>
-        <div style="font-size:12.5px;font-weight:700;">Add Custom Goal</div>
-        <div style="font-size:10.5px;color:var(--muted);">Sabbatical, Car, Wedding, Parents Care…</div>
-      </button>`);
 
       grid.innerHTML = cards.join('');
     }
@@ -18056,21 +18205,21 @@
         body.innerHTML = `
           <div style="font-size:15px;font-weight:800;color:#f8fafc;margin-bottom:4px;">Here&apos;s your complete FIRE number.</div>
           <div style="font-size:12px;color:var(--muted);margin-bottom:10px;">Ongoing lifestyle corpus plus every one-time milestone, all in one transparent total.</div>
-          <div class="fire-table-wrap">
-            <table class="fire-table">
+          <div class="fire-table-wrap fire-wiz-summary-wrap">
+            <table class="fire-table fire-wiz-summary-table">
               <thead><tr><th>Component</th><th>Type</th><th>Annual / Lump</th><th>Corpus Impact</th></tr></thead>
               <tbody>
-                <tr><td>Core Living (${m.preset} ${m.presetMult}×)</td><td>Ongoing</td><td>${fmt(m.coreMonthly * m.presetMult * 12)}/yr</td><td>${fmt((m.coreMonthly * m.presetMult * 12) / (m.swr / 100))}</td></tr>
-                ${b.housingMonthly > 0 ? `<tr><td>Housing (Rent/Upkeep)</td><td>Ongoing</td><td>${fmt(b.housingMonthly * m.presetMult * 12)}/yr</td><td>${fmt((b.housingMonthly * m.presetMult * 12) / (m.swr / 100))}</td></tr>` : ''}
-                ${b.kidsMonthly > 0 ? `<tr><td>Kids Monthly</td><td>Ongoing</td><td>${fmt(b.kidsMonthly * m.presetMult * 12)}/yr</td><td>${fmt((b.kidsMonthly * m.presetMult * 12) / (m.swr / 100))}</td></tr>` : ''}
-                ${b.insuranceAnnual > 0 ? `<tr><td>Insurance Premiums</td><td>Ongoing</td><td>${fmt(b.insuranceAnnual * m.presetMult)}/yr</td><td>${fmt((b.insuranceAnnual * m.presetMult) / (m.swr / 100))}</td></tr>` : ''}
-                ${b.travelAnnual > 0 ? `<tr><td>Travel &amp; Fun</td><td>Ongoing</td><td>${fmt(b.travelAnnual * m.presetMult)}/yr</td><td>${fmt((b.travelAnnual * m.presetMult) / (m.swr / 100))}</td></tr>` : ''}
-                ${b.housingLump > 0 ? `<tr><td>Housing (${md.housing.mode === 'emi' ? 'EMI PV' : 'Buy'})</td><td>Lump Sum</td><td>${md.housing.mode === 'emi' ? `vs ${fmtCompact(b.housingEmiRaw)} raw` : 'Today\'s prices'}</td><td>${fmt(b.housingLump)}</td></tr>` : ''}
-                ${b.kidsLump > 0 ? `<tr><td>Kids (Birth + College)</td><td>Lump Sum</td><td>${b.eduInflPct ? `${b.eduInflPct}% edu infl` : 'Today\'s prices'}</td><td>${fmt(b.kidsLump)}</td></tr>` : ''}
-                ${b.medicalBufferLump > 0 ? `<tr><td>Medical Buffer</td><td>Lump Sum</td><td>One-time</td><td>${fmt(b.medicalBufferLump)}</td></tr>` : ''}
-                <tr><td>Emergency Fund (${md.emergency.target_months} mo)</td><td>Lump Sum</td><td>Funded ${fmtCompact(b.emergencyFunded)}</td><td>${fmt(b.emergencyGap)}</td></tr>
-                ${b.customGoalsIncludedLump > 0 ? `<tr><td>Included Custom Goals</td><td>Lump Sum</td><td>Shared w/ FIRE NW</td><td>${fmt(b.customGoalsIncludedLump)}</td></tr>` : ''}
-                <tr style="background:rgba(99,102,241,0.12);font-weight:800;"><td>Total FIRE Number</td><td colspan="2">Ongoing ${fmtCompact(m.ongoingCorpus)} + Lump ${fmtCompact(m.lumpSumTotal)}</td><td style="color:#a5b4fc;">${fmt(m.targetFi)}</td></tr>
+                <tr><td class="wiz-s-comp">Core Living (${escHtml(m.preset)} ${m.presetMult}×)</td><td class="wiz-s-type"><span class="wiz-s-pill">Ongoing</span></td><td class="wiz-s-amt">${fmt(m.coreMonthly * m.presetMult * 12)}/yr</td><td class="wiz-s-impact">${fmt((m.coreMonthly * m.presetMult * 12) / (m.swr / 100))}</td></tr>
+                ${b.housingMonthly > 0 ? `<tr><td class="wiz-s-comp">Housing (Rent/Upkeep)</td><td class="wiz-s-type"><span class="wiz-s-pill">Ongoing</span></td><td class="wiz-s-amt">${fmt(b.housingMonthly * m.presetMult * 12)}/yr</td><td class="wiz-s-impact">${fmt((b.housingMonthly * m.presetMult * 12) / (m.swr / 100))}</td></tr>` : ''}
+                ${b.kidsMonthly > 0 ? `<tr><td class="wiz-s-comp">Kids Monthly</td><td class="wiz-s-type"><span class="wiz-s-pill">Ongoing</span></td><td class="wiz-s-amt">${fmt(b.kidsMonthly * m.presetMult * 12)}/yr</td><td class="wiz-s-impact">${fmt((b.kidsMonthly * m.presetMult * 12) / (m.swr / 100))}</td></tr>` : ''}
+                ${b.insuranceAnnual > 0 ? `<tr><td class="wiz-s-comp">Insurance Premiums</td><td class="wiz-s-type"><span class="wiz-s-pill">Ongoing</span></td><td class="wiz-s-amt">${fmt(b.insuranceAnnual * m.presetMult)}/yr</td><td class="wiz-s-impact">${fmt((b.insuranceAnnual * m.presetMult) / (m.swr / 100))}</td></tr>` : ''}
+                ${b.travelAnnual > 0 ? `<tr><td class="wiz-s-comp">Travel &amp; Fun</td><td class="wiz-s-type"><span class="wiz-s-pill">Ongoing</span></td><td class="wiz-s-amt">${fmt(b.travelAnnual * m.presetMult)}/yr</td><td class="wiz-s-impact">${fmt((b.travelAnnual * m.presetMult) / (m.swr / 100))}</td></tr>` : ''}
+                ${b.housingLump > 0 ? `<tr><td class="wiz-s-comp">Housing (${md.housing.mode === 'emi' ? 'EMI PV' : 'Buy'})</td><td class="wiz-s-type"><span class="wiz-s-pill is-lump">Lump Sum</span></td><td class="wiz-s-amt">${md.housing.mode === 'emi' ? `vs ${fmtCompact(b.housingEmiRaw)} raw` : 'Today\'s prices'}</td><td class="wiz-s-impact">${fmt(b.housingLump)}</td></tr>` : ''}
+                ${b.kidsLump > 0 ? `<tr><td class="wiz-s-comp">Kids (Birth + College)</td><td class="wiz-s-type"><span class="wiz-s-pill is-lump">Lump Sum</span></td><td class="wiz-s-amt">${b.eduInflPct ? `${b.eduInflPct}% edu infl` : 'Today\'s prices'}</td><td class="wiz-s-impact">${fmt(b.kidsLump)}</td></tr>` : ''}
+                ${b.medicalBufferLump > 0 ? `<tr><td class="wiz-s-comp">Medical Buffer</td><td class="wiz-s-type"><span class="wiz-s-pill is-lump">Lump Sum</span></td><td class="wiz-s-amt">One-time</td><td class="wiz-s-impact">${fmt(b.medicalBufferLump)}</td></tr>` : ''}
+                <tr><td class="wiz-s-comp">Emergency Fund (${md.emergency.target_months} mo)</td><td class="wiz-s-type"><span class="wiz-s-pill is-lump">Lump Sum</span></td><td class="wiz-s-amt">Funded ${fmtCompact(b.emergencyFunded)}</td><td class="wiz-s-impact">${fmt(b.emergencyGap)}</td></tr>
+                ${b.customGoalsIncludedLump > 0 ? `<tr><td class="wiz-s-comp">Included Custom Goals</td><td class="wiz-s-type"><span class="wiz-s-pill is-lump">Lump Sum</span></td><td class="wiz-s-amt">Shared w/ FIRE NW</td><td class="wiz-s-impact">${fmt(b.customGoalsIncludedLump)}</td></tr>` : ''}
+                <tr class="wiz-s-total"><td class="wiz-s-tot-lbl">Total FIRE Number</td><td class="wiz-s-tot-break" colspan="2">Ongoing ${fmtCompact(m.ongoingCorpus)} + Lump ${fmtCompact(m.lumpSumTotal)}</td><td class="wiz-s-tot-val">${fmt(m.targetFi)}</td></tr>
               </tbody>
             </table>
           </div>
@@ -18139,6 +18288,7 @@
           ]
         },
         options: {
+          animation: false,
           responsive: true,
           maintainAspectRatio: false,
           interaction: { mode: 'index', intersect: false },
@@ -18175,11 +18325,8 @@
       if (zeroWarnEl) zeroWarnEl.style.display = retInfo.inflationPct === 0 ? 'flex' : 'none';
 
       const hasStartPt = Boolean(goalsData?.baseline?.date);
-      const spTxt = hasStartPt ? 'Reset Starting Point' : 'Save Starting Point';
-      ['btnSaveStartingPoint', 'btnSaveFirePlan'].forEach(id => {
-        const b = document.getElementById(id);
-        if (b) b.textContent = spTxt;
-      });
+      const spBtn = document.getElementById('btnSaveStartingPoint');
+      if (spBtn) spBtn.textContent = hasStartPt ? 'Reset Starting Point' : 'Save Starting Point';
       const ctaEl = document.getElementById('fireWizardCtaBanner');
       if (ctaEl) ctaEl.innerHTML = '';
 
@@ -18232,8 +18379,8 @@
           : '';
         heroEl.innerHTML = `
           <div class="fire-hero-band">
-            <div>
-              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
+            <div class="fire-hero-left">
+              <div class="fire-hero-badges">
                 <span style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#a5b4fc;">${escHtml(presetLbl)} · Progress to FI</span>
                 ${coastBadge}${statusBadge}
               </div>
@@ -18303,21 +18450,42 @@
         } else {
           const tr = snap.tracking;
           const catchUpHtml = tr.statusCode === 'behind' && tr.catchUpMonthly > 0
-            ? `<div class="fire-warn-note" style="margin-top:8px;">Behind plan by <strong>${fmt(Math.abs(tr.deltaNW))}</strong> (${tr.deltaPct.toFixed(1)}%). Add ~<strong>${fmt(tr.catchUpMonthly)}/mo</strong> extra over the next 24 months to catch up.</div>` : '';
+            ? `<div class="fire-warn-note" style="margin-top:10px;">Behind plan by <strong>${fmt(Math.abs(tr.deltaNW))}</strong> (${tr.deltaPct.toFixed(1)}%). Add ~<strong>${fmt(tr.catchUpMonthly)}/mo</strong> extra over the next 24 months to catch up.</div>` : '';
+          const retDiff = tr.actualRealReturnPct !== null ? (tr.actualRealReturnPct - tr.assumedReturnPct) : null;
+          const retDeltaCls = retDiff === null ? '' : (retDiff > 0 ? 'pos' : (retDiff < 0 ? 'neg' : ''));
+          const savDiff = tr.actualAvgMonthlySavings - tr.assumedMonthlySavings;
+          const savDeltaCls = savDiff > 0 ? 'pos' : (savDiff < 0 ? 'neg' : '');
+          const nwDeltaCls = tr.deltaNW > 0 ? 'pos' : (tr.deltaNW < 0 ? 'neg' : '');
           trackEl.innerHTML = `
             <div class="fire-panel-title">
               <span>Actual Progress vs FIRE Assumptions <span style="font-weight:500;text-transform:none;letter-spacing:0;">(Since ${escHtml(tr.baselineDate)} · ${tr.monthsElapsed} mo)</span></span>
               <span class="fire-status-badge ${tr.statusCode}">${escHtml(tr.statusLabel)}</span>
             </div>
-            <div class="fire-table-wrap">
-              <table class="fire-table">
-                <thead><tr><th>Metric</th><th>Assumed Plan</th><th>Actual Observed</th><th>Delta</th></tr></thead>
-                <tbody>
-                  <tr><td><strong>Real Return (p.a.)</strong></td><td>${tr.assumedReturnPct >= 0 ? '+' : ''}${tr.assumedReturnPct.toFixed(1)}%</td><td>${tr.actualRealReturnPct !== null ? `${tr.actualRealReturnPct >= 0 ? '+' : ''}${tr.actualRealReturnPct.toFixed(1)}%` : '— (need ≥3m)'}</td><td class="${tr.actualRealReturnPct !== null ? cls(tr.actualRealReturnPct - tr.assumedReturnPct) : ''}">${tr.actualRealReturnPct !== null ? `${tr.actualRealReturnPct - tr.assumedReturnPct >= 0 ? '+' : ''}${(tr.actualRealReturnPct - tr.assumedReturnPct).toFixed(1)}pp` : '—'}</td></tr>
-                  <tr><td><strong>Monthly Savings</strong></td><td>${fmt(tr.assumedMonthlySavings)}/mo</td><td>${fmt(tr.actualAvgMonthlySavings)}/mo <span style="color:var(--muted);font-size:10.5px;">(12M avg)</span></td><td class="${cls(tr.actualAvgMonthlySavings - tr.assumedMonthlySavings)}">${tr.actualAvgMonthlySavings - tr.assumedMonthlySavings >= 0 ? '+' : ''}${fmt(tr.actualAvgMonthlySavings - tr.assumedMonthlySavings)}</td></tr>
-                  <tr><td><strong>Net Worth Today</strong></td><td>${fmt(tr.projectedNW)}</td><td><strong>${fmt(tr.actualNW)}</strong></td><td class="${cls(tr.deltaNW)}">${tr.deltaNW >= 0 ? '+' : ''}${fmt(tr.deltaNW)} (${tr.deltaPct >= 0 ? '+' : ''}${tr.deltaPct.toFixed(1)}%)</td></tr>
-                </tbody>
-              </table>
+            <div class="fire-actual-grid">
+              <div class="fire-actual-card">
+                <div class="fire-actual-top">
+                  <span class="fire-actual-label">Real Return (p.a.)</span>
+                  <span class="fire-actual-delta ${retDeltaCls}">${retDiff !== null ? `${retDiff >= 0 ? '+' : ''}${retDiff.toFixed(1)}pp` : '—'}</span>
+                </div>
+                <div class="fire-actual-val">${tr.actualRealReturnPct !== null ? `${tr.actualRealReturnPct >= 0 ? '+' : ''}${tr.actualRealReturnPct.toFixed(1)}%` : '—'}</div>
+                <div class="fire-actual-plan">vs Plan: ${tr.assumedReturnPct >= 0 ? '+' : ''}${tr.assumedReturnPct.toFixed(1)}%${tr.actualRealReturnPct === null ? ' · need ≥3m' : ''}</div>
+              </div>
+              <div class="fire-actual-card">
+                <div class="fire-actual-top">
+                  <span class="fire-actual-label">Monthly Savings</span>
+                  <span class="fire-actual-delta ${savDeltaCls}">${savDiff >= 0 ? '+' : ''}${fmt(savDiff)}</span>
+                </div>
+                <div class="fire-actual-val">${fmt(tr.actualAvgMonthlySavings)}<span style="font-size:12px;font-weight:600;color:var(--muted);">/mo</span></div>
+                <div class="fire-actual-plan">vs Plan: ${fmt(tr.assumedMonthlySavings)}/mo · 12M avg</div>
+              </div>
+              <div class="fire-actual-card">
+                <div class="fire-actual-top">
+                  <span class="fire-actual-label">Net Worth Today</span>
+                  <span class="fire-actual-delta ${nwDeltaCls}">${tr.deltaNW >= 0 ? '+' : ''}${fmt(tr.deltaNW)} (${tr.deltaPct >= 0 ? '+' : ''}${tr.deltaPct.toFixed(1)}%)</span>
+                </div>
+                <div class="fire-actual-val">${fmt(tr.actualNW)}</div>
+                <div class="fire-actual-plan">vs Plan: ${fmt(tr.projectedNW)}</div>
+              </div>
             </div>
             ${catchUpHtml}`;
         }
