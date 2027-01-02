@@ -4012,6 +4012,7 @@
     .fire-wiz-summary-table td.wiz-s-tot-val { color: #a5b4fc; }
     @media(max-width:540px) {
       .fire-wiz-summary-wrap { overflow-x: visible; }
+      .fire-wiz-summary-table { border-collapse: separate; border-spacing: 0; }
       .fire-wiz-summary-table, .fire-wiz-summary-table tbody { display: block; width: 100%; }
       .fire-wiz-summary-table thead { display: none; }
       .fire-wiz-summary-table tbody tr {
@@ -4023,11 +4024,11 @@
         padding: 9px 4px;
         border-bottom: 1px solid rgba(148, 163, 184, .12);
       }
-      .fire-wiz-summary-table tbody tr td { border-bottom: none; padding: 0; min-width: 0; }
-      .fire-wiz-summary-table td.wiz-s-comp { grid-area: comp; font-weight: 600; color: var(--text); font-size: 12px; }
-      .fire-wiz-summary-table td.wiz-s-impact { grid-area: impact; font-weight: 800; color: #f8fafc; font-size: 12.5px; }
-      .fire-wiz-summary-table td.wiz-s-type { grid-area: type; }
-      .fire-wiz-summary-table td.wiz-s-amt { grid-area: amt; text-align: right; color: var(--muted); font-size: 11px; }
+      .fire-wiz-summary-table tbody tr td { display: block; border: 0; border-bottom: none; padding: 0; min-width: 0; }
+      .fire-wiz-summary-table td.wiz-s-comp { grid-area: comp; font-weight: 600; color: var(--text); font-size: 12px; text-align: left; justify-self: start; }
+      .fire-wiz-summary-table td.wiz-s-impact { grid-area: impact; font-weight: 800; color: #f8fafc; font-size: 12.5px; text-align: right; justify-self: end; }
+      .fire-wiz-summary-table td.wiz-s-type { grid-area: type; text-align: left; justify-self: start; }
+      .fire-wiz-summary-table td.wiz-s-amt { grid-area: amt; text-align: right; justify-self: end; color: var(--muted); font-size: 11px; }
       .fire-wiz-summary-table tbody tr.wiz-s-total {
         grid-template-areas: "comp impact" "break break";
         border-radius: 9px;
@@ -4035,9 +4036,9 @@
         padding: 10px;
         border-bottom: none;
       }
-      .fire-wiz-summary-table td.wiz-s-tot-lbl { grid-area: comp; font-size: 12.5px; color: #f8fafc; }
-      .fire-wiz-summary-table td.wiz-s-tot-val { grid-area: impact; font-size: 14px; }
-      .fire-wiz-summary-table td.wiz-s-tot-break { grid-area: break; font-size: 11px; font-weight: 600; color: #cbd5e1; line-height: 1.35; }
+      .fire-wiz-summary-table td.wiz-s-tot-lbl { grid-area: comp; font-size: 12.5px; color: #f8fafc; text-align: left; justify-self: start; }
+      .fire-wiz-summary-table td.wiz-s-tot-val { grid-area: impact; font-size: 14px; text-align: right; justify-self: end; }
+      .fire-wiz-summary-table td.wiz-s-tot-break { grid-area: break; font-size: 11px; font-weight: 600; color: #cbd5e1; line-height: 1.35; text-align: left; justify-self: start; }
     }
     .fire-actual-grid {
       display: grid;
@@ -6315,7 +6316,7 @@
 
     .tour-popover {
       position: fixed;
-      z-index: 999995;
+      z-index: 99900;
       width: min(336px, calc(100vw - 28px));
       background: rgba(15, 23, 42, .96);
       border: 1px solid rgba(129, 140, 248, .5);
