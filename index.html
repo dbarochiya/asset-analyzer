@@ -3752,6 +3752,24 @@
     }
     .fire-milestone-tick-label.is-target { color: #a5b4fc; }
     .fire-milestone-tick-label.is-reached { color: #4ade80; }
+    .fire-milestone-legend { display: none; }
+    @media(max-width:540px) {
+      .fire-milestone-wrap { padding-bottom: 4px; }
+      .fire-milestone-tick-label { display: none; }
+      .fire-milestone-legend {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 6px;
+        margin-top: 10px;
+        font-size: 10.5px;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+        text-align: center;
+      }
+      .fire-milestone-legend span { color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .fire-milestone-legend span.is-target { color: #a5b4fc; }
+      .fire-milestone-legend span.is-reached { color: #4ade80; }
+    }
     .fire-sensitivity-strip {
       display: grid;
       grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -18145,6 +18163,11 @@
                   <span class="fire-milestone-tick-label ${m.preset === 'lean' ? 'is-target' : ''} ${m.leanReached ? 'is-reached' : ''}" style="left:${clampPos(m.leanBarPct).toFixed(1)}%">Lean ${fmtCompact(m.leanFi)}</span>
                   <span class="fire-milestone-tick-label ${m.preset === 'regular' ? 'is-target' : ''} ${m.baseReached ? 'is-reached' : ''}" style="left:${clampPos(m.baseBarPct).toFixed(1)}%">Base ${fmtCompact(m.baseFi)}</span>
                   <span class="fire-milestone-tick-label ${m.preset === 'fat' ? 'is-target' : ''} ${m.fatReached ? 'is-reached' : ''}" style="left:${clampPos(m.fatBarPct).toFixed(1)}%">Fat ${fmtCompact(m.fatFi)}</span>
+                </div>
+                <div class="fire-milestone-legend">
+                  <span class="${m.preset === 'lean' ? 'is-target' : ''} ${m.leanReached ? 'is-reached' : ''}">Lean ${fmtCompact(m.leanFi)}</span>
+                  <span class="${m.preset === 'regular' ? 'is-target' : ''} ${m.baseReached ? 'is-reached' : ''}">Base ${fmtCompact(m.baseFi)}</span>
+                  <span class="${m.preset === 'fat' ? 'is-target' : ''} ${m.fatReached ? 'is-reached' : ''}">Fat ${fmtCompact(m.fatFi)}</span>
                 </div>
               </div>
             </div>
