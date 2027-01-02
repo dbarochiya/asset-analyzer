@@ -482,6 +482,70 @@
         grid-template-columns: repeat(2, minmax(0, 1fr));
       }
     }
+    /* KPI BENTO HIERARCHY (Overview) */
+    .kpi-grid.is-bento {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .kpi-bento-hero {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .kpi-bento-hero .card {
+      padding: 18px 18px;
+      background: linear-gradient(135deg, rgba(15, 23, 42, .94), rgba(30, 41, 59, .62));
+      border-color: rgba(129, 140, 248, .26);
+    }
+    .kpi-bento-hero .card-value { font-size: 27px; letter-spacing: -.025em; }
+    .kpi-xirr-nav-split { display: flex; align-items: baseline; gap: 18px; flex-wrap: wrap; margin: 2px 0; }
+    .kpi-split-item { display: flex; flex-direction: column; gap: 1px; }
+    .kpi-split-tag { font-size: 9.5px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); font-weight: 700; }
+    .kpi-bento-sub {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 10px;
+    }
+    .kpi-bento-sub.is-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .kpi-bento-sub .card { padding: 12px 14px; background: rgba(15, 23, 42, .56); }
+    .kpi-bento-sub .card-value { font-size: 18px; }
+    @media(max-width:960px) {
+      .kpi-bento-hero { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .kpi-bento-hero .card:first-child { grid-column: span 2; }
+      .kpi-bento-sub.is-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media(max-width:540px) {
+      .kpi-bento-hero { grid-template-columns: 1fr; }
+      .kpi-bento-hero .card:first-child { grid-column: auto; }
+      .kpi-bento-hero .card-value { font-size: 24px; }
+      .kpi-bento-sub, .kpi-bento-sub.is-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .kpi-bento-sub .card-value { font-size: 15.5px; }
+    }
+    .fire-hero-band {
+      display: grid;
+      grid-template-columns: minmax(0, 1.45fr) minmax(280px, 1fr);
+      gap: 18px;
+      align-items: center;
+    }
+    .fire-hero-right-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 9px;
+      margin-bottom: 10px;
+    }
+    .fire-hero-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .fire-hero-presets { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+    .fire-mini-preset {
+      padding: 4px 10px; border-radius: 999px; border: 1px solid var(--border); background: rgba(15, 23, 42, .65);
+      color: var(--muted); font-size: 11px; font-weight: 700; cursor: pointer; font-family: inherit;
+    }
+    .fire-mini-preset.active { border-color: rgba(129, 140, 248, .75); background: rgba(99, 102, 241, .24); color: #e0e7ff; }
+    .fire-drawer-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-top: 12px; }
+    @media(max-width:960px) {
+      .fire-hero-band, .fire-drawer-grid { grid-template-columns: 1fr; }
+    }
     .card.is-clickable { cursor: pointer; }
     .card.is-clickable:hover { border-color: rgba(129, 140, 248, .55); transform: translateY(-1px); }
     .kpi-mini-bar { height: 5px; border-radius: 999px; background: rgba(148, 163, 184, .18); overflow: hidden; margin: 7px 0 6px; }
@@ -6744,83 +6808,88 @@
     </div>
 
     <!-- INSIGHTS (single scrollable page + sticky jump-anchor nav & scroll-spy) -->
-    <!-- GOALS & FIRE (IDEA-15) -->
+    <!-- GOALS & FIRE (IDEA-15) — Calm 4-Band Full-Width Layout -->
     <div id="content-goals" style="display:none">
-      <div class="fire-header">
+      <div class="fire-header" style="margin-bottom:10px;">
         <div>
-          <div class="section-title" style="margin-bottom:4px;">Goals &amp; Financial Independence <span></span></div>
-          <div style="font-size:12.5px;color:var(--muted);max-width:680px;line-height:1.5;">Build your real FIRE number from ongoing living costs plus one-time life milestones — use the guided wizard or click any building block below to customize.</div>
-        </div>
-        <div class="fire-header-actions">
-          <button type="button" class="btn" id="btnFireShareJourney" onclick="openFireShareModal()">Share Journey</button>
-          <button type="button" class="btn" id="btnSaveFirePlanHeader" onclick="saveFirePlanBaseline()">Save Plan / Set Baseline</button>
+          <div class="section-title" style="margin-bottom:3px;">Goals &amp; Financial Independence <span></span></div>
+          <div style="font-size:12.5px;color:var(--muted);max-width:680px;line-height:1.45;">Track your path to financial freedom — ongoing living costs plus life milestones, stress-tested against downturns.</div>
         </div>
       </div>
 
-      <!-- Prominent Guided Wizard CTA Banner -->
+      <!-- Unconfigured CTA Banner (hidden once plan is set — Hero Band holds Edit Plan) -->
       <div id="fireWizardCtaBanner"></div>
 
-      <!-- 1-Click Prebuilt FIRE Presets (fixed multipliers: Lean 0.75x, Regular 1.0x, Fat 1.5x) -->
-      <div class="fire-preset-grid" id="firePresetsBar">
-        <button type="button" class="fire-preset-pill" data-preset="lean" onclick="selectFirePreset('lean')">
-          <div class="fire-preset-top"><span class="fire-preset-name">Lean FIRE</span><span class="fire-preset-mult">0.75×</span></div>
-          <div class="fire-preset-desc">Essentials-only minimalist living — 0.75× ongoing expenses + life lump sums.</div>
-        </button>
-        <button type="button" class="fire-preset-pill active" data-preset="regular" onclick="selectFirePreset('regular')">
-          <div class="fire-preset-top"><span class="fire-preset-name">Regular FIRE</span><span class="fire-preset-mult">1.0×</span></div>
-          <div class="fire-preset-desc">Standard current lifestyle — 100% of ongoing expenses + life lump sums.</div>
-        </button>
-        <button type="button" class="fire-preset-pill" data-preset="fat" onclick="selectFirePreset('fat')">
-          <div class="fire-preset-top"><span class="fire-preset-name">Fat FIRE</span><span class="fire-preset-mult">1.5×</span></div>
-          <div class="fire-preset-desc">Comfortable / abundant lifestyle — 1.5× ongoing expenses + life lump sums.</div>
-        </button>
-      </div>
+      <!-- Band 1: Full-Width Hero Journey Band -->
+      <div class="fire-hero-card" id="fireHeroCard"></div>
       <div class="fire-coast-note" id="fireCoastExplainer" style="display:none"></div>
 
-      <!-- Main 2-col Inputs + Hero Visual -->
-      <div class="fire-layout">
-        <div class="fire-panel">
-          <div class="fire-panel-title">
-            <span>Core Plan &amp; Assumptions</span>
-            <button type="button" class="entry-mini-btn" onclick="clearFireGoal()" title="Clear saved FIRE target &amp; baseline">Clear Goal</button>
-          </div>
-          <div class="fire-field">
-            <label for="fireExpenseInput">Core Monthly Living Expenses <span class="fire-tip-btn" data-tip="fire_expense">?</span></label>
-            <div class="fire-sym-wrap">
-              <span class="fire-sym-prefix" id="fireExpenseSym">₹</span>
-              <input type="number" id="fireExpenseInput" class="form-input" min="0" step="1000" placeholder="e.g. 50000" oninput="onFireInputChange()">
-            </div>
-          </div>
-          <div class="fire-field">
-            <label for="fireSwrInput">Safe Withdrawal Rate % <span class="fire-tip-btn" data-tip="fire_swr">?</span></label>
-            <div class="fire-input-row">
-              <input type="number" id="fireSwrInput" class="form-input" min="2" max="6" step="0.1" value="3.5" oninput="onFireInputChange()">
-              <span id="fireSwrDefaultHint" style="font-size:11px;color:var(--muted);white-space:nowrap;">Default 3.5%</span>
-            </div>
-          </div>
-          <div id="fireGlobalAssumptionsPill" class="fire-prefill-chip" style="display:flex;align-items:center;justify-content:space-between;width:100%;border-radius:10px;padding:7px 10px;margin-bottom:8px;">
-            <span>Global assumptions: Safe <strong id="fireGlobalRfrLbl">7%</strong> · Inflation <strong id="fireGlobalInflLbl">6%</strong></span>
-            <button type="button" class="entry-mini-btn" onclick="openGlobalParamsToInflation()">Edit in ⚙ Parameters</button>
-          </div>
-          <div id="fireZeroInflWarn" class="fire-warn-note" style="display:none;margin-bottom:8px;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
-            <span>0% inflation ignores rising prices — real returns will be overstated.</span>
-            <button type="button" class="entry-mini-btn" id="btnApplyDefaultGlobalInfl" onclick="applyDefaultGlobalInflation()">Use 6% (INR default)</button>
-          </div>
-          <div class="fire-field">
-            <label for="fireContribInput">Monthly Contribution <span class="fire-tip-btn" data-tip="fire_contrib">?</span></label>
-            <div class="fire-input-row">
-              <div class="fire-sym-wrap">
-                <span class="fire-sym-prefix" id="fireContribSym">₹</span>
-                <input type="number" id="fireContribInput" class="form-input" min="0" step="1000" placeholder="e.g. 40000" oninput="onFireInputChange()">
-              </div>
-              <button type="button" class="btn" id="btnFireUse12m" style="padding:7px 10px;font-size:11px;white-space:nowrap;" onclick="applyTrailing12mContribution()">Use 12M avg</button>
-            </div>
-            <div id="fire12mHint" style="font-size:10.5px;color:var(--muted);margin-top:3px;"></div>
-          </div>
-          <div id="fireSmartPrefills" class="fire-prefill-row"></div>
+      <!-- Band 2: Trajectory Chart + 4-Card Stress Test + Actual vs Plan -->
+      <div class="chart-card" style="margin-bottom:14px;">
+        <div class="chart-title">
+          <span class="chart-title-main">FI Trajectory — Actual Net Worth → Real-Return &amp; Crash Projections <span class="chart-info-tip" title="Plots actual tracked net worth up to today, then projects Base, Low Return (-2.5%), and Early Crash (-30% Yr 1) paths toward Lean, Base, and Fat FI milestones.">&#9432;</span></span>
+          <div class="badge" id="fireChartBadge">real return</div>
+        </div>
+        <div class="fire-chart-box"><canvas id="chartFireTrajectory"></canvas></div>
+        <div class="fire-caveat">Assumes constant real returns &amp; expenses; ignores sequence-of-returns risk beyond Year 1 crash and withdrawal taxes — pair with <strong>Taxes</strong> post-tax returns.</div>
+      </div>
+      <div class="fire-sensitivity-strip" id="fireSensitivityStrip" style="margin-bottom:10px;"></div>
+      <div id="fireExtraSipDeltaBox" style="margin-bottom:14px;"></div>
+      <div class="fire-panel" id="fireTrackingCard" style="margin-bottom:16px;"></div>
 
-          <details class="fire-optional-box" open>
-            <summary>Optional Assumptions &amp; What-If</summary>
+      <!-- Band 3: Unified Life Building Blocks Grid (3x2 equal-height) -->
+      <div class="fire-panel" id="fireBuildingBlocksSection" style="margin-bottom:16px;">
+        <div class="fire-panel-title" style="margin-bottom:10px;">
+          <span>Life Building Blocks <span style="font-weight:500;text-transform:none;letter-spacing:0;">— click any card to edit ongoing &amp; lump-sum contributions</span></span>
+          <button type="button" class="entry-mini-btn" onclick="openFireModuleModal('custom_goal')">+ Add Custom Goal</button>
+        </div>
+        <div class="fire-blocks-grid" id="fireBlocksGrid"></div>
+      </div>
+
+      <!-- Band 4: Collapsible Fine-Tune Assumptions Drawer (collapsed when configured) -->
+      <details class="fire-panel" id="fireAssumptionsDrawer">
+        <summary style="cursor:pointer;font-size:13px;font-weight:700;color:var(--text);display:flex;align-items:center;justify-content:space-between;list-style:none;">
+          <span>Fine-Tune Assumptions <span style="font-size:11px;font-weight:500;color:var(--muted);">— Core expenses, SWR, savings, return source &amp; what-if SIP</span></span>
+          <span style="font-size:11px;color:#a5b4fc;">Expand ▾</span>
+        </summary>
+        <div class="fire-drawer-grid">
+          <div>
+            <div class="fire-field">
+              <label for="fireExpenseInput">Core Monthly Living Expenses <span class="fire-tip-btn" data-tip="fire_expense">?</span></label>
+              <div class="fire-sym-wrap">
+                <span class="fire-sym-prefix" id="fireExpenseSym">₹</span>
+                <input type="number" id="fireExpenseInput" class="form-input" min="0" step="1000" placeholder="e.g. 50000" oninput="onFireInputChange()">
+              </div>
+            </div>
+            <div class="fire-field">
+              <label for="fireSwrInput">Safe Withdrawal Rate % <span class="fire-tip-btn" data-tip="fire_swr">?</span></label>
+              <div class="fire-input-row">
+                <input type="number" id="fireSwrInput" class="form-input" min="2" max="6" step="0.1" value="3.5" oninput="onFireInputChange()">
+                <span id="fireSwrDefaultHint" style="font-size:11px;color:var(--muted);white-space:nowrap;">Default 3.5%</span>
+              </div>
+            </div>
+            <div id="fireGlobalAssumptionsPill" class="fire-prefill-chip" style="display:flex;align-items:center;justify-content:space-between;width:100%;border-radius:10px;padding:7px 10px;margin-bottom:8px;">
+              <span>Global assumptions: Safe <strong id="fireGlobalRfrLbl">7%</strong> · Inflation <strong id="fireGlobalInflLbl">6%</strong></span>
+              <button type="button" class="entry-mini-btn" onclick="openGlobalParamsToInflation()">Edit in ⚙ Parameters</button>
+            </div>
+            <div id="fireZeroInflWarn" class="fire-warn-note" style="display:none;margin-bottom:8px;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+              <span>0% inflation ignores rising prices — real returns will be overstated.</span>
+              <button type="button" class="entry-mini-btn" id="btnApplyDefaultGlobalInfl" onclick="applyDefaultGlobalInflation()">Use 6% (INR default)</button>
+            </div>
+            <div class="fire-field">
+              <label for="fireContribInput">Monthly Contribution <span class="fire-tip-btn" data-tip="fire_contrib">?</span></label>
+              <div class="fire-input-row">
+                <div class="fire-sym-wrap">
+                  <span class="fire-sym-prefix" id="fireContribSym">₹</span>
+                  <input type="number" id="fireContribInput" class="form-input" min="0" step="1000" placeholder="e.g. 40000" oninput="onFireInputChange()">
+                </div>
+                <button type="button" class="btn" id="btnFireUse12m" style="padding:7px 10px;font-size:11px;white-space:nowrap;" onclick="applyTrailing12mContribution()">Use 12M avg</button>
+              </div>
+              <div id="fire12mHint" style="font-size:10.5px;color:var(--muted);margin-top:3px;"></div>
+            </div>
+            <div id="fireSmartPrefills" class="fire-prefill-row"></div>
+          </div>
+          <div>
             <div class="fire-field" style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
               <label for="fireIncludeCash" style="margin-bottom:0;cursor:pointer;">Include Cash Reserve <span class="fire-tip-btn" data-tip="fire_cash">?</span></label>
               <input type="checkbox" id="fireIncludeCash" checked onchange="onFireInputChange()">
@@ -6856,40 +6925,14 @@
               </div>
               <input type="range" id="fireExtraSipRange" min="0" max="100000" step="1000" value="0" style="width:100%;accent-color:#6366f1;" oninput="syncFireExtraSip('range')">
             </div>
-          </details>
-
-          <button type="button" class="btn btn-accent" id="btnSaveFirePlan" style="width:100%;margin-top:8px;justify-content:center;" onclick="saveFirePlanBaseline()">Save Plan / Set Baseline to Today</button>
-          <div id="fireSaveStatus" style="font-size:11px;color:#34d399;margin-top:6px;min-height:14px;"></div>
+            <div style="display:flex;gap:8px;align-items:center;margin-top:8px;">
+              <button type="button" class="btn btn-accent" id="btnSaveFirePlan" style="flex:1;justify-content:center;" onclick="saveFirePlanBaseline()">Save Plan / Lock Baseline</button>
+              <button type="button" class="entry-mini-btn" onclick="clearFireGoal()">Clear Goal</button>
+            </div>
+            <div id="fireSaveStatus" style="font-size:11px;color:#34d399;margin-top:6px;min-height:14px;"></div>
+          </div>
         </div>
-
-        <div>
-          <div class="fire-hero-card" id="fireHeroCard"></div>
-          <div class="fire-sensitivity-strip" id="fireSensitivityStrip"></div>
-          <div id="fireExtraSipDeltaBox"></div>
-        </div>
-      </div>
-
-      <!-- Unified Life Building Blocks Grid (Modules + Custom Goals in one cohesive grid!) -->
-      <div class="fire-panel" id="fireBuildingBlocksSection" style="margin-bottom:16px;">
-        <div class="fire-panel-title" style="margin-bottom:10px;">
-          <span>Life Building Blocks <span style="font-weight:500;text-transform:none;letter-spacing:0;">— click any card to edit ongoing &amp; lump-sum contributions</span></span>
-          <button type="button" class="entry-mini-btn" onclick="openFireModuleModal('custom_goal')">+ Add Custom Goal</button>
-        </div>
-        <div class="fire-blocks-grid" id="fireBlocksGrid"></div>
-      </div>
-
-      <!-- Trajectory Chart -->
-      <div class="chart-card" style="margin-bottom:16px;">
-        <div class="chart-title">
-          <span class="chart-title-main">FI Trajectory — Actual Net Worth → Real-Return Projections <span class="chart-info-tip" title="Plots your actual tracked net worth up to today, then projects -2%, Base, and +2% constant real-return paths toward your Lean, Base, and Fat FI milestones.">&#9432;</span></span>
-          <div class="badge" id="fireChartBadge">real return</div>
-        </div>
-        <div class="fire-chart-box"><canvas id="chartFireTrajectory"></canvas></div>
-        <div class="fire-caveat">Assumes constant real returns &amp; expenses; ignores sequence-of-returns risk and withdrawal taxes — pair with <strong>Taxes</strong> post-tax returns.</div>
-      </div>
-
-      <!-- Actual Progress vs FIRE Assumptions -->
-      <div class="fire-panel" id="fireTrackingCard" style="margin-bottom:16px;"></div>
+      </details>
     </div>
 
     <!-- MODAL: GUIDED INTERACTIVE FIRE WIZARD -->
@@ -10029,7 +10072,7 @@
           sawData = true;
           const [modName, field] = k.split('.');
           if (!modules[modName]) modules[modName] = {};
-          if (field === 'mode' || field === 'note') modules[modName][field] = String(v ?? '').trim();
+          if (field === 'mode' || field === 'note' || field === 'amount_scope') modules[modName][field] = String(v ?? '').trim();
           else {
             const num = v === '' || v === null || v === undefined ? null : _parseImportNumber(v, { strict: true });
             if (num !== null && Number.isFinite(num)) modules[modName][field] = num;
@@ -12731,23 +12774,13 @@
         ? kpiCard('invested', 'Tracking Mode', 'Simple', '3-field · Cashflow & Value', 'neutral')
         : kpiCard('invested', 'Invested Cost', fmt(totInvestedCost), 'actual amount in market', 'neutral');
 
-      const cards = [
-        kpiCard('total_invested', 'Net Cashflow (Inv)', fmt(totInv), isExited ? `Fully exited · In: ${fmtCompact(grossIn)}` : 'overall invested', 'neutral'),
-        costCard,
-        kpiCard('pv', 'Portfolio Value (PV)', fmt(totPV), pvSub, 'neutral'),
-        kpiCard('gain_total', 'Total Gain', fmt(totGain), gainSub, cls(totGain)),
-        kpiCard('xirr', 'Portfolio XIRR', fmtp(portXirr), xirrSub, cls(portXirr)),
-        kpiCard('nav', 'Performance (NAV)', isExited ? `${fmtNav(finalNav)} <span class="exit-badge">Exited</span>` : fmtNav(finalNav), cagrSub, 'neutral'),
-      ];
-
-      // 7. Cash Reserve KPI Card (clickable -> Accounts & Data Cash Reserve)
       const cashAccounts = getCashAccounts(DATA.accounts).filter(a => !a.analytics?.fx_missing);
+      let totalCash = 0, cashCardHtml = '';
       if (cashAccounts.length) {
         const rfr = Number.isFinite(settingsRFR) ? settingsRFR : 7;
         const drag = computeMonthlyCashDrag(cashAccounts, getBaseCurrency(), FX_RATES, null, rfr);
-        const totalCash = drag.forwardAnnual.totalCash;
-        const invPVAll = active.filter(a => !a.analytics?.fx_missing).reduce((s, a) => s + (a.analytics?.final_total_pv || 0), 0);
-        const netWorthAll = invPVAll + totalCash;
+        totalCash = drag.forwardAnnual.totalCash;
+        const netWorthAll = totPV + totalCash;
         const cashWeight = netWorthAll > 0 ? (totalCash / netWorthAll * 100) : 0;
         const primaryLabel = drag.forwardAnnual.primaryLabel;
         const hasT12Safe = drag.trailing12m.months > 0 && drag.trailing12m.safeDrag !== null;
@@ -12756,32 +12789,52 @@
         const primDisp = _fmtDragPhrase(hasT12Prim ? drag.trailing12m.primaryDrag : drag.forwardAnnual.estPrimaryAnnual, { behindWord: 'behind', aheadWord: 'ahead', perYr: !hasT12Prim });
         const cashTip = (hasT12Safe ? `Cash ~${fmt(drag.trailing12m.cashEarned)} vs Safe ~${fmt(drag.trailing12m.safeEarned)} (${drag.trailing12m.months}m)` : `Est. yield ${drag.forwardAnnual.weightedYield.toFixed(1)}% p.a.`) +
           (hasT12Prim ? ` · vs ${primaryLabel} ~${fmt(drag.trailing12m.primaryEarned)}` : '') + ' · Click to view Cash Reserve';
-        cards.push(`<div class="card is-clickable" id="kpiCashReserveCard" onclick="openCashReserveFromOverview()" title="${escHtml(cashTip)}">
+        cashCardHtml = `<div class="card is-clickable" id="kpiCashReserveCard" onclick="openCashReserveFromOverview()" title="${escHtml(cashTip)}">
           <div class="kpi-card-head"><div class="card-label">Cash Reserve</div><span style="font-size:10px;color:var(--accent2);font-weight:700;">↗</span></div>
           <div class="card-value" style="color:var(--accent2);">${fmt(totalCash)}</div>
-          <div class="card-sub">${cashWeight.toFixed(1)}% of NW (${fmtCompact(netWorthAll)}) · ${hasT12Safe ? '12M: ' : 'Est: '}<span class="${safeDisp.cls}">${safeDisp.text}</span> Safe${(hasT12Prim || drag.forwardAnnual.estPrimaryAnnual !== null) ? ` · <span class="${primDisp.cls}">${primDisp.text}</span> ${escHtml(primaryLabel.split(' ')[0])}` : ''}</div>
-        </div>`);
+          <div class="card-sub">${cashWeight.toFixed(1)}% · ${hasT12Safe ? '12M: ' : 'Est: '}<span class="${safeDisp.cls}">${safeDisp.text}</span> Safe${(hasT12Prim || drag.forwardAnnual.estPrimaryAnnual !== null) ? ` · <span class="${primDisp.cls}">${primDisp.text}</span> ${escHtml(primaryLabel.split(' ')[0])}` : ''}</div>
+        </div>`;
       }
 
-      // 8. FIRE Readiness KPI Card (clickable -> Goals & FIRE tab)
       const fireSnap = typeof getLiveFireSnapshot === 'function' ? getLiveFireSnapshot() : { configured: false };
+      let fireCardHtml = '';
       if (fireSnap && fireSnap.configured && fireSnap.metrics) {
         const fm = fireSnap.metrics;
         const badgeHtml = fireSnap.tracking
           ? `<span class="fire-status-badge ${fireSnap.tracking.statusCode}" style="padding:1px 7px;font-size:9.5px;">${escHtml(fireSnap.tracking.statusLabel)}</span>`
           : '';
         const barW = Math.min(100, Math.max(0, fm.progressPct));
-        cards.push(`<div class="card is-clickable" id="kpiFireReadinessCard" onclick="switchTab('goals')" title="Click to open Goals &amp; FIRE">
+        fireCardHtml = `<div class="card is-clickable" id="kpiFireReadinessCard" onclick="switchTab('goals')" title="Click to open Goals &amp; FIRE">
           <div class="kpi-card-head"><div class="card-label">FIRE Readiness</div>${badgeHtml}</div>
           <div class="card-value" style="color:#a5b4fc;">${Math.min(999, fm.progressPct).toFixed(1)}%</div>
           <div class="kpi-mini-bar"><div class="kpi-mini-bar-fill" style="width:${barW.toFixed(1)}%"></div></div>
-          <div class="card-sub">${fmtCompact(fm.currentNetWorth)} / ${fmtCompact(fm.targetFi)} · ${fm.simBase.capped ? fm.simBase.label : `~${fm.simBase.label}`}</div>
-        </div>`);
+          <div class="card-sub">${fmtCompact(fm.currentNetWorth)} / ${fmtCompact(fm.targetFi)} · ${fm.simBase.capped ? fm.simBase.label : `${fm.simBase.label}`}</div>
+        </div>`;
       }
 
+      const heroNwCard = cashAccounts.length
+        ? kpiCard('pv', 'Total Net Worth', fmt(totPV + totalCash), `Invested ${fmtCompact(totPV)} + Cash ${fmtCompact(totalCash)}`, 'neutral')
+        : kpiCard('pv', 'Portfolio Value (PV)', fmt(totPV), pvSub, 'neutral');
+      const heroGainCard = kpiCard('gain_total', 'Total Gain', fmt(totGain), gainSub, cls(totGain));
+      const heroXirrNavCard = `<div class="card">
+        <div class="card-label">${tip('xirr', 'XIRR & NAV')}</div>
+        <div class="kpi-xirr-nav-split">
+          <div class="kpi-split-item"><div class="card-value ${cls(portXirr)}">${fmtp(portXirr)}</div><span class="kpi-split-tag">XIRR${realXirr !== null ? ` · Real ${fmtp(realXirr)}` : ''}</span></div>
+          <div class="kpi-split-item"><div class="card-value neutral">${fmtNav(finalNav)}${isExited ? ' <span class="exit-badge">Exited</span>' : ''}</div><span class="kpi-split-tag">NAV</span></div>
+        </div>
+        <div class="card-sub">${cagrSub}</div>
+      </div>`;
+
+      const subCards = [
+        kpiCard('total_invested', 'Net Cashflow (Inv)', fmt(totInv), isExited ? `Fully exited · In: ${fmtCompact(grossIn)}` : 'overall invested', 'neutral'),
+        costCard,
+        cashCardHtml,
+        fireCardHtml
+      ].filter(Boolean);
+
       const kpiGridEl = document.getElementById('kpiGrid');
-      kpiGridEl.className = cards.length === 8 ? 'kpi-grid is-8' : (cards.length === 7 ? 'kpi-grid is-7' : 'kpi-grid');
-      kpiGridEl.innerHTML = cards.join('');
+      kpiGridEl.className = 'kpi-grid is-bento';
+      kpiGridEl.innerHTML = `<div class="kpi-bento-hero">${heroNwCard}${heroGainCard}${heroXirrNavCard}</div><div class="kpi-bento-sub ${subCards.length === 4 ? 'is-4' : ''}">${subCards.join('')}</div>`;
       const mixEl = document.getElementById('kpiMixedModeNote');
       if (mixEl) {
         mixEl.innerHTML = mixedModes
@@ -16436,10 +16489,14 @@
       if (typeof onSettingChange === 'function') onSettingChange();
     }
 
+    function _defaultLoanRateForCurrency(cur) {
+      return (normalizeCurrency(cur) || getBaseCurrency()) === 'INR' ? 8.5 : 6.5;
+    }
+
     function _emptyFireModules() {
       return {
-        housing: { mode: 'owned', monthly_rent: 0, emi_monthly: 0, emi_years_left: 0, buy_amount: 0, buy_target_year: null, buy_ongoing_monthly: 0, note: '' },
-        kids: { count: 0, birth_lump_sum: 0, monthly_expense: 0, college_lump_sum: 0, college_target_year: null, edu_inflation_pct: null, note: '' },
+        housing: { mode: 'owned', monthly_rent: 0, emi_monthly: 0, emi_years_left: 0, interest_rate_pct: null, principal_override: 0, buy_amount: 0, buy_target_year: null, buy_ongoing_monthly: 0, note: '' },
+        kids: { count: 0, amount_scope: 'per_kid', birth_lump_sum: 0, monthly_expense: 0, college_lump_sum: 0, college_target_year: null, edu_inflation_pct: null, note: '' },
         insurance: { annual_premium: 0, medical_buffer: 0, medical_inflation_pct: null, note: '' },
         emergency: { target_months: 0 },
         travel: { annual_budget: 0, note: '' }
@@ -16461,6 +16518,8 @@
           monthly_rent: num0(h.monthly_rent),
           emi_monthly: num0(h.emi_monthly),
           emi_years_left: _clamp(num0(h.emi_years_left), 0, 50),
+          interest_rate_pct: pctOpt(h.interest_rate_pct),
+          principal_override: num0(h.principal_override),
           buy_amount: num0(h.buy_amount),
           buy_target_year: yrOpt(h.buy_target_year),
           buy_ongoing_monthly: num0(h.buy_ongoing_monthly),
@@ -16469,8 +16528,14 @@
       }
       if (rawMods.kids && typeof rawMods.kids === 'object') {
         const k = rawMods.kids;
+        const cnt = Math.round(_clamp(num0(k.count), 0, 4));
+        const hasVals = num0(k.monthly_expense) > 0 || num0(k.birth_lump_sum) > 0 || num0(k.college_lump_sum) > 0;
+        const scope = (k.amount_scope === 'per_kid' || k.amount_scope === 'total')
+          ? k.amount_scope
+          : (cnt > 0 && hasVals ? 'total' : 'per_kid');
         m.kids = {
-          count: Math.round(_clamp(num0(k.count), 0, 4)),
+          count: cnt,
+          amount_scope: scope,
           birth_lump_sum: num0(k.birth_lump_sum),
           monthly_expense: num0(k.monthly_expense),
           college_lump_sum: num0(k.college_lump_sum),
@@ -16754,19 +16819,27 @@
       const refDate = String(opts.referenceDate || getLocalTodayISO()).slice(0, 10);
       const refYear = Number(refDate.slice(0, 4)) || new Date().getUTCFullYear();
 
-      // Housing (EMI uses exact Present Value of fixed-nominal annuity discounted at monthly nominal return!)
+      // Housing (EMI uses exact Remaining Loan Principal @ loan interest rate, bank reducing-balance APR/12!)
       let housingMonthly = 0;
       let housingLump = 0;
       let housingEmiRaw = 0;
+      let housingEmiRatePct = _defaultLoanRateForCurrency();
+      let housingEmiOverride = false;
       if (mods.housing.mode === 'renting') {
         housingMonthly = mods.housing.monthly_rent;
       } else if (mods.housing.mode === 'emi') {
         const nEmi = Math.round(mods.housing.emi_years_left * 12);
         housingEmiRaw = mods.housing.emi_monthly * nEmi;
-        if (nEmi > 0 && mods.housing.emi_monthly > 0) {
-          const rNomM = rNom > -99 ? Math.pow(1 + rNom / 100, 1 / 12) - 1 : 0;
-          housingLump = Math.abs(rNomM) > 1e-12
-            ? mods.housing.emi_monthly * (1 - Math.pow(1 + rNomM, -nEmi)) / rNomM
+        housingEmiRatePct = (mods.housing.interest_rate_pct !== null && Number.isFinite(mods.housing.interest_rate_pct))
+          ? mods.housing.interest_rate_pct
+          : _defaultLoanRateForCurrency();
+        if (mods.housing.principal_override > 0) {
+          housingLump = mods.housing.principal_override;
+          housingEmiOverride = true;
+        } else if (nEmi > 0 && mods.housing.emi_monthly > 0) {
+          const rLoanM = (housingEmiRatePct / 100) / 12;
+          housingLump = Math.abs(rLoanM) > 1e-12
+            ? mods.housing.emi_monthly * (1 - Math.pow(1 + rLoanM, -nEmi)) / rLoanM
             : housingEmiRaw;
         }
       } else if (mods.housing.mode === 'buying') {
@@ -16774,10 +16847,13 @@
         housingMonthly = mods.housing.buy_ongoing_monthly;
       }
 
-      // Kids (with optional education inflation real-PV scaling when edu_inflation_pct > general inflation)
-      const kidsMonthly = mods.kids.monthly_expense;
-      const kidsBirthLump = mods.kids.birth_lump_sum;
-      const kidsCollegeRaw = mods.kids.college_lump_sum;
+      // Kids (per_kid multiplies monthly/birth/college by count; count === 0 contributes 0)
+      const kidsMult = mods.kids.count > 0
+        ? (mods.kids.amount_scope === 'per_kid' ? mods.kids.count : 1)
+        : 0;
+      const kidsMonthly = mods.kids.monthly_expense * kidsMult;
+      const kidsBirthLump = mods.kids.birth_lump_sum * kidsMult;
+      const kidsCollegeRaw = mods.kids.college_lump_sum * kidsMult;
       let kidsCollegeLump = kidsCollegeRaw;
       const eduInflPct = mods.kids.edu_inflation_pct;
       if (kidsCollegeRaw > 0 && eduInflPct !== null && Number.isFinite(eduInflPct) && eduInflPct > inflPct && mods.kids.college_target_year && mods.kids.college_target_year > refYear) {
@@ -16870,8 +16946,8 @@
         preset, presetMult, coreMonthly, swr, inflationPct: inflPct, nominalReturnPct: rNom,
         monthlyContribution: contrib, realReturnPct: rReal, currentNetWorth: nw, cashReserveBalance: cashBalance,
         breakdown: {
-          housingMonthly, housingLump, housingEmiRaw,
-          kidsMonthly, kidsBirthLump, kidsCollegeRaw, kidsCollegeLump, kidsLump, eduInflPct,
+          housingMonthly, housingLump, housingEmiRaw, housingEmiRatePct, housingEmiOverride,
+          kidsMult, kidsMonthly, kidsBirthLump, kidsCollegeRaw, kidsCollegeLump, kidsLump, eduInflPct,
           insuranceAnnual, medicalBufferLump, medicalInflPct: mods.insurance.medical_inflation_pct,
           travelAnnual,
           emergencyTarget, emergencyFunded, emergencyGap,
@@ -17291,11 +17367,14 @@
         const emiMeta = snap?.metrics?.breakdown;
         const nEmi = Math.round(mods.housing.emi_years_left * 12);
         const rawEmi = emiMeta ? emiMeta.housingEmiRaw : (mods.housing.emi_monthly * nEmi);
-        const rNomM = retInfo.nominalPct > -99 ? Math.pow(1 + retInfo.nominalPct / 100, 1 / 12) - 1 : 0;
-        const pvEmi = emiMeta ? emiMeta.housingLump : (Math.abs(rNomM) > 1e-12 && nEmi > 0 ? mods.housing.emi_monthly * (1 - Math.pow(1 + rNomM, -nEmi)) / rNomM : rawEmi);
+        const rate = emiMeta ? emiMeta.housingEmiRatePct : (mods.housing.interest_rate_pct ?? _defaultLoanRateForCurrency());
+        const rLoanM = (rate / 100) / 12;
+        const pvEmi = emiMeta ? emiMeta.housingLump : (mods.housing.principal_override > 0 ? mods.housing.principal_override : (Math.abs(rLoanM) > 1e-12 && nEmi > 0 ? mods.housing.emi_monthly * (1 - Math.pow(1 + rLoanM, -nEmi)) / rLoanM : rawEmi));
         hTitle = 'Ongoing EMI';
-        hImpact = `+${fmtCompact(pvEmi)} PV`;
-        hMeta = `PV needed today: <strong>${fmtCompact(pvEmi)}</strong> (vs ${fmtCompact(rawEmi)} raw remaining payments) · ${fmtCompact(mods.housing.emi_monthly)}/mo × ${mods.housing.emi_years_left} yrs.`;
+        hImpact = `+${fmtCompact(pvEmi)} payoff`;
+        hMeta = emiMeta?.housingEmiOverride
+          ? `Custom payoff override: <strong>${fmtCompact(pvEmi)}</strong> (vs ${fmtCompact(rawEmi)} raw remaining EMIs).`
+          : `Remaining principal @ ${rate}%: <strong>${fmtCompact(pvEmi)}</strong> (vs ${fmtCompact(rawEmi)} total remaining EMIs).`;
       } else if (mods.housing.mode === 'buying') {
         hTitle = 'Buying a Home';
         hImpact = `+${fmtCompact(mods.housing.buy_amount)} lump${mods.housing.buy_ongoing_monthly > 0 ? ` · +${fmtCompact(mods.housing.buy_ongoing_monthly)}/mo` : ''}`;
@@ -17304,14 +17383,18 @@
       if (mods.housing.note) hMeta += ` · ${escHtml(mods.housing.note)}`;
 
       // Kids summary
-      const kColPv = snap?.metrics?.breakdown ? snap.metrics.breakdown.kidsCollegeLump : mods.kids.college_lump_sum;
-      const kLump = mods.kids.birth_lump_sum + kColPv;
+      const kMult = mods.kids.count > 0 ? (mods.kids.amount_scope === 'per_kid' ? mods.kids.count : 1) : 0;
+      const kMoTot = mods.kids.monthly_expense * kMult;
+      const kBirthTot = mods.kids.birth_lump_sum * kMult;
+      const kColPv = snap?.metrics?.breakdown ? snap.metrics.breakdown.kidsCollegeLump : (mods.kids.college_lump_sum * kMult);
+      const kLump = kBirthTot + kColPv;
       const kEduTag = mods.kids.edu_inflation_pct !== null && mods.kids.edu_inflation_pct !== undefined ? ` · ${mods.kids.edu_inflation_pct}% edu infl` : '';
-      const kMeta = mods.kids.count === 0 && kLump === 0 && mods.kids.monthly_expense === 0
+      const kScopeTag = mods.kids.count > 1 ? (mods.kids.amount_scope === 'per_kid' ? ` (${mods.kids.count}× per kid)` : ' (combined)') : '';
+      const kMeta = mods.kids.count === 0
         ? 'No kids expenses planned yet.'
-        : `${mods.kids.count} kid${mods.kids.count === 1 ? '' : 's'} · Birth ${fmtCompact(mods.kids.birth_lump_sum)} · College ${fmtCompact(kColPv)}${mods.kids.college_target_year ? ` (${mods.kids.college_target_year})` : ''}${kEduTag}${mods.kids.note ? ` · ${escHtml(mods.kids.note)}` : ''}`;
-      const kImpact = (mods.kids.monthly_expense > 0 ? `+${fmtCompact(mods.kids.monthly_expense)}/mo` : '') +
-        (kLump > 0 ? `${mods.kids.monthly_expense > 0 ? ' · ' : ''}+${fmtCompact(kLump)} lump` : '') || fmt(0);
+        : `${mods.kids.count} kid${mods.kids.count === 1 ? '' : 's'}${kScopeTag} · Birth ${fmtCompact(kBirthTot)} · College ${fmtCompact(kColPv)}${mods.kids.college_target_year ? ` (${mods.kids.college_target_year})` : ''}${kEduTag}${mods.kids.note ? ` · ${escHtml(mods.kids.note)}` : ''}`;
+      const kImpact = (kMoTot > 0 ? `+${fmtCompact(kMoTot)}/mo` : '') +
+        (kLump > 0 ? `${kMoTot > 0 ? ' · ' : ''}+${fmtCompact(kLump)} lump` : '') || fmt(0);
 
       // Insurance summary
       const iImpact = (mods.insurance.annual_premium > 0 ? `+${fmtCompact(mods.insurance.annual_premium)}/yr` : '') +
@@ -17425,9 +17508,16 @@
             </select>
           </div>
           <div id="modHousingRent">${field('modRentMonthly', `Monthly Rent (${sym})`, h.monthly_rent || '', 'number', 'e.g. 15000', 'min="0" step="500"')}</div>
-          <div id="modHousingEmi" class="fire-grid-2">
-            ${field('modEmiMonthly', `Monthly EMI (${sym})`, h.emi_monthly || '', 'number', 'e.g. 30000', 'min="0" step="500"')}
-            ${field('modEmiYears', 'Years Remaining', h.emi_years_left || '', 'number', 'e.g. 10', 'min="0" max="50" step="0.5"')}
+          <div id="modHousingEmi">
+            <div class="fire-grid-2">
+              ${field('modEmiMonthly', `Monthly EMI (${sym})`, h.emi_monthly || '', 'number', 'e.g. 50000', 'min="0" step="500"')}
+              ${field('modEmiYears', 'Years Remaining', h.emi_years_left || '', 'number', 'e.g. 10', 'min="0" max="50" step="0.5"')}
+            </div>
+            <div class="fire-grid-2">
+              ${field('modEmiRate', `Loan Interest Rate % (default ${_defaultLoanRateForCurrency()}%)`, h.interest_rate_pct !== null && h.interest_rate_pct !== undefined ? h.interest_rate_pct : _defaultLoanRateForCurrency(), 'number', String(_defaultLoanRateForCurrency()), 'min="0" max="30" step="0.1"')}
+              ${field('modEmiOverride', `Exact Payoff Override (${sym}, optional)`, h.principal_override || '', 'number', 'Leave blank to calculate', 'min="0" step="10000"')}
+            </div>
+            <div style="font-size:10.5px;color:var(--muted);margin:-4px 0 8px;">Uses the loan rate (not equity return) to match your true bank payoff principal today.</div>
           </div>
           <div id="modHousingBuy">
             <div class="fire-grid-2">
@@ -17444,12 +17534,18 @@
         bodyEl.innerHTML = `
           <div class="fire-grid-2">
             ${field('modKidsCount', 'Number of Kids (0–4)', k.count, 'number', '0', 'min="0" max="4" step="1"')}
-            ${field('modKidsMonthly', `Ongoing Monthly Expense (${sym})`, k.monthly_expense || '', 'number', 'e.g. 15000', 'min="0" step="500"')}
+            <div class="fire-field"><label for="modKidsScope">Amounts Are</label>
+              <select id="modKidsScope" class="form-input">
+                <option value="per_kid" ${k.amount_scope === 'per_kid' ? 'selected' : ''}>Per kid (multiplied by count)</option>
+                <option value="total" ${k.amount_scope === 'total' ? 'selected' : ''}>Total across all kids</option>
+              </select>
+            </div>
           </div>
           <div class="fire-grid-2">
-            ${field('modKidsBirth', `Upfront / Birth Lump Sum (${sym})`, k.birth_lump_sum || '', 'number', 'e.g. 200000', 'min="0" step="10000"')}
-            ${field('modKidsCollege', `College Lump Sum (${sym})`, k.college_lump_sum || '', 'number', 'e.g. 2000000', 'min="0" step="50000"')}
+            ${field('modKidsMonthly', `Monthly Expense (${sym})`, k.monthly_expense || '', 'number', 'e.g. 15000', 'min="0" step="500"')}
+            ${field('modKidsBirth', `Early / Birth Lump Sum (${sym})`, k.birth_lump_sum || '', 'number', 'e.g. 200000', 'min="0" step="10000"')}
           </div>
+          ${field('modKidsCollege', `College Lump Sum (${sym})`, k.college_lump_sum || '', 'number', 'e.g. 2000000', 'min="0" step="50000"')}
           <div class="fire-grid-2">
             ${field('modKidsCollegeYr', 'College Target Year (optional)', k.college_target_year || '', 'number', 'e.g. 2042', 'min="2025" max="2100"')}
             ${field('modKidsEduInfl', 'Education Inflation % (optional)', k.edu_inflation_pct !== null && k.edu_inflation_pct !== undefined ? k.edu_inflation_pct : '', 'number', 'e.g. 8–10%', 'min="0" max="30" step="0.5"')}
@@ -17521,11 +17617,14 @@
       const num = id => Math.max(0, parseFloat(val(id)) || 0);
       const yr = id => { const n = parseInt(val(id), 10); return Number.isFinite(n) && n >= 2000 ? n : null; };
       if (_fireModKind === 'housing') {
+        const erRaw = val('modEmiRate');
         mods.housing = {
           mode: val('modHousingMode') || 'owned',
           monthly_rent: num('modRentMonthly'),
           emi_monthly: num('modEmiMonthly'),
           emi_years_left: _clamp(num('modEmiYears'), 0, 50),
+          interest_rate_pct: erRaw !== '' && erRaw !== undefined && Number.isFinite(parseFloat(erRaw)) ? _clamp(parseFloat(erRaw), 0, 30) : null,
+          principal_override: num('modEmiOverride'),
           buy_amount: num('modBuyAmt'),
           buy_target_year: yr('modBuyYear'),
           buy_ongoing_monthly: num('modBuyOngoing'),
@@ -17536,6 +17635,7 @@
         const eduRaw = val('modKidsEduInfl');
         mods.kids = {
           count: Math.round(_clamp(num('modKidsCount'), 0, 4)),
+          amount_scope: val('modKidsScope') === 'total' ? 'total' : 'per_kid',
           monthly_expense: num('modKidsMonthly'),
           birth_lump_sum: num('modKidsBirth'),
           college_lump_sum: num('modKidsCollege'),
@@ -17637,8 +17737,23 @@
       if (!el || !_wizDraft) return;
       const h = _wizDraft.modules.housing;
       const wm = _computeWizMetrics();
-      const emiRaw = h.emi_monthly * Math.round(h.emi_years_left * 12);
-      el.innerHTML = `PV needed today: <strong>${fmt(wm.breakdown.housingLump)}</strong> (vs ${fmt(emiRaw)} raw remaining payments) — discounted at ${wm.nominalReturnPct.toFixed(1)}% nominal.`;
+      const b = wm.breakdown;
+      el.innerHTML = b.housingEmiOverride
+        ? `Using payoff override: <strong>${fmt(b.housingLump)}</strong> (vs ${fmt(b.housingEmiRaw)} raw remaining EMIs).`
+        : `Remaining principal @ <strong>${b.housingEmiRatePct}%</strong>: <strong>${fmt(b.housingLump)}</strong> (vs ${fmt(b.housingEmiRaw)} total remaining EMIs).`;
+    }
+
+    function _updateWizKidsHint() {
+      const el = document.getElementById('wizKidsHint');
+      if (!el || !_wizDraft) return;
+      const k = _wizDraft.modules.kids;
+      if (k.count === 0) { el.textContent = '0 kids — adds nothing to your FIRE target.'; return; }
+      const mult = k.amount_scope === 'per_kid' ? k.count : 1;
+      const parts = [];
+      if (k.monthly_expense > 0) parts.push(`${k.count > 1 && k.amount_scope === 'per_kid' ? `${k.count} × ${fmtCompact(k.monthly_expense)} = ` : ''}${fmtCompact(k.monthly_expense * mult)}/mo`);
+      if (k.birth_lump_sum > 0) parts.push(`Birth: ${fmtCompact(k.birth_lump_sum * mult)}`);
+      if (k.college_lump_sum > 0) parts.push(`College: ${fmtCompact(k.college_lump_sum * mult)}`);
+      el.innerHTML = parts.length ? `Total for <strong>${k.count} kid${k.count > 1 ? 's' : ''}</strong>: ${parts.join(' · ')}` : `Planning for ${k.count} kid${k.count > 1 ? 's' : ''} — enter any costs above.`;
     }
 
     function wizSetStep(n) { _wizStep = _clamp(n, 1, 7); renderFireWizard(); }
@@ -17756,22 +17871,27 @@
               `<button type="button" class="fire-wiz-mode-btn ${h.mode === k ? 'active' : ''}" onclick="wizUpdate('modules.housing.mode','${k}');renderFireWizard()"><strong>${t}</strong><div style="font-size:10.5px;color:var(--muted);margin-top:2px;">${d}</div></button>`).join('')}
           </div>
           ${h.mode === 'renting' ? `<div class="fire-field"><label>Monthly Rent (${sym})</label><input type="number" class="form-input" value="${h.monthly_rent || ''}" min="0" step="500" oninput="wizUpdate('modules.housing.monthly_rent', Math.max(0,+this.value||0))"></div>` : ''}
-          ${h.mode === 'emi' ? `<div class="fire-grid-2"><div class="fire-field"><label>Monthly EMI (${sym})</label><input type="number" class="form-input" value="${h.emi_monthly || ''}" min="0" step="500" oninput="wizUpdate('modules.housing.emi_monthly', Math.max(0,+this.value||0));_updateWizEmiPvHint()"></div><div class="fire-field"><label>Years Remaining</label><input type="number" class="form-input" value="${h.emi_years_left || ''}" min="0" max="50" step="0.5" oninput="wizUpdate('modules.housing.emi_years_left', Math.max(0,+this.value||0));_updateWizEmiPvHint()"></div></div><div id="wizEmiPvHint" class="fire-coast-note" style="margin:4px 0 0;">PV needed today: <strong>${fmt(wm.breakdown.housingLump)}</strong> (vs ${fmt(emiRaw)} raw remaining payments) — discounted at ${wm.nominalReturnPct.toFixed(1)}% nominal.</div>` : ''}
+          ${h.mode === 'emi' ? `<div class="fire-grid-2"><div class="fire-field"><label>Monthly EMI (${sym})</label><input type="number" class="form-input" value="${h.emi_monthly || ''}" min="0" step="500" oninput="wizUpdate('modules.housing.emi_monthly', Math.max(0,+this.value||0));_updateWizEmiPvHint()"></div><div class="fire-field"><label>Years Remaining</label><input type="number" class="form-input" value="${h.emi_years_left || ''}" min="0" max="50" step="0.5" oninput="wizUpdate('modules.housing.emi_years_left', Math.max(0,+this.value||0));_updateWizEmiPvHint()"></div></div><div class="fire-grid-2"><div class="fire-field"><label>Loan Interest Rate %</label><input type="number" class="form-input" value="${h.interest_rate_pct ?? _defaultLoanRateForCurrency()}" min="0" max="30" step="0.1" oninput="wizUpdate('modules.housing.interest_rate_pct', this.value===''?null:Math.max(0,Math.min(30,+this.value)));_updateWizEmiPvHint()"></div><div class="fire-field"><label>Payoff Override (${sym}, optional)</label><input type="number" class="form-input" value="${h.principal_override || ''}" min="0" step="10000" placeholder="Optional" oninput="wizUpdate('modules.housing.principal_override', Math.max(0,+this.value||0));_updateWizEmiPvHint()"></div></div><div id="wizEmiPvHint" class="fire-coast-note" style="margin:4px 0 0;">${wm.breakdown.housingEmiOverride ? `Using payoff override: <strong>${fmt(wm.breakdown.housingLump)}</strong> (vs ${fmt(wm.breakdown.housingEmiRaw)} raw remaining EMIs).` : `Remaining principal @ <strong>${wm.breakdown.housingEmiRatePct}%</strong>: <strong>${fmt(wm.breakdown.housingLump)}</strong> (vs ${fmt(wm.breakdown.housingEmiRaw)} total remaining EMIs).`}</div>` : ''}
           ${h.mode === 'buying' ? `<div class="fire-grid-2"><div class="fire-field"><label>Purchase / Down Payment (${sym})</label><input type="number" class="form-input" value="${h.buy_amount || ''}" min="0" step="10000" oninput="wizUpdate('modules.housing.buy_amount', Math.max(0,+this.value||0))"></div><div class="fire-field"><label>Target Year (optional)</label><input type="number" class="form-input" value="${h.buy_target_year || ''}" min="2025" max="2100" oninput="wizUpdate('modules.housing.buy_target_year', this.value?Math.round(+this.value):null)"></div></div><div class="fire-field"><label>Ongoing Upkeep / mo (${sym})</label><input type="number" class="form-input" value="${h.buy_ongoing_monthly || ''}" min="0" step="500" oninput="wizUpdate('modules.housing.buy_ongoing_monthly', Math.max(0,+this.value||0))"></div>` : ''}`;
       } else if (_wizStep === 3) {
         const k = md.kids;
+        const mult = k.count > 0 ? (k.amount_scope === 'per_kid' ? k.count : 1) : 0;
         body.innerHTML = `
           <div style="font-size:15px;font-weight:800;color:#f8fafc;margin-bottom:4px;">Any kids to plan for (now or later)?</div>
-          <div style="font-size:12px;color:var(--muted);margin-bottom:12px;">No pressure — keep 0 to skip. All numbers are in today&apos;s money.</div>
-          <div class="fire-wiz-pills">${[0, 1, 2, 3, 4].map(n => `<button type="button" class="fire-wiz-pill ${k.count === n ? 'active' : ''}" onclick="wizUpdate('modules.kids.count',${n});renderFireWizard()">${n === 0 ? 'None (0)' : `${n} Kid${n > 1 ? 's' : ''}`}</button>`).join('')}</div>
-          <div class="fire-grid-2">
-            <div class="fire-field"><label>Early one-time costs (birth, gear) (${sym})</label><input type="number" class="form-input" value="${k.birth_lump_sum || ''}" min="0" step="10000" oninput="wizUpdate('modules.kids.birth_lump_sum', Math.max(0,+this.value||0))"></div>
-            <div class="fire-field"><label>Extra monthly spending (school, food, activities) (${sym})</label><input type="number" class="form-input" value="${k.monthly_expense || ''}" min="0" step="500" oninput="wizUpdate('modules.kids.monthly_expense', Math.max(0,+this.value||0))"></div>
+          <div style="font-size:12px;color:var(--muted);margin-bottom:10px;">No pressure — keep 0 to skip. All numbers are in today&apos;s money.</div>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+            <div class="fire-wiz-pills" style="margin-bottom:0;">${[0, 1, 2, 3, 4].map(n => `<button type="button" class="fire-wiz-pill ${k.count === n ? 'active' : ''}" onclick="wizUpdate('modules.kids.count',${n});renderFireWizard()">${n === 0 ? 'None (0)' : `${n} Kid${n > 1 ? 's' : ''}`}</button>`).join('')}</div>
+            ${k.count > 1 ? `<select class="form-input" style="width:auto;padding:5px 9px;font-size:11.5px;" onchange="wizUpdate('modules.kids.amount_scope',this.value);_updateWizKidsHint()"><option value="per_kid" ${k.amount_scope === 'per_kid' ? 'selected' : ''}>Per kid (×${k.count})</option><option value="total" ${k.amount_scope === 'total' ? 'selected' : ''}>Total combined</option></select>` : ''}
           </div>
           <div class="fire-grid-2">
-            <div class="fire-field"><label>College fund later (in today&apos;s money) (${sym})</label><input type="number" class="form-input" value="${k.college_lump_sum || ''}" min="0" step="50000" oninput="wizUpdate('modules.kids.college_lump_sum', Math.max(0,+this.value||0))"></div>
+            <div class="fire-field"><label>Early one-time costs (birth, gear) (${sym})</label><input type="number" class="form-input" value="${k.birth_lump_sum || ''}" min="0" step="10000" oninput="wizUpdate('modules.kids.birth_lump_sum', Math.max(0,+this.value||0));_updateWizKidsHint()"></div>
+            <div class="fire-field"><label>Extra monthly spending (school, food, activities) (${sym})</label><input type="number" class="form-input" value="${k.monthly_expense || ''}" min="0" step="500" oninput="wizUpdate('modules.kids.monthly_expense', Math.max(0,+this.value||0));_updateWizKidsHint()"></div>
+          </div>
+          <div class="fire-grid-2">
+            <div class="fire-field"><label>College fund later (in today&apos;s money) (${sym})</label><input type="number" class="form-input" value="${k.college_lump_sum || ''}" min="0" step="50000" oninput="wizUpdate('modules.kids.college_lump_sum', Math.max(0,+this.value||0));_updateWizKidsHint()"></div>
             <div class="fire-field"><label>Target Year (optional)</label><input type="number" class="form-input" value="${k.college_target_year || ''}" min="2025" max="2100" oninput="wizUpdate('modules.kids.college_target_year', this.value?Math.round(+this.value):null)"></div>
-          </div>`;
+          </div>
+          <div id="wizKidsHint" class="fire-coast-note" style="margin:4px 0 0;">${k.count === 0 ? '0 kids — adds nothing to your FIRE target.' : `Total for <strong>${k.count} kid${k.count > 1 ? 's' : ''}</strong>: ${fmtCompact(k.monthly_expense * mult)}/mo · Birth: ${fmtCompact(k.birth_lump_sum * mult)} · College: ${fmtCompact(k.college_lump_sum * mult)}`}</div>`;
       } else if (_wizStep === 4) {
         body.innerHTML = `
           <div style="font-size:15px;font-weight:800;color:#f8fafc;margin-bottom:4px;">Health &amp; fun money — two things people always forget.</div>
@@ -17943,7 +18063,7 @@
       const ctaEl = document.getElementById('fireWizardCtaBanner');
       if (ctaEl) {
         ctaEl.innerHTML = snap.configured
-          ? `<div class="fire-cta-banner"><div style="font-size:12.5px;color:#e2e8f0;"><strong>Want to adjust Housing, Kids, Insurance, Travel, or Stress Tests?</strong></div><button type="button" class="btn btn-accent" onclick="openFireWizard(1)">&#10024; Build / Edit My FIRE Plan</button></div>`
+          ? ''
           : `<div class="fire-cta-banner is-hero"><div><div style="font-size:14.5px;font-weight:800;color:#f8fafc;">Ready to find your real FIRE number?</div><div style="font-size:12px;color:#cbd5e1;">Answer 7 simple steps (2 min) — combines ongoing costs, housing, kids, insurance, emergency fund &amp; goals.</div></div><button type="button" class="btn btn-accent" onclick="openFireWizard(1)">&#10024; Build My FIRE Plan →</button></div>`;
       }
 
@@ -17995,36 +18115,51 @@
           ? `<div style="font-size:11px;color:var(--muted);margin-top:4px;"><strong>${fmtCompact(m.targetFi)}</strong> in today&apos;s money · <strong>≈ ${fmtCompact(m.futureNominalFi)} in ${m.futureYear}</strong> (at ${m.inflationPct.toFixed(1)}% inflation)</div>`
           : '';
         heroEl.innerHTML = `
-          <div class="fire-hero-top">
+          <div class="fire-hero-band">
             <div>
-              <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#a5b4fc;margin-bottom:4px;">${escHtml(presetLbl)} · Progress to FI</div>
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
+                <span style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#a5b4fc;">${escHtml(presetLbl)} · Progress to FI</span>
+                ${coastBadge}${statusBadge}
+              </div>
+              <div class="fire-hero-presets" id="firePresetsBar">
+                <button type="button" class="fire-mini-preset ${m.preset === 'lean' ? 'active' : ''}" data-preset="lean" onclick="selectFirePreset('lean')">Lean 0.75×</button>
+                <button type="button" class="fire-mini-preset ${m.preset === 'regular' ? 'active' : ''}" data-preset="regular" onclick="selectFirePreset('regular')">Regular 1.0×</button>
+                <button type="button" class="fire-mini-preset ${m.preset === 'fat' ? 'active' : ''}" data-preset="fat" onclick="selectFirePreset('fat')">Fat 1.5×</button>
+              </div>
               <div class="fire-hero-pct">${Math.min(999, m.progressPct).toFixed(1)}%</div>
-              <div class="fire-hero-sub">${fmtCompact(m.currentNetWorth)} saved · <strong>${m.currentMultiple.toFixed(1)} yrs</strong> of annual expenses covered (need <strong>${m.targetMultiple.toFixed(1)} yrs</strong>) · ${m.simBase.label} (${escHtml(m.estDateBase)})</div>
+              <div class="fire-hero-sub">${fmtCompact(m.currentNetWorth)} saved · <strong>${m.currentMultiple.toFixed(1)} yrs</strong> of annual expenses covered (need <strong>${m.targetMultiple.toFixed(1)} yrs</strong>)</div>
+              <div class="fire-breakdown-bar">
+                <span>Ongoing Corpus <strong>${fmtCompact(m.ongoingCorpus)}</strong> <span style="color:var(--muted);">(${fmtCompact(m.ongoingAnnual)}/yr ÷ ${m.swr}%)</span></span>
+                <span>+</span>
+                <span>Lump Sums <strong>${fmtCompact(m.lumpSumTotal)}</strong></span>
+                <span>=</span>
+                <strong style="color:#a5b4fc;">${fmt(m.targetFi)}</strong>
+              </div>
+              ${fvHtml}
+              <div class="fire-milestone-wrap" style="margin-top:14px;">
+                <div class="fire-milestone-track">
+                  <div class="fire-milestone-fill" style="width:${m.currentBarPct.toFixed(1)}%"></div>
+                  <div class="fire-milestone-tick" style="left:${m.leanBarPct.toFixed(1)}%"></div>
+                  <div class="fire-milestone-tick" style="left:${m.baseBarPct.toFixed(1)}%"></div>
+                  <div class="fire-milestone-tick" style="left:${m.fatBarPct.toFixed(1)}%"></div>
+                  <span class="fire-milestone-tick-label ${m.preset === 'lean' ? 'is-target' : ''} ${m.leanReached ? 'is-reached' : ''}" style="left:${clampPos(m.leanBarPct).toFixed(1)}%">Lean ${fmtCompact(m.leanFi)}</span>
+                  <span class="fire-milestone-tick-label ${m.preset === 'regular' ? 'is-target' : ''} ${m.baseReached ? 'is-reached' : ''}" style="left:${clampPos(m.baseBarPct).toFixed(1)}%">Base ${fmtCompact(m.baseFi)}</span>
+                  <span class="fire-milestone-tick-label ${m.preset === 'fat' ? 'is-target' : ''} ${m.fatReached ? 'is-reached' : ''}" style="left:${clampPos(m.fatBarPct).toFixed(1)}%">Fat ${fmtCompact(m.fatFi)}</span>
+                </div>
+              </div>
             </div>
-            <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">${coastBadge}${statusBadge}</div>
-          </div>
-          <div class="fire-breakdown-bar">
-            <span>Ongoing Corpus <strong>${fmtCompact(m.ongoingCorpus)}</strong> <span style="color:var(--muted);">(${fmtCompact(m.ongoingAnnual)}/yr ÷ ${m.swr}%)</span></span>
-            <span>+</span>
-            <span>Lump Sums <strong>${fmtCompact(m.lumpSumTotal)}</strong></span>
-            <span>=</span>
-            <strong style="color:#a5b4fc;">${fmt(m.targetFi)}</strong>
-          </div>
-          ${fvHtml}
-          <div class="fire-hero-stats">
-            <div class="fire-stat-tile"><div class="fire-stat-label">Current Net Worth</div><div class="fire-stat-value">${fmt(m.currentNetWorth)}</div></div>
-            <div class="fire-stat-tile"><div class="fire-stat-label">Total FIRE Target</div><div class="fire-stat-value" style="color:#a5b4fc;">${fmt(m.targetFi)}</div></div>
-            <div class="fire-stat-tile"><div class="fire-stat-label">Gap Remaining</div><div class="fire-stat-value" style="color:${m.gap <= 0 ? '#34d399' : '#f8fafc'};">${m.gap <= 0 ? 'Reached!' : fmt(m.gap)}</div></div>
-          </div>
-          <div class="fire-milestone-wrap">
-            <div class="fire-milestone-track">
-              <div class="fire-milestone-fill" style="width:${m.currentBarPct.toFixed(1)}%"></div>
-              <div class="fire-milestone-tick" style="left:${m.leanBarPct.toFixed(1)}%"></div>
-              <div class="fire-milestone-tick" style="left:${m.baseBarPct.toFixed(1)}%"></div>
-              <div class="fire-milestone-tick" style="left:${m.fatBarPct.toFixed(1)}%"></div>
-              <span class="fire-milestone-tick-label ${m.preset === 'lean' ? 'is-target' : ''} ${m.leanReached ? 'is-reached' : ''}" style="left:${clampPos(m.leanBarPct).toFixed(1)}%">Lean ${fmtCompact(m.leanFi)}</span>
-              <span class="fire-milestone-tick-label ${m.preset === 'regular' ? 'is-target' : ''} ${m.baseReached ? 'is-reached' : ''}" style="left:${clampPos(m.baseBarPct).toFixed(1)}%">Base ${fmtCompact(m.baseFi)}</span>
-              <span class="fire-milestone-tick-label ${m.preset === 'fat' ? 'is-target' : ''} ${m.fatReached ? 'is-reached' : ''}" style="left:${clampPos(m.fatBarPct).toFixed(1)}%">Fat ${fmtCompact(m.fatFi)}</span>
+            <div>
+              <div class="fire-hero-right-grid">
+                <div class="fire-stat-tile"><div class="fire-stat-label">Est. Years &amp; Date</div><div class="fire-stat-value" style="color:#5eead4;">${m.simBase.label}</div><div style="font-size:10.5px;color:var(--muted);">${escHtml(m.estDateBase)}</div></div>
+                <div class="fire-stat-tile"><div class="fire-stat-label">Monthly Savings</div><div class="fire-stat-value">${fmtCompact(m.monthlyContribution)}</div><div style="font-size:10.5px;color:var(--muted);">${m.realReturnPct.toFixed(1)}% real/yr</div></div>
+                <div class="fire-stat-tile"><div class="fire-stat-label">Target Today</div><div class="fire-stat-value" style="color:#a5b4fc;">${fmtCompact(m.targetFi)}</div><div style="font-size:10.5px;color:var(--muted);">NW ${fmtCompact(m.currentNetWorth)}</div></div>
+                <div class="fire-stat-tile"><div class="fire-stat-label">Gap Left</div><div class="fire-stat-value" style="color:${m.gap <= 0 ? '#34d399' : '#f8fafc'};">${m.gap <= 0 ? 'Reached!' : fmtCompact(m.gap)}</div><div style="font-size:10.5px;color:var(--muted);">${Math.min(999, m.progressPct).toFixed(0)}% funded</div></div>
+              </div>
+              <div class="fire-hero-actions">
+                <button type="button" class="btn btn-accent" style="flex:1;justify-content:center;" onclick="openFireWizard(1)">&#10024; Edit Plan (Wizard)</button>
+                <button type="button" class="btn" onclick="openFireShareModal()">Share Journey</button>
+                <button type="button" class="btn" onclick="saveFirePlanBaseline()">Lock Baseline</button>
+              </div>
             </div>
           </div>`;
       }
@@ -18078,6 +18213,8 @@
 
     function buildGoalsTab() {
       _populateFireFormFromState();
+      const drawer = document.getElementById('fireAssumptionsDrawer');
+      if (drawer) drawer.open = !(goalsData?.fire?.monthly_expenses > 0);
       renderGoalsVisuals();
     }
 
