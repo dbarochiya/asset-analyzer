@@ -6752,7 +6752,6 @@
           <div style="font-size:12.5px;color:var(--muted);max-width:680px;line-height:1.5;">Build your real FIRE number from ongoing living costs plus one-time life milestones — use the guided wizard or click any building block below to customize.</div>
         </div>
         <div class="fire-header-actions">
-          <button type="button" class="btn btn-accent" id="btnOpenFireWizard" onclick="openFireWizard(1)">&#10024; Build My FIRE Plan</button>
           <button type="button" class="btn" id="btnFireShareJourney" onclick="openFireShareModal()">Share Journey</button>
           <button type="button" class="btn" id="btnSaveFirePlanHeader" onclick="saveFirePlanBaseline()">Save Plan / Set Baseline</button>
         </div>
@@ -6792,19 +6791,21 @@
               <input type="number" id="fireExpenseInput" class="form-input" min="0" step="1000" placeholder="e.g. 50000" oninput="onFireInputChange()">
             </div>
           </div>
-          <div class="fire-grid-2">
-            <div class="fire-field">
-              <label for="fireSwrInput">Safe Withdrawal Rate % <span class="fire-tip-btn" data-tip="fire_swr">?</span></label>
+          <div class="fire-field">
+            <label for="fireSwrInput">Safe Withdrawal Rate % <span class="fire-tip-btn" data-tip="fire_swr">?</span></label>
+            <div class="fire-input-row">
               <input type="number" id="fireSwrInput" class="form-input" min="2" max="6" step="0.1" value="3.5" oninput="onFireInputChange()">
-              <div id="fireSwrDefaultHint" style="font-size:10px;color:var(--muted);margin-top:2px;">Default 3.5%</div>
-            </div>
-            <div class="fire-field">
-              <label for="fireInflationInput">Est. Inflation % <span class="fire-tip-btn" data-tip="fire_inflation">?</span></label>
-              <input type="number" id="fireInflationInput" class="form-input" min="0" max="30" step="0.5" placeholder="6.0" oninput="onFireInputChange()">
-              <div id="fireInflationHint" style="font-size:10px;color:var(--muted);margin-top:2px;"></div>
+              <span id="fireSwrDefaultHint" style="font-size:11px;color:var(--muted);white-space:nowrap;">Default 3.5%</span>
             </div>
           </div>
-          <div id="fireZeroInflWarn" class="fire-warn-note" style="display:none;margin-bottom:8px;">0% inflation ignores rising prices — real returns will be overstated.</div>
+          <div id="fireGlobalAssumptionsPill" class="fire-prefill-chip" style="display:flex;align-items:center;justify-content:space-between;width:100%;border-radius:10px;padding:7px 10px;margin-bottom:8px;">
+            <span>Global assumptions: Safe <strong id="fireGlobalRfrLbl">7%</strong> · Inflation <strong id="fireGlobalInflLbl">6%</strong></span>
+            <button type="button" class="entry-mini-btn" onclick="openGlobalParamsToInflation()">Edit in ⚙ Parameters</button>
+          </div>
+          <div id="fireZeroInflWarn" class="fire-warn-note" style="display:none;margin-bottom:8px;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+            <span>0% inflation ignores rising prices — real returns will be overstated.</span>
+            <button type="button" class="entry-mini-btn" id="btnApplyDefaultGlobalInfl" onclick="applyDefaultGlobalInflation()">Use 6% (INR default)</button>
+          </div>
           <div class="fire-field">
             <label for="fireContribInput">Monthly Contribution <span class="fire-tip-btn" data-tip="fire_contrib">?</span></label>
             <div class="fire-input-row">
@@ -8005,7 +8006,7 @@
         is_demo: false,
         data: { generated_at: new Date().toISOString(), accounts: [{ name: 'My Account', type: 'investment', rows: [{ date: getLocalTodayISO(), epoch_ms: Date.now(), cashflow: 0, free_cash: 0, invested: 0, pv: 0 }] }], benchmarks: [] },
         active_accounts: ['My Account'],
-        settings: { rfr: 7, inflation: 0, currency: getBaseCurrency() },
+        settings: { rfr: 7, inflation: getBaseCurrency() === 'INR' ? 6 : 3, currency: getBaseCurrency() },
         taxes: {},
         goals: {},
         last_backup_at: null,
@@ -8321,7 +8322,7 @@
         is_default_unnamed: false,
         data: { generated_at: new Date().toISOString(), accounts: [{ name: 'My Account', type: 'investment', rows: [{ date: getLocalTodayISO(), epoch_ms: Date.now(), cashflow: 0, free_cash: 0, invested: 0, pv: 0 }] }], benchmarks: [] },
         active_accounts: ['My Account'],
-        settings: { rfr: 7, inflation: 0, currency: getBaseCurrency() },
+        settings: { rfr: 7, inflation: getBaseCurrency() === 'INR' ? 6 : 3, currency: getBaseCurrency() },
         taxes: {},
         goals: {},
         last_backup_at: null,
@@ -10020,7 +10021,7 @@
           sawData = true;
           if (k === 'include_cash') fire[k] = !(String(v).toLowerCase() === 'false' || v === false || v === 0);
           else if (k === 'preset' || k === 'return_source') fire[k] = String(v ?? '').trim();
-          else if (k !== 'fat_multiplier') {
+          else if (k !== 'fat_multiplier' && k !== 'inflation_pct') {
             const num = v === '' || v === null || v === undefined ? null : _parseImportNumber(v, { strict: true });
             if (num !== null && Number.isFinite(num)) fire[k] = num;
           }
@@ -10731,7 +10732,7 @@
         is_default_unnamed: true,
         data: { generated_at: new Date().toISOString(), accounts: [{ name: 'My Account', type: 'investment', rows: [{ date: getLocalTodayISO(), epoch_ms: Date.now(), cashflow: 0, free_cash: 0, invested: 0, pv: 0 }] }], benchmarks: [] },
         active_accounts: ['My Account'],
-        settings: { rfr: 7, inflation: 0, currency: getBaseCurrency() },
+        settings: { rfr: 7, inflation: getBaseCurrency() === 'INR' ? 6 : 3, currency: getBaseCurrency() },
         taxes: {},
         goals: {},
         last_backup_at: null,
@@ -11091,7 +11092,7 @@
         _activePortfolioLastBackupAt = null;
         settingsCurrency = 'INR';
         settingsRFR = 7;
-        settingsInflation = 0;
+        settingsInflation = 6;
         taxData = {"2021":5000,"2022":10000,"2023":15000,"2024":30000,"2025":20000,"2026":25000};
         persistSettings();
         localStorage.setItem('portfolio_tax_data', JSON.stringify(taxData));
@@ -11126,7 +11127,6 @@
             preset: 'regular',
             monthly_expenses: 50000,
             swr_pct: 3.5,
-            inflation_pct: 6.0,
             monthly_contribution: 40000,
             include_cash: true,
             current_age: 32,
@@ -16092,7 +16092,6 @@
             ['preset', f.preset ?? 'regular'],
             ['monthly_expenses', f.monthly_expenses ?? ''],
             ['swr_pct', f.swr_pct ?? ''],
-            ['inflation_pct', f.inflation_pct === null || f.inflation_pct === undefined ? '' : f.inflation_pct],
             ['monthly_contribution', f.monthly_contribution ?? ''],
             ['include_cash', f.include_cash === false ? 'false' : 'true'],
             ['current_age', f.current_age ?? ''],
@@ -16416,16 +16415,25 @@
       return (normalizeCurrency(cur) || getBaseCurrency()) === 'INR' ? 6.0 : 3.0;
     }
 
-    function resolveFireInflationPct(fireCfg) {
-      const f = fireCfg || goalsData?.fire || {};
-      if (f.inflation_pct !== null && f.inflation_pct !== undefined && f.inflation_pct !== '' && Number.isFinite(Number(f.inflation_pct))) {
-        return { pct: _clamp(Number(f.inflation_pct), 0, 30), source: 'plan' };
-      }
-      if (Number.isFinite(settingsInflation) && settingsInflation > 0) {
-        return { pct: _clamp(settingsInflation, 0, 30), source: 'global' };
-      }
-      const cur = getBaseCurrency();
-      return { pct: _defaultInflationForCurrency(cur), source: 'regional_default', currency: cur };
+    function resolveFireInflationPct() {
+      const pct = Number.isFinite(settingsInflation) && settingsInflation >= 0 ? _clamp(settingsInflation, 0, 50) : _defaultInflationForCurrency();
+      return { pct, source: 'global', currency: getBaseCurrency() };
+    }
+
+    function openGlobalParamsToInflation() {
+      if (typeof toggleSettingsDrawer === 'function') toggleSettingsDrawer(true);
+      setTimeout(() => {
+        const el = document.getElementById('inputInflation');
+        if (el) { el.focus(); el.select?.(); }
+      }, 60);
+    }
+
+    function applyDefaultGlobalInflation() {
+      const def = _defaultInflationForCurrency(getBaseCurrency());
+      settingsInflation = def;
+      const inp = document.getElementById('inputInflation');
+      if (inp) inp.value = def;
+      if (typeof onSettingChange === 'function') onSettingChange();
     }
 
     function _emptyFireModules() {
@@ -16499,7 +16507,6 @@
         const retSrc = (rf.return_source === 'historical' || rf.return_source === 'custom') ? rf.return_source : 'safe';
         const exp = Number(rf.monthly_expenses);
         const swr = Number(rf.swr_pct);
-        const inflRaw = rf.inflation_pct === '' || rf.inflation_pct === null || rf.inflation_pct === undefined ? null : Number(rf.inflation_pct);
         const contrib = Number(rf.monthly_contribution);
         const cAge = rf.current_age === '' || rf.current_age === null || rf.current_age === undefined ? null : Number(rf.current_age);
         const rAge = rf.retire_age === '' || rf.retire_age === null || rf.retire_age === undefined ? null : Number(rf.retire_age);
@@ -16508,7 +16515,6 @@
           preset,
           monthly_expenses: Number.isFinite(exp) && exp >= 0 ? exp : 0,
           swr_pct: Number.isFinite(swr) && swr > 0 ? _clamp(swr, 2, 6) : _defaultSwrForCurrency(),
-          inflation_pct: (inflRaw !== null && Number.isFinite(inflRaw) && inflRaw >= 0) ? _clamp(inflRaw, 0, 30) : null,
           monthly_contribution: Number.isFinite(contrib) && contrib >= 0 ? contrib : 0,
           include_cash: rf.include_cash !== false,
           current_age: (cAge !== null && Number.isFinite(cAge) && cAge > 0 && cAge <= 120) ? Math.round(cAge) : null,
@@ -17066,7 +17072,6 @@
       if (!goalsData.fire || typeof goalsData.fire !== 'object') {
         goalsData.fire = {
           preset: 'regular', monthly_expenses: 0, swr_pct: _defaultSwrForCurrency(),
-          inflation_pct: null,
           monthly_contribution: 0, include_cash: true, current_age: null, retire_age: null,
           return_source: 'safe', custom_nominal_return_pct: 10
         };
@@ -17086,10 +17091,8 @@
       if (swrHint) swrHint.textContent = `Default ${_defaultSwrForCurrency().toFixed(1)}%`;
 
       const set = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
-      const inflInfo = resolveFireInflationPct(f);
       set('fireExpenseInput', f && f.monthly_expenses > 0 ? f.monthly_expenses : '');
       set('fireSwrInput', f ? f.swr_pct : _defaultSwrForCurrency());
-      set('fireInflationInput', inflInfo.pct);
       set('fireContribInput', f && f.monthly_contribution > 0 ? f.monthly_contribution : '');
       const cashEl = document.getElementById('fireIncludeCash');
       if (cashEl) cashEl.checked = f ? f.include_cash !== false : true;
@@ -17117,8 +17120,6 @@
       const f = _ensureFireDraftObject();
       const exp = parseFloat(document.getElementById('fireExpenseInput')?.value);
       const swr = parseFloat(document.getElementById('fireSwrInput')?.value);
-      const inflRaw = document.getElementById('fireInflationInput')?.value;
-      const inflNum = parseFloat(inflRaw);
       const con = parseFloat(document.getElementById('fireContribInput')?.value);
       const cAge = parseFloat(document.getElementById('fireCurrentAge')?.value);
       const rAge = parseFloat(document.getElementById('fireRetireAge')?.value);
@@ -17126,7 +17127,6 @@
       const cust = parseFloat(document.getElementById('fireCustomReturnInput')?.value);
       f.monthly_expenses = Number.isFinite(exp) && exp >= 0 ? exp : 0;
       f.swr_pct = Number.isFinite(swr) && swr > 0 ? _clamp(swr, 2, 6) : _defaultSwrForCurrency();
-      f.inflation_pct = (inflRaw !== '' && inflRaw !== undefined && Number.isFinite(inflNum) && inflNum >= 0) ? _clamp(inflNum, 0, 30) : null;
       f.monthly_contribution = Number.isFinite(con) && con >= 0 ? con : 0;
       f.include_cash = Boolean(document.getElementById('fireIncludeCash')?.checked ?? true);
       f.current_age = Number.isFinite(cAge) && cAge > 0 ? Math.round(cAge) : null;
@@ -17591,7 +17591,6 @@
           preset: (fCur.preset === 'lean' || fCur.preset === 'fat') ? fCur.preset : 'regular',
           monthly_expenses: Number(fCur.monthly_expenses) > 0 ? Number(fCur.monthly_expenses) : 50000,
           swr_pct: Number(fCur.swr_pct) > 0 ? Number(fCur.swr_pct) : _defaultSwrForCurrency(),
-          inflation_pct: fCur.inflation_pct !== null && fCur.inflation_pct !== undefined ? Number(fCur.inflation_pct) : resolveFireInflationPct(fCur).pct,
           monthly_contribution: Number(fCur.monthly_contribution) >= 0 && fCur.monthly_contribution !== undefined ? Number(fCur.monthly_contribution) : Math.max(0, Math.round(getTrailing12mAvgCashflow(DATA?.accounts || []).avgMonthly)),
           include_cash: fCur.include_cash !== false,
           current_age: fCur.current_age ?? 32,
@@ -17722,28 +17721,38 @@
       _updateWizLiveBar();
 
       const f = _wizDraft.fire, md = _wizDraft.modules;
+      const gInfl = resolveFireInflationPct().pct;
       if (_wizStep === 1) {
+        const pMeta = { lean: ['Essentials Only', '0.75×'], regular: ['Like Today', '1.0×'], fat: ['Roomy & Relaxed', '1.5×'] };
         body.innerHTML = `
-          <div style="font-size:12px;color:var(--muted);margin-bottom:10px;">Start with your everyday essentials (food, bills, utilities — housing &amp; travel come next).</div>
+          <div style="font-size:15px;font-weight:800;color:#f8fafc;margin-bottom:4px;">First, what does a normal month cost you?</div>
+          <div style="font-size:12px;color:var(--muted);margin-bottom:12px;">Think groceries, bills, eating out, commute, and subscriptions. Skip rent/EMI, kids, health &amp; travel — we&apos;ll ask those next!</div>
           <div class="fire-preset-grid" style="margin-bottom:12px;">
-            ${['lean', 'regular', 'fat'].map(p => `<button type="button" class="fire-preset-pill ${f.preset === p ? 'active' : ''}" onclick="wizUpdate('fire.preset','${p}');renderFireWizard()"><div class="fire-preset-top"><span class="fire-preset-name">${p === 'lean' ? 'Lean' : (p === 'fat' ? 'Fat' : 'Regular')} FIRE</span><span class="fire-preset-mult">${FIRE_PRESET_MULTS[p]}×</span></div></button>`).join('')}
+            ${['lean', 'regular', 'fat'].map(p => `<button type="button" class="fire-preset-pill ${f.preset === p ? 'active' : ''}" onclick="wizUpdate('fire.preset','${p}');renderFireWizard()"><div class="fire-preset-top"><span class="fire-preset-name">${pMeta[p][0]}</span><span class="fire-preset-mult">${pMeta[p][1]}</span></div></button>`).join('')}
           </div>
           <div class="fire-grid-2">
-            <div class="fire-field"><label>Core Monthly Expenses (${sym})</label><input type="number" class="form-input" value="${f.monthly_expenses}" min="0" step="1000" oninput="wizUpdate('fire.monthly_expenses', Math.max(0, +this.value||0))"></div>
-            <div class="fire-field"><label>SWR % (Default ${_defaultSwrForCurrency().toFixed(1)}%)</label><input type="number" class="form-input" value="${f.swr_pct}" min="2" max="6" step="0.1" oninput="wizUpdate('fire.swr_pct', Math.min(6, Math.max(2, +this.value||${_defaultSwrForCurrency()})))"></div>
+            <div class="fire-field"><label>Normal Monthly Spending (${sym})</label><input type="number" class="form-input" value="${f.monthly_expenses}" min="0" step="1000" oninput="wizUpdate('fire.monthly_expenses', Math.max(0, +this.value||0))"></div>
+            <div class="fire-field"><label>Safe Withdrawal Rate % (default ${_defaultSwrForCurrency().toFixed(1)}%)</label><input type="number" class="form-input" value="${f.swr_pct}" min="2" max="6" step="0.1" oninput="wizUpdate('fire.swr_pct', Math.min(6, Math.max(2, +this.value||${_defaultSwrForCurrency()})))"></div>
           </div>
-          <div class="fire-grid-2">
-            <div class="fire-field"><label>Est. Inflation % (${getBaseCurrency() === 'INR' ? 'INR default 6%' : 'default 3%'})</label><input type="number" class="form-input" value="${f.inflation_pct}" min="0" max="30" step="0.5" oninput="wizUpdate('fire.inflation_pct', Math.max(0, Math.min(30, this.value===''?${_defaultInflationForCurrency()}:+this.value)))"></div>
-            <div class="fire-field"><label>Current Age / Retire Age</label><div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;"><input type="number" class="form-input" placeholder="Now" value="${f.current_age ?? ''}" min="10" max="100" oninput="wizUpdate('fire.current_age', this.value?Math.round(+this.value):null)"><input type="number" class="form-input" placeholder="Retire" value="${f.retire_age ?? ''}" min="15" max="100" oninput="wizUpdate('fire.retire_age', this.value?Math.round(+this.value):null)"></div></div>
+          <div class="fire-field"><label>How old are you today, and when would you love work to be optional?</label>
+            <div class="fire-grid-2">
+              <input type="number" class="form-input" placeholder="Age today (e.g. 32)" value="${f.current_age ?? ''}" min="10" max="100" oninput="wizUpdate('fire.current_age', this.value?Math.round(+this.value):null)">
+              <input type="number" class="form-input" placeholder="Work-optional age (e.g. 50)" value="${f.retire_age ?? ''}" min="15" max="100" oninput="wizUpdate('fire.retire_age', this.value?Math.round(+this.value):null)">
+            </div>
+          </div>
+          <div class="fire-prefill-chip" style="display:flex;align-items:center;justify-content:space-between;width:100%;border-radius:10px;padding:7px 10px;">
+            <span>Global assumptions: Safe <strong>${settingsRFR}%</strong> · Inflation <strong>${gInfl}%</strong></span>
+            <button type="button" class="entry-mini-btn" onclick="closeModal('fireWizardModal');openGlobalParamsToInflation()">Edit in ⚙ Parameters</button>
           </div>`;
       } else if (_wizStep === 2) {
         const h = md.housing;
         const wm = _computeWizMetrics();
         const emiRaw = h.emi_monthly * Math.round(h.emi_years_left * 12);
         body.innerHTML = `
-          <div style="font-size:12px;color:var(--muted);margin-bottom:10px;">How is your housing handled? Rent adds to your ongoing corpus; EMI payoff uses Present Value discounted at nominal return; Buying a Home adds as today&apos;s-price lump sum.</div>
+          <div style="font-size:15px;font-weight:800;color:#f8fafc;margin-bottom:4px;">What&apos;s your home situation?</div>
+          <div style="font-size:12px;color:var(--muted);margin-bottom:12px;">Rent stays as a monthly cost; a remaining loan uses today&apos;s payoff value; buying a home adds as a lump sum in today&apos;s money.</div>
           <div class="fire-wiz-modes">
-            ${[['owned', 'Sorted (Owned)', 'Paid off — adds 0'], ['renting', 'Renting', 'Monthly rent → ongoing'], ['emi', 'Ongoing EMI', 'PV of remaining EMI'], ['buying', 'Buying a Home', 'Purchase/down payment lump sum']].map(([k, t, d]) =>
+            ${[['owned', 'Already paid off', 'No rent, no EMI — nice!'], ['renting', "I'm renting", 'Monthly rent → ongoing'], ['emi', 'Paying a loan (EMI)', 'PV of remaining EMI'], ['buying', 'Planning to buy', 'Purchase / down payment']].map(([k, t, d]) =>
               `<button type="button" class="fire-wiz-mode-btn ${h.mode === k ? 'active' : ''}" onclick="wizUpdate('modules.housing.mode','${k}');renderFireWizard()"><strong>${t}</strong><div style="font-size:10.5px;color:var(--muted);margin-top:2px;">${d}</div></button>`).join('')}
           </div>
           ${h.mode === 'renting' ? `<div class="fire-field"><label>Monthly Rent (${sym})</label><input type="number" class="form-input" value="${h.monthly_rent || ''}" min="0" step="500" oninput="wizUpdate('modules.housing.monthly_rent', Math.max(0,+this.value||0))"></div>` : ''}
@@ -17752,52 +17761,57 @@
       } else if (_wizStep === 3) {
         const k = md.kids;
         body.innerHTML = `
-          <div style="font-size:12px;color:var(--muted);margin-bottom:10px;">Enter kids&apos; costs in today&apos;s purchasing power (inflation is handled automatically by real returns).</div>
+          <div style="font-size:15px;font-weight:800;color:#f8fafc;margin-bottom:4px;">Any kids to plan for (now or later)?</div>
+          <div style="font-size:12px;color:var(--muted);margin-bottom:12px;">No pressure — keep 0 to skip. All numbers are in today&apos;s money.</div>
           <div class="fire-wiz-pills">${[0, 1, 2, 3, 4].map(n => `<button type="button" class="fire-wiz-pill ${k.count === n ? 'active' : ''}" onclick="wizUpdate('modules.kids.count',${n});renderFireWizard()">${n === 0 ? 'None (0)' : `${n} Kid${n > 1 ? 's' : ''}`}</button>`).join('')}</div>
           <div class="fire-grid-2">
-            <div class="fire-field"><label>Birth / Upfront Lump Sum (${sym})</label><input type="number" class="form-input" value="${k.birth_lump_sum || ''}" min="0" step="10000" oninput="wizUpdate('modules.kids.birth_lump_sum', Math.max(0,+this.value||0))"></div>
-            <div class="fire-field"><label>Monthly Kid Expenses (${sym})</label><input type="number" class="form-input" value="${k.monthly_expense || ''}" min="0" step="500" oninput="wizUpdate('modules.kids.monthly_expense', Math.max(0,+this.value||0))"></div>
+            <div class="fire-field"><label>Early one-time costs (birth, gear) (${sym})</label><input type="number" class="form-input" value="${k.birth_lump_sum || ''}" min="0" step="10000" oninput="wizUpdate('modules.kids.birth_lump_sum', Math.max(0,+this.value||0))"></div>
+            <div class="fire-field"><label>Extra monthly spending (school, food, activities) (${sym})</label><input type="number" class="form-input" value="${k.monthly_expense || ''}" min="0" step="500" oninput="wizUpdate('modules.kids.monthly_expense', Math.max(0,+this.value||0))"></div>
           </div>
           <div class="fire-grid-2">
-            <div class="fire-field"><label>College / Education Lump Sum (${sym})</label><input type="number" class="form-input" value="${k.college_lump_sum || ''}" min="0" step="50000" oninput="wizUpdate('modules.kids.college_lump_sum', Math.max(0,+this.value||0))"></div>
+            <div class="fire-field"><label>College fund later (in today&apos;s money) (${sym})</label><input type="number" class="form-input" value="${k.college_lump_sum || ''}" min="0" step="50000" oninput="wizUpdate('modules.kids.college_lump_sum', Math.max(0,+this.value||0))"></div>
             <div class="fire-field"><label>Target Year (optional)</label><input type="number" class="form-input" value="${k.college_target_year || ''}" min="2025" max="2100" oninput="wizUpdate('modules.kids.college_target_year', this.value?Math.round(+this.value):null)"></div>
           </div>`;
       } else if (_wizStep === 4) {
         body.innerHTML = `
-          <div style="font-size:12px;color:var(--muted);margin-bottom:10px;">Protect your downside with health/term cover and keep room for travel &amp; joy.</div>
+          <div style="font-size:15px;font-weight:800;color:#f8fafc;margin-bottom:4px;">Health &amp; fun money — two things people always forget.</div>
+          <div style="font-size:12px;color:var(--muted);margin-bottom:12px;">Protect your peace of mind with insurance, and leave room to actually enjoy life.</div>
           <div class="fire-grid-2">
-            <div class="fire-field"><label>Health + Term Insurance (${sym}/yr)</label><input type="number" class="form-input" value="${md.insurance.annual_premium || ''}" min="0" step="1000" oninput="wizUpdate('modules.insurance.annual_premium', Math.max(0,+this.value||0))"></div>
-            <div class="fire-field"><label>One-Time Medical Buffer (${sym})</label><input type="number" class="form-input" value="${md.insurance.medical_buffer || ''}" min="0" step="10000" oninput="wizUpdate('modules.insurance.medical_buffer', Math.max(0,+this.value||0))"></div>
+            <div class="fire-field"><label>Yearly health &amp; term insurance (${sym}/yr)</label><input type="number" class="form-input" value="${md.insurance.annual_premium || ''}" min="0" step="1000" oninput="wizUpdate('modules.insurance.annual_premium', Math.max(0,+this.value||0))"></div>
+            <div class="fire-field"><label>Extra medical cushion (just in case) (${sym})</label><input type="number" class="form-input" value="${md.insurance.medical_buffer || ''}" min="0" step="10000" oninput="wizUpdate('modules.insurance.medical_buffer', Math.max(0,+this.value||0))"></div>
           </div>
-          <div class="fire-field"><label>Annual Travel &amp; Fun Budget (${sym}/yr)</label><input type="number" class="form-input" value="${md.travel.annual_budget || ''}" min="0" step="5000" oninput="wizUpdate('modules.travel.annual_budget', Math.max(0,+this.value||0))"></div>`;
+          <div class="fire-field"><label>Yearly trips &amp; fun budget (${sym}/yr)</label><input type="number" class="form-input" value="${md.travel.annual_budget || ''}" min="0" step="5000" oninput="wizUpdate('modules.travel.annual_budget', Math.max(0,+this.value||0))"></div>`;
       } else if (_wizStep === 5) {
         const cashBal = getCurrentPortfolioNetWorth(true).cashPV;
         const target = f.monthly_expenses * md.emergency.target_months;
         const funded = Math.min(target, cashBal);
         const gap = Math.max(0, target - funded);
         body.innerHTML = `
-          <div style="font-size:12px;color:var(--muted);margin-bottom:10px;">Choose how many months of core living expenses (${fmt(f.monthly_expenses)}/mo) to hold in emergency cash.</div>
+          <div style="font-size:15px;font-weight:800;color:#f8fafc;margin-bottom:4px;">How many months of calm cash do you want ready?</div>
+          <div style="font-size:12px;color:var(--muted);margin-bottom:12px;">Calculated off your ${fmt(f.monthly_expenses)}/mo normal spending and credited against your real Cash Reserve.</div>
           <div class="fire-wiz-pills">${[3, 6, 9, 12].map(n => `<button type="button" class="fire-wiz-pill ${md.emergency.target_months === n ? 'active' : ''}" onclick="wizUpdate('modules.emergency.target_months',${n});renderFireWizard()">${n} months</button>`).join('')}</div>
           <div class="fire-coast-note" style="margin-top:8px;">
-            Target: <strong>${fmt(target)}</strong> · Already funded by Cash Reserve: <strong style="color:#34d399;">${fmt(funded)}</strong><br>
-            ${gap <= 0 ? '✓ Fully funded — adds <strong>' + fmt(0) + '</strong> to your FIRE lump sums.' : 'Unfunded gap added to FIRE lump sums: <strong>' + fmt(gap) + '</strong>.'}
+            Target: <strong>${fmt(target)}</strong> · Already sitting in your Cash Reserve: <strong style="color:#34d399;">${fmtCompact(cashBal)}</strong><br>
+            ${gap <= 0 ? 'You&apos;re covered! Adds <strong>' + fmt(0) + '</strong> to your target.' : 'We&apos;ll add the <strong>' + fmt(gap) + '</strong> gap to your target.'}
           </div>`;
       } else if (_wizStep === 6) {
         const t12 = getTrailing12mAvgCashflow(DATA?.accounts || []);
         const hist = getHistoricalRealNavCagr(DATA?.accounts || [], resolveFireInflationPct(goalsData?.fire).pct);
         body.innerHTML = `
+          <div style="font-size:15px;font-weight:800;color:#f8fafc;margin-bottom:4px;">Other big dreams &amp; what you save each month.</div>
+          <div style="font-size:12px;color:var(--muted);margin-bottom:12px;">Car, wedding, sabbatical, parents&apos; care… add anything else you&apos;re aiming for.</div>
           <div class="fire-grid-2">
-            <div class="fire-field"><label>Monthly Contribution (${sym}) ${t12.months > 0 ? `<button type="button" class="entry-mini-btn" onclick="wizUpdate('fire.monthly_contribution',${Math.max(0, Math.round(t12.avgMonthly))});renderFireWizard()">Use 12M avg (${fmtCompact(t12.avgMonthly)})</button>` : ''}</label><input type="number" class="form-input" value="${f.monthly_contribution}" min="0" step="1000" oninput="wizUpdate('fire.monthly_contribution', Math.max(0,+this.value||0))"></div>
-            <div class="fire-field"><label>Return Source ${!hist.lowHistory && hist.realCagrPct !== null ? `<button type="button" class="entry-mini-btn" onclick="wizUpdate('fire.return_source','historical');renderFireWizard()">Use Hist ${hist.realCagrPct.toFixed(1)}%</button>` : ''}</label><select class="form-input" onchange="wizUpdate('fire.return_source',this.value);renderFireWizard()"><option value="safe" ${f.return_source === 'safe' ? 'selected' : ''}>Safe Rate (${settingsRFR}% nom.)</option><option value="historical" ${f.return_source === 'historical' ? 'selected' : ''}>Historical Real NAV CAGR</option><option value="custom" ${f.return_source === 'custom' ? 'selected' : ''}>Custom Nominal %</option></select></div>
+            <div class="fire-field"><label>Roughly how much are you investing each month? ${t12.months > 0 ? `<button type="button" class="entry-mini-btn" onclick="wizUpdate('fire.monthly_contribution',${Math.max(0, Math.round(t12.avgMonthly))});renderFireWizard()">Use your 12M avg: ${fmtCompact(t12.avgMonthly)}/mo</button>` : ''}</label><input type="number" class="form-input" value="${f.monthly_contribution}" min="0" step="1000" oninput="wizUpdate('fire.monthly_contribution', Math.max(0,+this.value||0))"></div>
+            <div class="fire-field"><label>Expected Return ${!hist.lowHistory && hist.realCagrPct !== null ? `<button type="button" class="entry-mini-btn" onclick="wizUpdate('fire.return_source','historical');renderFireWizard()">Use Hist ${hist.realCagrPct.toFixed(1)}%</button>` : ''}</label><select class="form-input" onchange="wizUpdate('fire.return_source',this.value);renderFireWizard()"><option value="safe" ${f.return_source === 'safe' ? 'selected' : ''}>Safe Rate (${settingsRFR}% nom.)</option><option value="historical" ${f.return_source === 'historical' ? 'selected' : ''}>Historical Real NAV CAGR</option><option value="custom" ${f.return_source === 'custom' ? 'selected' : ''}>Custom Nominal %</option></select></div>
           </div>
           ${f.return_source === 'custom' ? `<div class="fire-field"><label>Custom Nominal Return %</label><input type="number" class="form-input" value="${f.custom_nominal_return_pct}" step="0.25" oninput="wizUpdate('fire.custom_nominal_return_pct', +this.value||0)"></div>` : ''}
-          <div style="font-size:12px;font-weight:700;margin:10px 0 6px;">Custom Goals (Sabbatical, Car, Wedding, Parents…)</div>
+          <div style="font-size:12px;font-weight:700;margin:10px 0 6px;">Other Big Dreams</div>
           ${_wizDraft.custom_goals.map(g => `<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 10px;border:1px solid var(--border);border-radius:8px;margin-bottom:5px;font-size:12px;">
             <span><strong>${escHtml(g.name)}</strong> · ${fmt(g.target_amount)}${g.target_date ? ` (${escHtml(g.target_date)})` : ''}</span>
             <span style="display:flex;gap:6px;"><button type="button" class="fire-inc-toggle ${g.include_in_fire !== false ? 'is-on' : ''}" data-gid="${escHtml(g.id)}" onclick="wizToggleCustomGoal(this.dataset.gid)">${g.include_in_fire !== false ? '✓ In FIRE' : 'Excluded'}</button><button type="button" class="entry-mini-btn" style="color:var(--red);" data-gid="${escHtml(g.id)}" onclick="wizRemoveCustomGoal(this.dataset.gid)">✕</button></span>
           </div>`).join('')}
           <div style="display:grid;grid-template-columns:1.2fr 1fr 0.9fr auto;gap:6px;margin-top:8px;">
-            <input id="wizGoalName" type="text" class="form-input" placeholder="Goal name">
+            <input id="wizGoalName" type="text" class="form-input" placeholder="e.g. Sabbatical, Car">
             <input id="wizGoalAmt" type="number" class="form-input" placeholder="Target (${sym})" min="0" step="10000">
             <input id="wizGoalDate" type="date" class="form-input">
             <button type="button" class="btn" onclick="wizAddCustomGoal()">+ Add</button>
@@ -17806,6 +17820,8 @@
         const m = _computeWizMetrics();
         const b = m.breakdown;
         body.innerHTML = `
+          <div style="font-size:15px;font-weight:800;color:#f8fafc;margin-bottom:4px;">Here&apos;s your complete FIRE number.</div>
+          <div style="font-size:12px;color:var(--muted);margin-bottom:10px;">Ongoing lifestyle corpus plus every one-time milestone, all in one transparent total.</div>
           <div class="fire-table-wrap">
             <table class="fire-table">
               <thead><tr><th>Component</th><th>Type</th><th>Annual / Lump</th><th>Corpus Impact</th></tr></thead>
@@ -17832,7 +17848,7 @@
         foot.innerHTML = `
           <div>${_wizStep > 1 ? `<button type="button" class="btn" onclick="wizSetStep(${_wizStep - 1})">← Back</button>` : `<button type="button" class="btn" onclick="closeModal('fireWizardModal')">Cancel</button>`}</div>
           <div style="display:flex;gap:8px;">
-            ${_wizStep < 7 ? `<button type="button" class="entry-mini-btn" onclick="wizSetStep(7)">Skip to Summary</button><button type="button" class="btn btn-accent" onclick="wizSetStep(${_wizStep + 1})">Next →</button>` : `<button type="button" class="btn btn-accent" id="btnWizSavePlan" onclick="wizSavePlan()">Save My FIRE Plan &amp; Lock Baseline</button>`}
+            ${_wizStep < 7 ? `<button type="button" class="entry-mini-btn" onclick="wizSetStep(7)">Skip to Summary</button><button type="button" class="btn btn-accent" onclick="wizSetStep(${_wizStep + 1})">Next →</button>` : `<button type="button" class="btn btn-accent" id="btnWizSavePlan" onclick="wizSavePlan()">Save My Plan &amp; Track Progress</button>`}
           </div>`;
       }
     }
@@ -17912,14 +17928,17 @@
       renderFireSmartPrefills();
 
       const retInfo = snap.retInfo || resolveFireRealReturn(goalsData?.fire || {});
-      const inflHintEl = document.getElementById('fireInflationHint');
-      if (inflHintEl) {
-        inflHintEl.textContent = retInfo.inflSource === 'regional_default'
-          ? `Est. inflation: ${retInfo.inflationPct.toFixed(1)}% (${getBaseCurrency() === 'INR' ? 'INR' : 'global'} default)`
-          : (retInfo.inflSource === 'global' ? `From Parameters (${retInfo.inflationPct.toFixed(1)}%)` : `Plan inflation: ${retInfo.inflationPct.toFixed(1)}%`);
+      const gRfrLbl = document.getElementById('fireGlobalRfrLbl');
+      const gInflLbl = document.getElementById('fireGlobalInflLbl');
+      if (gRfrLbl) gRfrLbl.textContent = `${Number.isFinite(settingsRFR) ? settingsRFR : 7}%`;
+      if (gInflLbl) gInflLbl.textContent = `${retInfo.inflationPct}%`;
+      const defInflBtn = document.getElementById('btnApplyDefaultGlobalInfl');
+      if (defInflBtn) {
+        const isInr = getBaseCurrency() === 'INR';
+        defInflBtn.textContent = isInr ? 'Use 6% (INR default)' : 'Use 3% (global default)';
       }
       const zeroWarnEl = document.getElementById('fireZeroInflWarn');
-      if (zeroWarnEl) zeroWarnEl.style.display = retInfo.inflationPct === 0 ? '' : 'none';
+      if (zeroWarnEl) zeroWarnEl.style.display = retInfo.inflationPct === 0 ? 'flex' : 'none';
 
       const ctaEl = document.getElementById('fireWizardCtaBanner');
       if (ctaEl) {
