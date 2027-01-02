@@ -472,6 +472,21 @@
       gap: 10px;
       margin-bottom: 16px
     }
+    .kpi-grid.is-8,
+    .kpi-grid.is-7 {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+    @media(max-width:960px) {
+      .kpi-grid.is-8,
+      .kpi-grid.is-7 {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+    .card.is-clickable { cursor: pointer; }
+    .card.is-clickable:hover { border-color: rgba(129, 140, 248, .55); transform: translateY(-1px); }
+    .kpi-mini-bar { height: 5px; border-radius: 999px; background: rgba(148, 163, 184, .18); overflow: hidden; margin: 7px 0 6px; }
+    .kpi-mini-bar-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #6366f1, #14b8a6, #22c55e); }
+    .kpi-card-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
 
     .card {
       background: var(--glass);
@@ -3757,14 +3772,114 @@
       border-radius: 8px;
       padding: 5px 8px;
     }
-    @media(max-width:1024px) {
-      .fire-guide-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    /* ── FIRE UX UPGRADE: BUILDING BLOCKS, SMART PREFILLS & WIZARD ── */
+    .fire-breakdown-bar {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px 10px;
+      background: rgba(15, 23, 42, .65);
+      border: 1px solid rgba(129, 140, 248, .22);
+      border-radius: 10px;
+      padding: 8px 12px;
+      margin: 10px 0 4px;
+      font-size: 11.5px;
+      font-variant-numeric: tabular-nums;
+      color: #cbd5e1;
     }
+    .fire-prefill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin: 8px 0 10px;
+    }
+    .fire-prefill-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 10.5px;
+      font-weight: 600;
+      padding: 4px 8px;
+      border-radius: 999px;
+      background: rgba(99, 102, 241, .1);
+      border: 1px solid rgba(129, 140, 248, .28);
+      color: #c7d2fe;
+      font-variant-numeric: tabular-nums;
+    }
+    .fire-prefill-chip.is-btn { cursor: pointer; font-family: inherit; transition: all .15s; }
+    .fire-prefill-chip.is-btn:hover { background: rgba(99, 102, 241, .22); border-color: rgba(129, 140, 248, .55); }
+    .fire-prefill-chip.is-cash { background: rgba(16, 185, 129, .1); border-color: rgba(16, 185, 129, .3); color: #6ee7b7; }
+    .fire-prefill-chip.is-muted { background: rgba(148, 163, 184, .08); border-color: var(--border); color: var(--muted); }
+    .fire-blocks-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .fire-block-card {
+      background: rgba(15, 23, 42, .62);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 13px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-width: 0;
+      transition: border-color .15s;
+    }
+    .fire-block-card:hover { border-color: rgba(129, 140, 248, .42); }
+    .fire-block-card.is-add {
+      border-style: dashed;
+      border-color: rgba(129, 140, 248, .4);
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      cursor: pointer;
+      color: #c7d2fe;
+      min-height: 122px;
+      background: rgba(99, 102, 241, .05);
+      font-family: inherit;
+    }
+    .fire-block-card.is-add:hover { background: rgba(99, 102, 241, .12); border-color: rgba(129, 140, 248, .7); }
+    .fire-block-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+    .fire-block-title { font-size: 13px; font-weight: 700; color: var(--text); }
+    .fire-block-impact { font-size: 11.5px; font-weight: 700; color: #5eead4; font-variant-numeric: tabular-nums; }
+    .fire-block-meta { font-size: 11px; color: var(--muted); line-height: 1.45; }
+    .fire-block-foot { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-top: auto; padding-top: 6px; border-top: 1px solid rgba(148, 163, 184, .1); flex-wrap: wrap; }
+    .fire-inc-toggle {
+      display: inline-flex; align-items: center; gap: 4px; font-size: 10.5px; font-weight: 600;
+      padding: 2px 8px; border-radius: 999px; cursor: pointer; border: 1px solid var(--border);
+      background: rgba(148, 163, 184, .08); color: var(--muted); font-family: inherit;
+    }
+    .fire-inc-toggle.is-on { background: rgba(16, 185, 129, .14); border-color: rgba(16, 185, 129, .4); color: #34d399; }
+    .fire-wiz-progress { display: flex; gap: 5px; margin-bottom: 12px; }
+    .fire-wiz-dot { flex: 1; height: 5px; border-radius: 999px; background: rgba(148, 163, 184, .18); cursor: pointer; }
+    .fire-wiz-dot.done { background: rgba(20, 184, 166, .75); }
+    .fire-wiz-dot.active { background: #6366f1; }
+    .fire-wiz-livebar {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+      background: linear-gradient(135deg, rgba(99, 102, 241, .16), rgba(20, 184, 166, .08));
+      border: 1px solid rgba(129, 140, 248, .35); border-radius: 11px; padding: 10px 13px; margin-bottom: 14px;
+      font-variant-numeric: tabular-nums;
+    }
+    .fire-wiz-modes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-bottom: 12px; }
+    .fire-wiz-mode-btn {
+      text-align: left; padding: 10px 11px; border-radius: 10px; border: 1px solid var(--border);
+      background: rgba(15, 23, 42, .65); color: var(--text); cursor: pointer; font-family: inherit; font-size: 12px;
+    }
+    .fire-wiz-mode-btn.active { border-color: rgba(129, 140, 248, .7); background: rgba(99, 102, 241, .18); }
+    .fire-wiz-pills { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+    .fire-wiz-pill {
+      padding: 7px 14px; border-radius: 999px; border: 1px solid var(--border); background: rgba(15, 23, 42, .65);
+      color: var(--muted); font-size: 12px; font-weight: 700; cursor: pointer; font-family: inherit;
+    }
+    .fire-wiz-pill.active { border-color: rgba(129, 140, 248, .75); background: rgba(99, 102, 241, .24); color: #e0e7ff; }
+    .fire-wiz-foot { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--border); flex-wrap: wrap; }
     @media(max-width:960px) {
       .fire-layout { grid-template-columns: 1fr; }
+      .fire-blocks-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
     @media(max-width:600px) {
-      .fire-preset-grid, .fire-hero-stats, .fire-sensitivity-strip, .fire-grid-2, .fire-guide-steps { grid-template-columns: 1fr; }
+      .fire-preset-grid, .fire-hero-stats, .fire-sensitivity-strip, .fire-grid-2, .fire-blocks-grid, .fire-wiz-modes { grid-template-columns: 1fr; }
       .fire-hero-pct { font-size: 32px; }
       .fire-chart-box { height: 240px; }
     }
@@ -6359,8 +6474,6 @@
       <div class="kpi-grid" id="kpiGrid"></div>
       <div id="kpiMixedModeNote"></div>
       <div id="navXirrRelation"></div>
-      <div id="cashReserveStrip"></div>
-      <div id="fiReadinessStrip"></div>
 
       <!-- ALLOCATION & POWERHOUSE PERFORMANCE MATRIX -->
       <div id="concentrationSection" style="display:none;margin-bottom:18px;">
@@ -6618,45 +6731,28 @@
       <div class="fire-header">
         <div>
           <div class="section-title" style="margin-bottom:4px;">Goals &amp; Financial Independence <span></span></div>
-          <div style="font-size:12.5px;color:var(--muted);max-width:680px;line-height:1.5;">Turn your real tracked net worth and savings into a clear FIRE roadmap — pick a preset, tweak expenses &amp; withdrawal rate, and compare actual progress against your saved plan.</div>
+          <div style="font-size:12.5px;color:var(--muted);max-width:680px;line-height:1.5;">Build your real FIRE number from ongoing living costs plus one-time life milestones — use the guided wizard or click any building block below to customize.</div>
         </div>
         <div class="fire-header-actions">
-          <button type="button" class="btn" id="btnFireGuide" onclick="toggleFireGuide()">? Guide</button>
+          <button type="button" class="btn btn-accent" id="btnOpenFireWizard" onclick="openFireWizard(1)">&#10024; Build My FIRE Plan</button>
           <button type="button" class="btn" id="btnFireShareJourney" onclick="openFireShareModal()">Share Journey</button>
-          <button type="button" class="btn btn-accent" id="btnSaveFirePlanHeader" onclick="saveFirePlanBaseline()">Save Plan / Set Baseline</button>
+          <button type="button" class="btn" id="btnSaveFirePlanHeader" onclick="saveFirePlanBaseline()">Save Plan / Set Baseline</button>
         </div>
       </div>
 
-      <!-- Non-blocking single-page FIRE Guide Tour (auto-shows once on first visit) -->
-      <div class="fire-guide-card" id="fireGuideCard" style="display:none">
-        <div class="fire-guide-head">
-          <div style="font-size:13px;font-weight:800;color:#e0e7ff;">FIRE Quick Guide — 5 Steps</div>
-          <div style="display:flex;gap:8px;align-items:center;">
-            <button type="button" class="btn" style="padding:4px 10px;font-size:11px;" onclick="dismissFireGuide()">Got it</button>
-          </div>
-        </div>
-        <div class="fire-guide-steps">
-          <div class="fire-guide-step"><span class="fire-guide-step-num">1</span><strong>Presets</strong><div style="color:var(--muted);margin-top:3px;">Pick Lean (0.75×), Regular (1.0×), or Fat (1.5×) to set your lifestyle target in one click.</div></div>
-          <div class="fire-guide-step"><span class="fire-guide-step-num">2</span><strong>Inputs &amp; SWR</strong><div style="color:var(--muted);margin-top:3px;">Enter monthly expenses, SWR (3.5% INR / 4.0% global), and savings — or click <em>Use 12M avg</em>.</div></div>
-          <div class="fire-guide-step"><span class="fire-guide-step-num">3</span><strong>FI Number &amp; Milestones</strong><div style="color:var(--muted);margin-top:3px;">See your Lean/Base/Fat bar, years to FI, Coast FI target, and ±2% return sensitivity.</div></div>
-          <div class="fire-guide-step"><span class="fire-guide-step-num">4</span><strong>Actual vs Plan</strong><div style="color:var(--muted);margin-top:3px;">Lock today&apos;s baseline to track real net worth vs planned trajectory and catch-up SIP needed.</div></div>
-          <div class="fire-guide-step"><span class="fire-guide-step-num">5</span><strong>Share Journey</strong><div style="color:var(--muted);margin-top:3px;">Export a crisp 1200×1200 FIRE Journey PNG card with masked or exact values.</div></div>
-        </div>
-      </div>
-
-      <!-- 1-Click Prebuilt FIRE Presets -->
+      <!-- 1-Click Prebuilt FIRE Presets (fixed multipliers: Lean 0.75x, Regular 1.0x, Fat 1.5x) -->
       <div class="fire-preset-grid" id="firePresetsBar">
         <button type="button" class="fire-preset-pill" data-preset="lean" onclick="selectFirePreset('lean')">
           <div class="fire-preset-top"><span class="fire-preset-name">Lean FIRE</span><span class="fire-preset-mult">0.75×</span></div>
-          <div class="fire-preset-desc">Essentials-only minimalist living — fastest path to covering core bills.</div>
+          <div class="fire-preset-desc">Essentials-only minimalist living — 0.75× ongoing expenses + life lump sums.</div>
         </button>
         <button type="button" class="fire-preset-pill active" data-preset="regular" onclick="selectFirePreset('regular')">
           <div class="fire-preset-top"><span class="fire-preset-name">Regular FIRE</span><span class="fire-preset-mult">1.0×</span></div>
-          <div class="fire-preset-desc">Standard current lifestyle — replace 100% of your monthly spending.</div>
+          <div class="fire-preset-desc">Standard current lifestyle — 100% of ongoing expenses + life lump sums.</div>
         </button>
         <button type="button" class="fire-preset-pill" data-preset="fat" onclick="selectFirePreset('fat')">
-          <div class="fire-preset-top"><span class="fire-preset-name">Fat FIRE</span><span class="fire-preset-mult" id="fireFatPillMult">1.5×</span></div>
-          <div class="fire-preset-desc">Comfortable / abundant lifestyle with travel, buffer &amp; flexibility.</div>
+          <div class="fire-preset-top"><span class="fire-preset-name">Fat FIRE</span><span class="fire-preset-mult">1.5×</span></div>
+          <div class="fire-preset-desc">Comfortable / abundant lifestyle — 1.5× ongoing expenses + life lump sums.</div>
         </button>
       </div>
       <div class="fire-coast-note" id="fireCoastExplainer" style="display:none"></div>
@@ -6665,14 +6761,14 @@
       <div class="fire-layout">
         <div class="fire-panel">
           <div class="fire-panel-title">
-            <span>Plan Inputs</span>
+            <span>Core Plan &amp; Assumptions</span>
             <button type="button" class="entry-mini-btn" onclick="clearFireGoal()" title="Clear saved FIRE target &amp; baseline">Clear Goal</button>
           </div>
           <div class="fire-field">
-            <label for="fireExpenseInput">Monthly Living Expenses <span class="fire-tip-btn" data-tip="fire_expense">?</span></label>
+            <label for="fireExpenseInput">Core Monthly Living Expenses <span class="fire-tip-btn" data-tip="fire_expense">?</span></label>
             <div class="fire-sym-wrap">
               <span class="fire-sym-prefix" id="fireExpenseSym">₹</span>
-              <input type="number" id="fireExpenseInput" class="form-input" min="0" step="1000" placeholder="e.g. 75000" oninput="onFireInputChange()">
+              <input type="number" id="fireExpenseInput" class="form-input" min="0" step="1000" placeholder="e.g. 50000" oninput="onFireInputChange()">
             </div>
           </div>
           <div class="fire-field">
@@ -6693,6 +6789,7 @@
             </div>
             <div id="fire12mHint" style="font-size:10.5px;color:var(--muted);margin-top:3px;"></div>
           </div>
+          <div id="fireSmartPrefills" class="fire-prefill-row"></div>
 
           <details class="fire-optional-box" open>
             <summary>Optional Assumptions &amp; What-If</summary>
@@ -6710,19 +6807,13 @@
                 <input type="number" id="fireRetireAge" class="form-input" min="15" max="100" step="1" placeholder="e.g. 50" oninput="onFireInputChange()">
               </div>
             </div>
-            <div class="fire-grid-2">
-              <div class="fire-field">
-                <label for="fireFatMult">Fat Multiplier <span class="fire-tip-btn" data-tip="fire_fat_mult">?</span></label>
-                <input type="number" id="fireFatMult" class="form-input" min="1.25" max="2.5" step="0.05" value="1.5" oninput="onFireInputChange()">
-              </div>
-              <div class="fire-field">
-                <label for="fireReturnSource">Return Source <span class="fire-tip-btn" data-tip="fire_return_src">?</span></label>
-                <select id="fireReturnSource" class="form-input" onchange="onFireInputChange()">
-                  <option value="safe">Safe Rate</option>
-                  <option value="historical">Historical Real NAV CAGR</option>
-                  <option value="custom">Custom Nominal %</option>
-                </select>
-              </div>
+            <div class="fire-field">
+              <label for="fireReturnSource">Return Source <span class="fire-tip-btn" data-tip="fire_return_src">?</span></label>
+              <select id="fireReturnSource" class="form-input" onchange="onFireInputChange()">
+                <option value="safe">Safe Rate</option>
+                <option value="historical">Historical Real NAV CAGR</option>
+                <option value="custom">Custom Nominal %</option>
+              </select>
             </div>
             <div class="fire-field" id="fireCustomReturnWrap" style="display:none">
               <label for="fireCustomReturnInput">Custom Nominal Return (%) <span class="fire-tip-btn" data-tip="fire_custom_ret">?</span></label>
@@ -6750,6 +6841,15 @@
         </div>
       </div>
 
+      <!-- Unified Life Building Blocks Grid (Modules + Custom Goals in one cohesive grid!) -->
+      <div class="fire-panel" id="fireBuildingBlocksSection" style="margin-bottom:16px;">
+        <div class="fire-panel-title" style="margin-bottom:10px;">
+          <span>Life Building Blocks <span style="font-weight:500;text-transform:none;letter-spacing:0;">— click any card to edit ongoing &amp; lump-sum contributions</span></span>
+          <button type="button" class="entry-mini-btn" onclick="openFireModuleModal('custom_goal')">+ Add Custom Goal</button>
+        </div>
+        <div class="fire-blocks-grid" id="fireBlocksGrid"></div>
+      </div>
+
       <!-- Trajectory Chart -->
       <div class="chart-card" style="margin-bottom:16px;">
         <div class="chart-title">
@@ -6762,51 +6862,35 @@
 
       <!-- Actual Progress vs FIRE Assumptions -->
       <div class="fire-panel" id="fireTrackingCard" style="margin-bottom:16px;"></div>
+    </div>
 
-      <!-- Optional Collapsible Custom Goals -->
-      <details class="fire-panel" id="fireCustomGoalsSection">
-        <summary style="cursor:pointer;font-size:13px;font-weight:700;color:var(--text);display:flex;align-items:center;justify-content:space-between;list-style:none;">
-          <span>Custom Goals <span id="fireCustomGoalsCount" style="color:var(--muted);font-weight:500;font-size:11.5px;">(0)</span></span>
-          <span style="font-size:11px;color:#a5b4fc;">Add / manage ▾</span>
-        </summary>
-        <div style="margin-top:12px;">
-          <div id="fireCustomGoalsList"></div>
-          <div class="fire-goal-row" style="border-style:dashed;margin-top:10px;">
-            <div style="font-size:11.5px;font-weight:700;color:#cbd5e1;margin-bottom:8px;" id="fireGoalFormTitle">Add Custom Goal</div>
-            <input type="hidden" id="fireGoalEditId" value="">
-            <div class="fire-grid-2">
-              <div class="fire-field">
-                <label for="fireGoalName">Goal Name</label>
-                <input type="text" id="fireGoalName" class="form-input" maxlength="80" placeholder="e.g. Sabbatical, House Down Payment">
-              </div>
-              <div class="fire-field">
-                <label for="fireGoalTarget">Target Amount (<span id="fireGoalTargetSym">₹</span>)</label>
-                <input type="number" id="fireGoalTarget" class="form-input" min="0" step="1000" placeholder="e.g. 1000000">
-              </div>
-            </div>
-            <div class="fire-grid-2">
-              <div class="fire-field">
-                <label for="fireGoalDate">Target Date</label>
-                <input type="date" id="fireGoalDate" class="form-input">
-              </div>
-              <div class="fire-field">
-                <label for="fireGoalAccount">Linked Account</label>
-                <select id="fireGoalAccount" class="form-input"></select>
-              </div>
-            </div>
-            <div class="fire-input-row" style="justify-content:space-between;flex-wrap:wrap;">
-              <div class="fire-field" style="margin-bottom:0;max-width:140px;">
-                <label for="fireGoalAllocPct">% Share (0–100)</label>
-                <input type="number" id="fireGoalAllocPct" class="form-input" min="0" max="100" step="5" value="100">
-              </div>
-              <div style="display:flex;gap:8px;align-items:flex-end;">
-                <button type="button" class="btn" id="btnFireGoalCancel" style="display:none;" onclick="resetFireGoalForm()">Cancel</button>
-                <button type="button" class="btn btn-accent" id="btnFireGoalSave" onclick="saveCustomGoal()">+ Add Goal</button>
-              </div>
-            </div>
-          </div>
+    <!-- MODAL: GUIDED INTERACTIVE FIRE WIZARD -->
+    <div class="modal-backdrop" id="fireWizardModal">
+      <div class="modal-card wide" style="max-width:680px;">
+        <div class="modal-head" style="margin-bottom:10px;">
+          <h3 id="fireWizardTitle">&#10024; Build My FIRE Plan</h3>
+          <button type="button" class="modal-close" onclick="closeModal('fireWizardModal')">✕</button>
         </div>
-      </details>
+        <div class="fire-wiz-progress" id="fireWizProgress"></div>
+        <div class="fire-wiz-livebar" id="fireWizLiveBar"></div>
+        <div id="fireWizBody"></div>
+        <div class="fire-wiz-foot" id="fireWizFoot"></div>
+      </div>
+    </div>
+
+    <!-- MODAL: EDIT SINGLE BUILDING BLOCK OR CUSTOM GOAL -->
+    <div class="modal-backdrop" id="fireModuleModal">
+      <div class="modal-card" style="max-width:480px;">
+        <div class="modal-head" style="margin-bottom:10px;">
+          <h3 id="fireModTitle">Edit Block</h3>
+          <button type="button" class="modal-close" onclick="closeModal('fireModuleModal')">✕</button>
+        </div>
+        <div id="fireModBody"></div>
+        <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px;">
+          <button type="button" class="btn" onclick="closeModal('fireModuleModal')">Cancel</button>
+          <button type="button" class="btn btn-accent" id="btnFireModSave" onclick="saveFireModuleModal()">Save</button>
+        </div>
+      </div>
     </div>
 
     <div id="content-insights" style="display:none">
@@ -7816,7 +7900,7 @@
       if (shareMaskLbl) shareMaskLbl.textContent = `🔒 Mask ${sym} Values`;
       const sharePdfHint = document.getElementById('sharePdfMaskHint');
       if (sharePdfHint) sharePdfHint.textContent = `Mask ${sym} Values`;
-      ['fireExpenseSym', 'fireContribSym', 'fireExtraSipSym', 'fireGoalTargetSym'].forEach(id => {
+      ['fireExpenseSym', 'fireContribSym', 'fireExtraSipSym'].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.textContent = sym;
       });
@@ -8689,7 +8773,6 @@
       fire_cash: "Include external cash reserve accounts (FD, emergency bank cash) in your net worth progress toward FI.",
       fire_age: "Optional current age. Paired with Target Retire Age, this calculates your Coast FI number.",
       fire_retire_age: "Optional age when you want full FI — unlocks Coast FI (the amount needed today to stop saving and still reach FI by this age).",
-      fire_fat_mult: "Multiplier on Regular FIRE spending for Fat FIRE (1.25× to 2.5×). Default 1.5×.",
       fire_return_src: "Source of nominal annual return before subtracting Inflation via the Fisher equation: Safe Rate, your portfolio's Historical Real NAV CAGR, or a Custom %.",
       fire_custom_ret: "Annual nominal return assumption (%) before inflation adjustment.",
       fire_extra_sip: "Test what happens if you invest an extra amount every month — instantly shows years shaved off FI.",
@@ -9895,6 +9978,7 @@
       if (!rows.length) return null;
       const fire = {};
       const baseline = {};
+      const modules = {};
       const customGoals = [];
       let sawData = false;
       rows.forEach((r, idx) => {
@@ -9907,9 +9991,18 @@
           sawData = true;
           if (k === 'include_cash') fire[k] = !(String(v).toLowerCase() === 'false' || v === false || v === 0);
           else if (k === 'preset' || k === 'return_source') fire[k] = String(v ?? '').trim();
-          else {
+          else if (k !== 'fat_multiplier') {
             const num = v === '' || v === null || v === undefined ? null : _parseImportNumber(v, { strict: true });
             if (num !== null && Number.isFinite(num)) fire[k] = num;
+          }
+        } else if (sec === 'MODULE' && k && k.includes('.')) {
+          sawData = true;
+          const [modName, field] = k.split('.');
+          if (!modules[modName]) modules[modName] = {};
+          if (field === 'mode' || field === 'note') modules[modName][field] = String(v ?? '').trim();
+          else {
+            const num = v === '' || v === null || v === undefined ? null : _parseImportNumber(v, { strict: true });
+            if (num !== null && Number.isFinite(num)) modules[modName][field] = num;
           }
         } else if (sec === 'BASELINE' && k) {
           sawData = true;
@@ -9925,6 +10018,10 @@
           const targetDate = String(r[4] ?? '').trim();
           const linkedAcc = String(r[5] ?? '__all__').trim() || '__all__';
           const allocRaw = r[6] === '' || r[6] === null || r[6] === undefined ? 100 : _parseImportNumber(r[6], { strict: true });
+          const incRaw = r[7];
+          const includeInFire = incRaw === '' || incRaw === null || incRaw === undefined
+            ? true
+            : !(String(incRaw).toLowerCase() === 'false' || incRaw === false || incRaw === 0);
           if (name && Number.isFinite(targetAmt) && targetAmt > 0) {
             customGoals.push({
               id: k,
@@ -9932,7 +10029,8 @@
               target_amount: targetAmt,
               target_date: targetDate || '',
               linked_account: linkedAcc,
-              alloc_pct: Number.isFinite(allocRaw) ? allocRaw : 100
+              alloc_pct: Number.isFinite(allocRaw) ? allocRaw : 100,
+              include_in_fire: includeInFire
             });
           }
         }
@@ -9940,6 +10038,7 @@
       if (!sawData) return null;
       const raw = {
         fire: Object.keys(fire).length ? fire : null,
+        modules: Object.keys(modules).length ? modules : null,
         baseline: Object.keys(baseline).length && baseline.date ? baseline : null,
         custom_goals: customGoals
       };
@@ -10982,35 +11081,44 @@
         DATA = json;
         getInvestAccounts(DATA.accounts).forEach(a => activeAccounts.add(a.name));
         recalcAll();
-        // Seed demo FIRE goal & baseline (round synthetic figures, wiped cleanly on Exit Demo)
+        // Seed demo FIRE goal, modular life blocks & baseline (round synthetic figures, wiped cleanly on Exit Demo)
         const demoSeries = typeof getPortfolioNetWorthSeries === 'function' ? getPortfolioNetWorthSeries(true) : [];
         const demoJan25 = demoSeries.find(p => p.date.slice(0, 7) === '2025-01');
         const demoBaseNW = demoJan25 ? Math.round(demoJan25.net_worth) : 3566470;
-        goalsData = typeof normalizeGoalsData === 'function' ? normalizeGoalsData({
+        const demoModules = {
+          housing: { mode: 'renting', monthly_rent: 15000, emi_monthly: 0, emi_years_left: 0, buy_amount: 0, buy_target_year: null, buy_ongoing_monthly: 0, note: '' },
+          kids: { count: 0, birth_lump_sum: 0, monthly_expense: 0, college_lump_sum: 0, college_target_year: null, note: '' },
+          insurance: { annual_premium: 25000, medical_buffer: 200000, note: '' },
+          emergency: { target_months: 6 },
+          travel: { annual_budget: 100000, note: '' }
+        };
+        const demoGoalsSeed = {
           fire: {
             preset: 'regular',
-            monthly_expenses: 75000,
+            monthly_expenses: 50000,
             swr_pct: 3.5,
             monthly_contribution: 40000,
             include_cash: true,
             current_age: 32,
             retire_age: 50,
-            fat_multiplier: 1.5,
             return_source: 'safe',
             custom_nominal_return_pct: 10
           },
-          baseline: {
-            date: '2025-01-31',
-            net_worth: demoBaseNW,
-            expected_real_return_pct: 7,
-            monthly_contribution: 40000,
-            fi_number: Math.round((75000 * 12) / 0.035),
-            preset: 'regular'
-          },
+          modules: demoModules,
           custom_goals: [
-            { id: 'goal_demo_sabbatical', name: 'Sabbatical', target_amount: 1000000, target_date: '2028-12-31', linked_account: '__all__', alloc_pct: 100 }
+            { id: 'goal_demo_sabbatical', name: 'Sabbatical', target_amount: 1000000, target_date: '2028-12-31', linked_account: '__all__', alloc_pct: 100, include_in_fire: true }
           ]
-        }) : {};
+        };
+        const demoTotalFi = Math.round(((50000 + 15000) * 12 + 25000 + 100000) / 0.035 + 200000 + 1000000);
+        demoGoalsSeed.baseline = {
+          date: '2025-01-31',
+          net_worth: demoBaseNW,
+          expected_real_return_pct: 7,
+          monthly_contribution: 40000,
+          fi_number: demoTotalFi,
+          preset: 'regular'
+        };
+        goalsData = typeof normalizeGoalsData === 'function' ? normalizeGoalsData(demoGoalsSeed) : demoGoalsSeed;
         try { localStorage.setItem('portfolio_goals_data', JSON.stringify(goalsData)); } catch (_) {}
         markAllTabsDirty();
         trackEvent('demo_launched');
@@ -12420,55 +12528,15 @@
         : { text: '+' + fmt(Math.abs(val), curOverride), cls: 'positive' };
     }
 
-    function buildCashReserveStrip(activeInv) {
+    function openCashReserveFromOverview() {
+      const idx = (DATA?.accounts || []).findIndex(a => isCashAccount(a));
+      if (idx >= 0) selectedAccountIdx = idx;
+      switchTab('accounts');
+    }
+
+    function buildCashReserveStrip() {
       const strip = document.getElementById('cashReserveStrip');
-      if (!strip) return;
-      const cashAccounts = getCashAccounts(DATA.accounts).filter(a => !a.analytics?.fx_missing);
-      if (!cashAccounts.length) {
-        strip.innerHTML = '';
-        return;
-      }
-      const rfr = Number.isFinite(settingsRFR) ? settingsRFR : 7;
-      const drag = computeMonthlyCashDrag(cashAccounts, getBaseCurrency(), FX_RATES, null, rfr);
-      const totalCash = drag.forwardAnnual.totalCash;
-      const weightedYield = drag.forwardAnnual.weightedYield;
-      const invPV = activeInv.filter(a => !a.analytics?.fx_missing).reduce((s, a) => s + (a.analytics?.final_total_pv || 0), 0);
-      const netWorth = invPV + totalCash;
-      const cashWeight = netWorth > 0 ? (totalCash / netWorth * 100) : 0;
-      const primaryLabel = drag.forwardAnnual.primaryLabel;
-
-      const hasT12Safe = drag.trailing12m.months > 0 && drag.trailing12m.safeDrag !== null;
-      const hasT12Prim = drag.trailing12m.primaryMonths > 0 && drag.trailing12m.primaryDrag !== null;
-      const safeDisp = _fmtDragPhrase(hasT12Safe ? drag.trailing12m.safeDrag : drag.forwardAnnual.estSafeAnnual, { behindWord: 'behind', aheadWord: 'ahead', perYr: !hasT12Safe });
-      const primDisp = _fmtDragPhrase(hasT12Prim ? drag.trailing12m.primaryDrag : drag.forwardAnnual.estPrimaryAnnual, { behindWord: 'missed', aheadWord: 'ahead', perYr: !hasT12Prim });
-      const safeInc = _fmtDragPhrase(drag.inception.safeDrag, { behindWord: 'behind', aheadWord: 'ahead' }).text;
-      const primInc = _fmtDragPhrase(drag.inception.primaryDrag, { behindWord: 'missed', aheadWord: 'ahead' }).text;
-      const safeFwd = _fmtDragPhrase(drag.forwardAnnual.estSafeAnnual, { behindWord: 'behind', aheadWord: 'ahead', perYr: true });
-      const primFwd = drag.forwardAnnual.estPrimaryAnnual !== null
-        ? _fmtDragPhrase(drag.forwardAnnual.estPrimaryAnnual, { behindWord: 'missed', aheadWord: 'ahead', perYr: true })
-        : null;
-
-      const safeTitle = (hasT12Safe
-        ? `Cash ~${fmt(drag.trailing12m.cashEarned)} vs Safe ~${fmt(drag.trailing12m.safeEarned)} (${drag.trailing12m.months}m) · `
-        : '') + `All-time: ${safeInc} · If kept 1 yr: ${safeFwd.text}`;
-      const primTitle = (hasT12Prim
-        ? `Cash ~${fmt(drag.trailing12m.cashEarned)} vs ${primaryLabel} ~${fmt(drag.trailing12m.primaryEarned)} (${drag.trailing12m.primaryMonths}m) · `
-        : '') + `All-time: ${primInc}${primFwd ? ` · If kept 1 yr: ${primFwd.text}` : ''}`;
-
-      strip.innerHTML = `
-        <div class="cash-reserve-strip">
-          <div>
-            <div style="font-size:12px;font-weight:700;color:var(--accent2);margin-bottom:2px;">💵 External Cash Reserve <span style="font-weight:500;color:var(--muted);font-size:11px;">(${cashAccounts.map(a => escHtml(a.name)).join(', ')} · excluded from NAV)</span></div>
-            <div style="font-size:11px;color:var(--muted);">Est. yield ${weightedYield.toFixed(1)}% p.a. (${cashWeight.toFixed(1)}% of Net Worth) · Last 12M using monthly balances · If today&apos;s cash stays 1 yr: <span class="${safeFwd.cls}">${safeFwd.text}</span> Safe${primFwd ? ` · <span class="${primFwd.cls}">${primFwd.text}</span> vs ${escHtml(primaryLabel)}` : ''}</div>
-          </div>
-          <div class="cash-reserve-meta">
-            <div><div class="cash-stat-label">Cash Balance</div><div class="cash-stat-val">${fmt(totalCash)}</div></div>
-            <div><div class="cash-stat-label">Total Net Worth</div><div class="cash-stat-val" style="color:var(--accent2);">${fmt(netWorth)}</div></div>
-            <div title="${escHtml(safeTitle)}"><div class="cash-stat-label">${hasT12Safe ? `Cash vs Safe (${rfr}%) · 12M` : `Cash vs Safe (${rfr}%) · Est.`}</div><div class="cash-stat-val ${safeDisp.cls}" style="font-size:13.5px;white-space:nowrap;">${safeDisp.text}</div></div>
-            ${(hasT12Prim || drag.forwardAnnual.estPrimaryAnnual !== null) ? `<div title="${escHtml(primTitle)}"><div class="cash-stat-label">${hasT12Prim ? `Cash vs ${escHtml(primaryLabel)} · 12M` : `Cash vs ${escHtml(primaryLabel)} · Est.`}</div><div class="cash-stat-val ${primDisp.cls}" style="font-size:13.5px;white-space:nowrap;">${primDisp.text}</div></div>` : ''}
-          </div>
-        </div>
-      `;
+      if (strip) strip.innerHTML = '';
     }
 
     // ═══════════════════════════════════════════════════════════════
@@ -12632,14 +12700,57 @@
         ? kpiCard('invested', 'Tracking Mode', 'Simple', '3-field · Cashflow & Value', 'neutral')
         : kpiCard('invested', 'Invested Cost', fmt(totInvestedCost), 'actual amount in market', 'neutral');
 
-      document.getElementById('kpiGrid').innerHTML = [
+      const cards = [
         kpiCard('total_invested', 'Net Cashflow (Inv)', fmt(totInv), isExited ? `Fully exited · In: ${fmtCompact(grossIn)}` : 'overall invested', 'neutral'),
         costCard,
         kpiCard('pv', 'Portfolio Value (PV)', fmt(totPV), pvSub, 'neutral'),
         kpiCard('gain_total', 'Total Gain', fmt(totGain), gainSub, cls(totGain)),
         kpiCard('xirr', 'Portfolio XIRR', fmtp(portXirr), xirrSub, cls(portXirr)),
         kpiCard('nav', 'Performance (NAV)', isExited ? `${fmtNav(finalNav)} <span class="exit-badge">Exited</span>` : fmtNav(finalNav), cagrSub, 'neutral'),
-      ].join('');
+      ];
+
+      // 7. Cash Reserve KPI Card (clickable -> Accounts & Data Cash Reserve)
+      const cashAccounts = getCashAccounts(DATA.accounts).filter(a => !a.analytics?.fx_missing);
+      if (cashAccounts.length) {
+        const rfr = Number.isFinite(settingsRFR) ? settingsRFR : 7;
+        const drag = computeMonthlyCashDrag(cashAccounts, getBaseCurrency(), FX_RATES, null, rfr);
+        const totalCash = drag.forwardAnnual.totalCash;
+        const invPVAll = active.filter(a => !a.analytics?.fx_missing).reduce((s, a) => s + (a.analytics?.final_total_pv || 0), 0);
+        const netWorthAll = invPVAll + totalCash;
+        const cashWeight = netWorthAll > 0 ? (totalCash / netWorthAll * 100) : 0;
+        const primaryLabel = drag.forwardAnnual.primaryLabel;
+        const hasT12Safe = drag.trailing12m.months > 0 && drag.trailing12m.safeDrag !== null;
+        const hasT12Prim = drag.trailing12m.primaryMonths > 0 && drag.trailing12m.primaryDrag !== null;
+        const safeDisp = _fmtDragPhrase(hasT12Safe ? drag.trailing12m.safeDrag : drag.forwardAnnual.estSafeAnnual, { behindWord: 'behind', aheadWord: 'ahead', perYr: !hasT12Safe });
+        const primDisp = _fmtDragPhrase(hasT12Prim ? drag.trailing12m.primaryDrag : drag.forwardAnnual.estPrimaryAnnual, { behindWord: 'behind', aheadWord: 'ahead', perYr: !hasT12Prim });
+        const cashTip = (hasT12Safe ? `Cash ~${fmt(drag.trailing12m.cashEarned)} vs Safe ~${fmt(drag.trailing12m.safeEarned)} (${drag.trailing12m.months}m)` : `Est. yield ${drag.forwardAnnual.weightedYield.toFixed(1)}% p.a.`) +
+          (hasT12Prim ? ` · vs ${primaryLabel} ~${fmt(drag.trailing12m.primaryEarned)}` : '') + ' · Click to view Cash Reserve';
+        cards.push(`<div class="card is-clickable" id="kpiCashReserveCard" onclick="openCashReserveFromOverview()" title="${escHtml(cashTip)}">
+          <div class="kpi-card-head"><div class="card-label">Cash Reserve</div><span style="font-size:10px;color:var(--accent2);font-weight:700;">↗</span></div>
+          <div class="card-value" style="color:var(--accent2);">${fmt(totalCash)}</div>
+          <div class="card-sub">${cashWeight.toFixed(1)}% of NW (${fmtCompact(netWorthAll)}) · ${hasT12Safe ? '12M: ' : 'Est: '}<span class="${safeDisp.cls}">${safeDisp.text}</span> Safe${(hasT12Prim || drag.forwardAnnual.estPrimaryAnnual !== null) ? ` · <span class="${primDisp.cls}">${primDisp.text}</span> ${escHtml(primaryLabel.split(' ')[0])}` : ''}</div>
+        </div>`);
+      }
+
+      // 8. FIRE Readiness KPI Card (clickable -> Goals & FIRE tab)
+      const fireSnap = typeof getLiveFireSnapshot === 'function' ? getLiveFireSnapshot() : { configured: false };
+      if (fireSnap && fireSnap.configured && fireSnap.metrics) {
+        const fm = fireSnap.metrics;
+        const badgeHtml = fireSnap.tracking
+          ? `<span class="fire-status-badge ${fireSnap.tracking.statusCode}" style="padding:1px 7px;font-size:9.5px;">${escHtml(fireSnap.tracking.statusLabel)}</span>`
+          : '';
+        const barW = Math.min(100, Math.max(0, fm.progressPct));
+        cards.push(`<div class="card is-clickable" id="kpiFireReadinessCard" onclick="switchTab('goals')" title="Click to open Goals &amp; FIRE">
+          <div class="kpi-card-head"><div class="card-label">FIRE Readiness</div>${badgeHtml}</div>
+          <div class="card-value" style="color:#a5b4fc;">${Math.min(999, fm.progressPct).toFixed(1)}%</div>
+          <div class="kpi-mini-bar"><div class="kpi-mini-bar-fill" style="width:${barW.toFixed(1)}%"></div></div>
+          <div class="card-sub">${fmtCompact(fm.currentNetWorth)} / ${fmtCompact(fm.targetFi)} · ${fm.simBase.capped ? fm.simBase.label : `~${fm.simBase.label}`}</div>
+        </div>`);
+      }
+
+      const kpiGridEl = document.getElementById('kpiGrid');
+      kpiGridEl.className = cards.length === 8 ? 'kpi-grid is-8' : (cards.length === 7 ? 'kpi-grid is-7' : 'kpi-grid');
+      kpiGridEl.innerHTML = cards.join('');
       const mixEl = document.getElementById('kpiMixedModeNote');
       if (mixEl) {
         mixEl.innerHTML = mixedModes
@@ -15954,10 +16065,17 @@
           ['include_cash', f.include_cash === false ? 'false' : 'true'],
           ['current_age', f.current_age ?? ''],
           ['retire_age', f.retire_age ?? ''],
-          ['fat_multiplier', f.fat_multiplier ?? 1.5],
           ['return_source', f.return_source ?? 'safe'],
           ['custom_nominal_return_pct', f.custom_nominal_return_pct ?? 10]
-        ].forEach(([k, v]) => goalRows.push(['FIRE', k, v, '', '', '', '']));
+        ].forEach(([k, v]) => goalRows.push(['FIRE', k, v, '', '', '', '', '']));
+      }
+      if (normGoals.modules && typeof normGoals.modules === 'object') {
+        Object.entries(normGoals.modules).forEach(([mName, mObj]) => {
+          if (!mObj || typeof mObj !== 'object') return;
+          Object.entries(mObj).forEach(([field, val]) => {
+            goalRows.push(['MODULE', `${mName}.${field}`, val === null || val === undefined ? '' : val, '', '', '', '', '']);
+          });
+        });
       }
       if (normGoals.baseline) {
         const b = normGoals.baseline;
@@ -15968,14 +16086,14 @@
           ['monthly_contribution', b.monthly_contribution ?? ''],
           ['fi_number', b.fi_number ?? ''],
           ['preset', b.preset ?? 'regular']
-        ].forEach(([k, v]) => goalRows.push(['BASELINE', k, v, '', '', '', '']));
+        ].forEach(([k, v]) => goalRows.push(['BASELINE', k, v, '', '', '', '', '']));
       }
       (normGoals.custom_goals || []).forEach(g => {
-        goalRows.push(['GOAL', g.id, g.name, Number(g.target_amount) || 0, g.target_date || '', g.linked_account || '__all__', Number.isFinite(Number(g.alloc_pct)) ? Number(g.alloc_pct) : 100]);
+        goalRows.push(['GOAL', g.id, g.name, Number(g.target_amount) || 0, g.target_date || '', g.linked_account || '__all__', Number.isFinite(Number(g.alloc_pct)) ? Number(g.alloc_pct) : 100, g.include_in_fire === false ? 'false' : 'true']);
       });
       const goalsSpec = goalRows.length > 0 ? {
-        headers: ['Section', 'Key', 'Value', 'Extra 1', 'Extra 2', 'Extra 3', 'Extra 4'],
-        formats: ['@', '@', '@', '#,##0', '@', '@', '0.##'],
+        headers: ['Section', 'Key', 'Value', 'Extra 1', 'Extra 2', 'Extra 3', 'Extra 4', 'Extra 5'],
+        formats: ['@', '@', '@', '#,##0', '@', '@', '0.##', '@'],
         rows: goalRows
       } : null;
 
@@ -16246,15 +16364,79 @@
     }
 
     // ═══════════════════════════════════════════════════════════════
-    //  PHASE 5: GOALS & FIRE ENGINE, TRACKING, UI & SHARE JOURNEY CARD
+    //  PHASE 5: GOALS & FIRE ENGINE, BUILDING BLOCKS, WIZARD & JOURNEY PNG
     // ═══════════════════════════════════════════════════════════════
-    let _fireGuideShownThisSession = false;
     let _fireExtraSipDraft = 0;
+    let _wizStep = 1;
+    let _wizDraft = null;
+    let _fireModKind = null;
+    let _fireModGoalId = '';
+
+    const FIRE_PRESET_MULTS = { lean: 0.75, regular: 1.0, fat: 1.5 };
 
     function _clamp(v, min, max) { return Math.min(max, Math.max(min, v)); }
 
     function _defaultSwrForCurrency(cur) {
       return (normalizeCurrency(cur) || getBaseCurrency()) === 'INR' ? 3.5 : 4.0;
+    }
+
+    function _emptyFireModules() {
+      return {
+        housing: { mode: 'owned', monthly_rent: 0, emi_monthly: 0, emi_years_left: 0, buy_amount: 0, buy_target_year: null, buy_ongoing_monthly: 0, note: '' },
+        kids: { count: 0, birth_lump_sum: 0, monthly_expense: 0, college_lump_sum: 0, college_target_year: null, note: '' },
+        insurance: { annual_premium: 0, medical_buffer: 0, note: '' },
+        emergency: { target_months: 0 },
+        travel: { annual_budget: 0, note: '' }
+      };
+    }
+
+    function _normalizeModules(rawMods) {
+      const m = _emptyFireModules();
+      if (!rawMods || typeof rawMods !== 'object') return m;
+      const num0 = v => { const n = Number(v); return Number.isFinite(n) && n >= 0 ? n : 0; };
+      const yrOpt = v => { const n = Number(v); return v !== '' && v !== null && v !== undefined && Number.isFinite(n) && n >= 2000 && n <= 2150 ? Math.round(n) : null; };
+      const str = v => String(v ?? '').trim().slice(0, 120);
+      if (rawMods.housing && typeof rawMods.housing === 'object') {
+        const h = rawMods.housing;
+        const mode = ['owned', 'renting', 'emi', 'buying'].includes(h.mode) ? h.mode : 'owned';
+        m.housing = {
+          mode,
+          monthly_rent: num0(h.monthly_rent),
+          emi_monthly: num0(h.emi_monthly),
+          emi_years_left: _clamp(num0(h.emi_years_left), 0, 50),
+          buy_amount: num0(h.buy_amount),
+          buy_target_year: yrOpt(h.buy_target_year),
+          buy_ongoing_monthly: num0(h.buy_ongoing_monthly),
+          note: str(h.note)
+        };
+      }
+      if (rawMods.kids && typeof rawMods.kids === 'object') {
+        const k = rawMods.kids;
+        m.kids = {
+          count: Math.round(_clamp(num0(k.count), 0, 4)),
+          birth_lump_sum: num0(k.birth_lump_sum),
+          monthly_expense: num0(k.monthly_expense),
+          college_lump_sum: num0(k.college_lump_sum),
+          college_target_year: yrOpt(k.college_target_year),
+          note: str(k.note)
+        };
+      }
+      if (rawMods.insurance && typeof rawMods.insurance === 'object') {
+        const ins = rawMods.insurance;
+        m.insurance = {
+          annual_premium: num0(ins.annual_premium),
+          medical_buffer: num0(ins.medical_buffer),
+          note: str(ins.note)
+        };
+      }
+      if (rawMods.emergency && typeof rawMods.emergency === 'object') {
+        const tm = Math.round(num0(rawMods.emergency.target_months));
+        m.emergency = { target_months: [0, 3, 6, 9, 12].includes(tm) ? tm : _clamp(tm, 0, 24) };
+      }
+      if (rawMods.travel && typeof rawMods.travel === 'object') {
+        m.travel = { annual_budget: num0(rawMods.travel.annual_budget), note: str(rawMods.travel.note) };
+      }
+      return m;
     }
 
     function normalizeGoalsData(raw) {
@@ -16269,7 +16451,6 @@
         const contrib = Number(rf.monthly_contribution);
         const cAge = rf.current_age === '' || rf.current_age === null || rf.current_age === undefined ? null : Number(rf.current_age);
         const rAge = rf.retire_age === '' || rf.retire_age === null || rf.retire_age === undefined ? null : Number(rf.retire_age);
-        const fatMult = Number(rf.fat_multiplier);
         const customNom = Number(rf.custom_nominal_return_pct);
         out.fire = {
           preset,
@@ -16279,10 +16460,12 @@
           include_cash: rf.include_cash !== false,
           current_age: (cAge !== null && Number.isFinite(cAge) && cAge > 0 && cAge <= 120) ? Math.round(cAge) : null,
           retire_age: (rAge !== null && Number.isFinite(rAge) && rAge > 0 && rAge <= 120) ? Math.round(rAge) : null,
-          fat_multiplier: Number.isFinite(fatMult) && fatMult > 0 ? _clamp(fatMult, 1.25, 2.5) : 1.5,
           return_source: retSrc,
           custom_nominal_return_pct: Number.isFinite(customNom) ? _clamp(customNom, -50, 50) : 10
         };
+      }
+      if (raw.modules && typeof raw.modules === 'object') {
+        out.modules = _normalizeModules(raw.modules);
       }
       if (raw.baseline && typeof raw.baseline === 'object' && raw.baseline.date) {
         const rb = raw.baseline;
@@ -16308,7 +16491,8 @@
             target_amount: Math.max(0, Number(g.target_amount) || 0),
             target_date: g.target_date ? String(g.target_date).slice(0, 10) : '',
             linked_account: String(g.linked_account || '__all__').trim() || '__all__',
-            alloc_pct: Number.isFinite(Number(g.alloc_pct)) ? _clamp(Number(g.alloc_pct), 0, 100) : 100
+            alloc_pct: Number.isFinite(Number(g.alloc_pct)) ? _clamp(Number(g.alloc_pct), 0, 100) : 100,
+            include_in_fire: g.include_in_fire !== false
           }));
       }
       return out;
@@ -16459,33 +16643,75 @@
           const yrs = m / 12;
           return { reached: true, months: m, years: yrs, capped: false, label: `${yrs.toFixed(1)} yrs`, points };
         }
-        if (bal === 0 && contrib <= 0) {
-          break;
-        }
+        if (bal === 0 && contrib <= 0) break;
       }
       return { reached: false, months: null, years: null, capped: true, label: `${maxYears}+ yrs`, points };
     }
 
     function computeFireMetrics(opts = {}) {
       const f = opts.fireConfig || {};
-      const exp = Math.max(0, Number(f.monthly_expenses) || 0);
+      const mods = _normalizeModules(opts.modules);
+      const customGoals = Array.isArray(opts.customGoals) ? opts.customGoals : [];
+      const coreMonthly = Math.max(0, Number(f.monthly_expenses) || 0);
       const swr = _clamp(Number(f.swr_pct) || _defaultSwrForCurrency(), 2, 6);
       const contrib = Math.max(0, Number(f.monthly_contribution) || 0);
-      const fatMult = _clamp(Number(f.fat_multiplier) || 1.5, 1.25, 2.5);
       const preset = (f.preset === 'lean' || f.preset === 'fat') ? f.preset : 'regular';
+      const presetMult = FIRE_PRESET_MULTS[preset] || 1.0;
       const nw = Math.max(0, Number(opts.currentNetWorth) || 0);
+      const cashBalance = Math.max(0, Number(opts.cashReserveBalance) || 0);
       const rReal = Number.isFinite(Number(opts.realReturnPct)) ? Number(opts.realReturnPct) : 0;
       const extraSip = Math.max(0, Number(opts.extraMonthlySip) || 0);
       const refDate = String(opts.referenceDate || getLocalTodayISO()).slice(0, 10);
 
-      const annualExpenses = exp * 12;
-      const baseFi = annualExpenses > 0 ? annualExpenses / (swr / 100) : 0;
-      const leanFi = baseFi * 0.75;
-      const fatFi = baseFi * fatMult;
-      const targetFi = preset === 'lean' ? leanFi : (preset === 'fat' ? fatFi : baseFi);
-      const currentMultiple = annualExpenses > 0 ? nw / annualExpenses : 0;
-      const baseMultiple = annualExpenses > 0 ? baseFi / annualExpenses : 0;
-      const targetMultiple = annualExpenses > 0 ? targetFi / annualExpenses : 0;
+      // Housing
+      let housingMonthly = 0;
+      let housingLump = 0;
+      if (mods.housing.mode === 'renting') {
+        housingMonthly = mods.housing.monthly_rent;
+      } else if (mods.housing.mode === 'emi') {
+        housingLump = mods.housing.emi_monthly * 12 * mods.housing.emi_years_left;
+      } else if (mods.housing.mode === 'buying') {
+        housingLump = mods.housing.buy_amount;
+        housingMonthly = mods.housing.buy_ongoing_monthly;
+      }
+
+      // Kids
+      const kidsMonthly = mods.kids.monthly_expense;
+      const kidsBirthLump = mods.kids.birth_lump_sum;
+      const kidsCollegeLump = mods.kids.college_lump_sum;
+      const kidsLump = kidsBirthLump + kidsCollegeLump;
+
+      // Insurance & Travel
+      const insuranceAnnual = mods.insurance.annual_premium;
+      const medicalBufferLump = mods.insurance.medical_buffer;
+      const travelAnnual = mods.travel.annual_budget;
+
+      // Emergency Fund auto-credited against real Cash Reserve balance
+      const emergencyTarget = coreMonthly * (mods.emergency.target_months || 0);
+      const emergencyFunded = Math.min(emergencyTarget, cashBalance);
+      const emergencyGap = Math.max(0, emergencyTarget - emergencyFunded);
+
+      // Custom Goals (only those with include_in_fire !== false)
+      const customGoalsIncludedLump = customGoals.reduce((s, g) => {
+        if (!g || g.include_in_fire === false) return s;
+        return s + Math.max(0, Number(g.target_amount) || 0);
+      }, 0);
+
+      const baseOngoingAnnual = (coreMonthly + housingMonthly + kidsMonthly) * 12 + insuranceAnnual + travelAnnual;
+      const baseOngoingCorpus = baseOngoingAnnual > 0 ? baseOngoingAnnual / (swr / 100) : 0;
+      const lumpSumTotal = housingLump + kidsLump + medicalBufferLump + emergencyGap + customGoalsIncludedLump;
+
+      const leanFi = baseOngoingCorpus * 0.75 + lumpSumTotal;
+      const baseFi = baseOngoingCorpus * 1.0 + lumpSumTotal;
+      const fatFi = baseOngoingCorpus * 1.5 + lumpSumTotal;
+
+      const ongoingAnnual = baseOngoingAnnual * presetMult;
+      const ongoingCorpus = baseOngoingCorpus * presetMult;
+      const targetFi = ongoingCorpus + lumpSumTotal;
+
+      const currentMultiple = ongoingAnnual > 0 ? nw / ongoingAnnual : 0;
+      const baseMultiple = baseOngoingAnnual > 0 ? baseFi / baseOngoingAnnual : 0;
+      const targetMultiple = ongoingAnnual > 0 ? targetFi / ongoingAnnual : 0;
       const progressPct = targetFi > 0 ? (nw / targetFi) * 100 : 0;
       const gap = Math.max(0, targetFi - nw);
 
@@ -16511,11 +16737,8 @@
       let extraYearsSaved = 0;
       let extraUnlocksFi = false;
       if (extraSip > 0 && targetFi > 0) {
-        if (simBase.years !== null && simExtra.years !== null) {
-          extraYearsSaved = Math.max(0, simBase.years - simExtra.years);
-        } else if (simBase.years === null && simExtra.years !== null) {
-          extraUnlocksFi = true;
-        }
+        if (simBase.years !== null && simExtra.years !== null) extraYearsSaved = Math.max(0, simBase.years - simExtra.years);
+        else if (simBase.years === null && simExtra.years !== null) extraUnlocksFi = true;
       }
 
       const barMax = Math.max(fatFi, nw, 1);
@@ -16529,14 +16752,28 @@
       };
 
       return {
-        configured: exp > 0 && targetFi > 0,
+        configured: (coreMonthly > 0 || baseOngoingAnnual > 0 || lumpSumTotal > 0) && targetFi > 0,
         preset,
-        annualExpenses,
+        presetMult,
+        coreMonthly,
         swr,
         monthlyContribution: contrib,
-        fatMult,
         realReturnPct: rReal,
         currentNetWorth: nw,
+        cashReserveBalance: cashBalance,
+        breakdown: {
+          housingMonthly, housingLump,
+          kidsMonthly, kidsBirthLump, kidsCollegeLump, kidsLump,
+          insuranceAnnual, medicalBufferLump,
+          travelAnnual,
+          emergencyTarget, emergencyFunded, emergencyGap,
+          customGoalsIncludedLump,
+          baseOngoingAnnual, baseOngoingCorpus
+        },
+        ongoingAnnual,
+        ongoingCorpus,
+        lumpSumTotal,
+        annualExpenses: ongoingAnnual,
         leanFi,
         baseFi,
         fatFi,
@@ -16548,6 +16785,7 @@
         gap,
         coastFi,
         yearsToRetire,
+        retireAge: rAge,
         isCoastReached,
         leanReached: leanFi > 0 && nw >= leanFi,
         baseReached: baseFi > 0 && nw >= baseFi,
@@ -16557,19 +16795,26 @@
         baseBarPct: (baseFi / barMax) * 100,
         fatBarPct: (fatFi / barMax) * 100,
         currentBarPct: Math.min(100, (nw / barMax) * 100),
-        simLow,
-        simBase,
-        simHigh,
-        simExtra,
-        extraSip,
-        extraYearsSaved,
-        extraUnlocksFi,
+        simLow, simBase, simHigh, simExtra,
+        extraSip, extraYearsSaved, extraUnlocksFi,
         estDateLow: fmtEstDate(simLow),
         estDateBase: fmtEstDate(simBase),
         estDateHigh: fmtEstDate(simHigh),
         estDateExtra: fmtEstDate(simExtra),
         referenceDate: refDate
       };
+    }
+
+    function formatCoastFiHtml(m, opts = {}) {
+      if (!m || m.coastFi === null || !m.retireAge) return '';
+      const compact = Boolean(opts.compact);
+      const money = compact ? v => fmtCompact(v) : v => fmt(v);
+      const rTxt = `${m.realReturnPct.toFixed(1)}%`;
+      if (m.isCoastReached) {
+        return `<strong>✓ Coast FI reached!</strong> Your <strong>${money(m.currentNetWorth)}</strong> today (above <strong>${money(m.coastFi)}</strong> needed) can grow to <strong>${money(m.targetFi)} by age ${m.retireAge}</strong> at ${rTxt} real return even if you save <strong>${fmt(0)} more</strong> — just cover current bills until ${m.retireAge}.`;
+      }
+      const gapCoast = Math.max(0, m.coastFi - m.currentNetWorth);
+      return `<strong>Coast FI: ${money(m.coastFi)} needed today</strong> — Reach <strong>${money(m.coastFi)}</strong> today and let it compound untouched to <strong>${money(m.targetFi)} by age ${m.retireAge}</strong> at ${rTxt} real return (<strong>${money(gapCoast)} to go</strong>). After that, only cover living costs.`;
     }
 
     function computeFireTracking(opts = {}) {
@@ -16602,15 +16847,13 @@
       let catchUpMonthly = 0;
       if (deltaNW < 0) {
         const deficit = Math.abs(deltaNW);
-        if (Math.abs(rMonthly) < 1e-12) {
-          catchUpMonthly = deficit / 24;
-        } else {
+        if (Math.abs(rMonthly) < 1e-12) catchUpMonthly = deficit / 24;
+        else {
           const factor = Math.pow(1 + rMonthly, 24);
           catchUpMonthly = (deficit * factor * rMonthly) / (factor - 1);
         }
       }
 
-      // Compute implied annualized return from baseline -> actual using bisection when >= 3 months elapsed
       let actualRealReturnPct = null;
       if (monthsElapsed >= 3 && nw0 > 0) {
         const fvDiff = rm => {
@@ -16627,28 +16870,17 @@
             if (Math.abs(fm) < 0.01) { lo = hi = mid; break; }
             if (fLo * fm <= 0) { hi = mid; fHi = fm; } else { lo = mid; fLo = fm; }
           }
-          const rM = (lo + hi) / 2;
-          actualRealReturnPct = (Math.pow(1 + rM, 12) - 1) * 100;
+          actualRealReturnPct = (Math.pow(1 + (lo + hi) / 2, 12) - 1) * 100;
         }
       }
 
       return {
-        baselineDate: b.date,
-        latestDate,
-        monthsElapsed,
-        baselineNW: nw0,
+        baselineDate: b.date, latestDate, monthsElapsed, baselineNW: nw0,
         assumedReturnPct: Number(b.expected_real_return_pct) || 0,
         assumedMonthlySavings: contrib,
         actualAvgMonthlySavings: Number(opts.actualAvgMonthlySavings) || 0,
-        projectedNW,
-        actualNW,
-        deltaNW,
-        deltaPct,
-        statusCode,
-        statusLabel,
-        catchUpMonthly,
-        actualRealReturnPct,
-        plannedSeries
+        projectedNW, actualNW, deltaNW, deltaPct, statusCode, statusLabel,
+        catchUpMonthly, actualRealReturnPct, plannedSeries
       };
     }
 
@@ -16658,9 +16890,8 @@
       const linked = String(goal?.linked_account || '__all__');
       const accounts = Array.isArray(opts.accounts) ? opts.accounts : [];
       let rawBal = 0;
-      if (linked === '__all__') {
-        rawBal = Math.max(0, Number(opts.currentNetWorth) || 0);
-      } else {
+      if (linked === '__all__') rawBal = Math.max(0, Number(opts.currentNetWorth) || 0);
+      else {
         const hit = accounts.find(a => String(a.name || '').toLowerCase() === linked.toLowerCase());
         rawBal = hit ? Math.max(0, Number(hit.analytics?.final_total_pv) || 0) : 0;
       }
@@ -16669,44 +16900,26 @@
       const gap = Math.max(0, target - allocated);
       const refDate = String(opts.referenceDate || getLocalTodayISO()).slice(0, 10);
       const targetDate = String(goal?.target_date || '').slice(0, 10);
-      let monthsRemaining = 0;
-      let isPast = false;
+      let monthsRemaining = 0, isPast = false;
       if (/^\d{4}-\d{2}/.test(targetDate)) {
         const diff = _monthDiffCalendar(refDate, targetDate);
-        if (diff <= 0) { isPast = true; monthsRemaining = 0; }
-        else monthsRemaining = diff;
-      } else {
-        monthsRemaining = 0;
+        if (diff <= 0) { isPast = true; monthsRemaining = 0; } else monthsRemaining = diff;
       }
-
       const rAnnual = Math.max(-0.99, (Number(opts.realReturnPct) || 0) / 100);
       const rMonthly = Math.abs(rAnnual) < 1e-12 ? 0 : Math.pow(1 + rAnnual, 1 / 12) - 1;
       let requiredMonthlySip = null;
-      if (gap <= 0) {
-        requiredMonthlySip = 0;
-      } else if (monthsRemaining > 0) {
+      if (gap <= 0) requiredMonthlySip = 0;
+      else if (monthsRemaining > 0) {
         const factor = Math.pow(1 + rMonthly, monthsRemaining);
         const needed = target - allocated * factor;
         if (needed <= 0) requiredMonthlySip = 0;
         else if (Math.abs(rMonthly) < 1e-12) requiredMonthlySip = needed / monthsRemaining;
         else requiredMonthlySip = (needed * rMonthly) / (factor - 1);
-      } else {
-        requiredMonthlySip = null;
       }
-
       return {
-        id: goal?.id || '',
-        name: String(goal?.name || ''),
-        targetAmount: target,
-        targetDate,
-        linkedAccount: linked,
-        allocPct,
-        allocated,
-        fundedPct,
-        gap,
-        monthsRemaining,
-        isPast,
-        requiredMonthlySip
+        id: goal?.id || '', name: String(goal?.name || ''), targetAmount: target, targetDate,
+        linkedAccount: linked, allocPct, includeInFire: goal?.include_in_fire !== false,
+        allocated, fundedPct, gap, monthsRemaining, isPast, requiredMonthlySip
       };
     }
 
@@ -16716,9 +16929,7 @@
       const infl = Number.isFinite(settingsInflation) ? settingsInflation : 0;
       if (src === 'historical') {
         const hist = getHistoricalRealNavCagr(DATA?.accounts || [], infl);
-        if (hist.nominalCagrPct !== null) {
-          return { source: 'historical', nominalPct: hist.nominalCagrPct, realPct: hist.realCagrPct, years: hist.years, lowHistory: hist.lowHistory };
-        }
+        if (hist.nominalCagrPct !== null) return { source: 'historical', nominalPct: hist.nominalCagrPct, realPct: hist.realCagrPct, years: hist.years, lowHistory: hist.lowHistory };
         const safeNom = Number.isFinite(settingsRFR) ? settingsRFR : 7;
         return { source: 'historical', nominalPct: safeNom, realPct: computeRealReturnRate(safeNom, infl), years: hist.years, lowHistory: true, fallback: true };
       }
@@ -16735,10 +16946,14 @@
       if (!f || !(Number(f.monthly_expenses) > 0)) return { configured: false, metrics: null, tracking: null, retInfo: null };
       const includeCash = f.include_cash !== false;
       const nwInfo = getCurrentPortfolioNetWorth(includeCash);
+      const cashBalance = getCurrentPortfolioNetWorth(true).cashPV;
       const retInfo = resolveFireRealReturn(f);
       const metrics = computeFireMetrics({
         fireConfig: f,
+        modules: goalsData.modules,
+        customGoals: goalsData.custom_goals || [],
         currentNetWorth: nwInfo.netWorth,
+        cashReserveBalance: cashBalance,
         realReturnPct: retInfo.realPct,
         referenceDate: nwInfo.latestDate,
         extraMonthlySip: _fireExtraSipDraft
@@ -16767,51 +16982,36 @@
       if (!goalsData || typeof goalsData !== 'object') goalsData = {};
       if (!goalsData.fire || typeof goalsData.fire !== 'object') {
         goalsData.fire = {
-          preset: 'regular',
-          monthly_expenses: 0,
-          swr_pct: _defaultSwrForCurrency(),
-          monthly_contribution: 0,
-          include_cash: true,
-          current_age: null,
-          retire_age: null,
-          fat_multiplier: 1.5,
-          return_source: 'safe',
-          custom_nominal_return_pct: 10
+          preset: 'regular', monthly_expenses: 0, swr_pct: _defaultSwrForCurrency(),
+          monthly_contribution: 0, include_cash: true, current_age: null, retire_age: null,
+          return_source: 'safe', custom_nominal_return_pct: 10
         };
       }
+      if (!goalsData.modules || typeof goalsData.modules !== 'object') goalsData.modules = _emptyFireModules();
       return goalsData.fire;
     }
 
     function _populateFireFormFromState() {
       const f = goalsData?.fire || null;
       const sym = getCurrencySymbol();
-      ['fireExpenseSym', 'fireContribSym', 'fireExtraSipSym', 'fireGoalTargetSym'].forEach(id => {
+      ['fireExpenseSym', 'fireContribSym', 'fireExtraSipSym'].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.textContent = sym;
       });
       const swrHint = document.getElementById('fireSwrDefaultHint');
       if (swrHint) swrHint.textContent = `Default ${_defaultSwrForCurrency().toFixed(1)}%`;
 
-      const expEl = document.getElementById('fireExpenseInput');
-      const swrEl = document.getElementById('fireSwrInput');
-      const conEl = document.getElementById('fireContribInput');
+      const set = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
+      set('fireExpenseInput', f && f.monthly_expenses > 0 ? f.monthly_expenses : '');
+      set('fireSwrInput', f ? f.swr_pct : _defaultSwrForCurrency());
+      set('fireContribInput', f && f.monthly_contribution > 0 ? f.monthly_contribution : '');
       const cashEl = document.getElementById('fireIncludeCash');
-      const cAgeEl = document.getElementById('fireCurrentAge');
-      const rAgeEl = document.getElementById('fireRetireAge');
-      const fatEl = document.getElementById('fireFatMult');
-      const srcEl = document.getElementById('fireReturnSource');
-      const custEl = document.getElementById('fireCustomReturnInput');
-      const custWrap = document.getElementById('fireCustomReturnWrap');
-
-      if (expEl) expEl.value = f && f.monthly_expenses > 0 ? f.monthly_expenses : '';
-      if (swrEl) swrEl.value = f ? f.swr_pct : _defaultSwrForCurrency();
-      if (conEl) conEl.value = f && f.monthly_contribution > 0 ? f.monthly_contribution : '';
       if (cashEl) cashEl.checked = f ? f.include_cash !== false : true;
-      if (cAgeEl) cAgeEl.value = f && f.current_age !== null ? f.current_age : '';
-      if (rAgeEl) rAgeEl.value = f && f.retire_age !== null ? f.retire_age : '';
-      if (fatEl) fatEl.value = f ? f.fat_multiplier : 1.5;
-      if (srcEl) srcEl.value = f ? f.return_source : 'safe';
-      if (custEl) custEl.value = f ? f.custom_nominal_return_pct : 10;
+      set('fireCurrentAge', f && f.current_age !== null ? f.current_age : '');
+      set('fireRetireAge', f && f.retire_age !== null ? f.retire_age : '');
+      set('fireReturnSource', f ? f.return_source : 'safe');
+      set('fireCustomReturnInput', f ? f.custom_nominal_return_pct : 10);
+      const custWrap = document.getElementById('fireCustomReturnWrap');
       if (custWrap) custWrap.style.display = (f && f.return_source === 'custom') ? '' : 'none';
 
       const extraInp = document.getElementById('fireExtraSipInput');
@@ -16825,16 +17025,6 @@
       document.querySelectorAll('#firePresetsBar .fire-preset-pill').forEach(btn => {
         btn.classList.toggle('active', btn.dataset.preset === activePreset);
       });
-      const fatMultBadge = document.getElementById('fireFatPillMult');
-      if (fatMultBadge) fatMultBadge.textContent = `${(f?.fat_multiplier || 1.5).toFixed(2).replace(/\.00$/, '').replace(/(\.\d)0$/, '$1')}×`;
-
-      const accSel = document.getElementById('fireGoalAccount');
-      if (accSel) {
-        const prev = accSel.value || '__all__';
-        const accs = (DATA?.accounts || []).map(a => `<option value="${escHtml(a.name)}">${escHtml(a.name)}</option>`).join('');
-        accSel.innerHTML = `<option value="__all__">All Accounts (Net Worth)</option>${accs}`;
-        if ([...accSel.options].some(o => o.value === prev)) accSel.value = prev;
-      }
     }
 
     function _readFireFormIntoDraft() {
@@ -16844,7 +17034,6 @@
       const con = parseFloat(document.getElementById('fireContribInput')?.value);
       const cAge = parseFloat(document.getElementById('fireCurrentAge')?.value);
       const rAge = parseFloat(document.getElementById('fireRetireAge')?.value);
-      const fat = parseFloat(document.getElementById('fireFatMult')?.value);
       const src = document.getElementById('fireReturnSource')?.value || 'safe';
       const cust = parseFloat(document.getElementById('fireCustomReturnInput')?.value);
       f.monthly_expenses = Number.isFinite(exp) && exp >= 0 ? exp : 0;
@@ -16853,13 +17042,10 @@
       f.include_cash = Boolean(document.getElementById('fireIncludeCash')?.checked ?? true);
       f.current_age = Number.isFinite(cAge) && cAge > 0 ? Math.round(cAge) : null;
       f.retire_age = Number.isFinite(rAge) && rAge > 0 ? Math.round(rAge) : null;
-      f.fat_multiplier = Number.isFinite(fat) && fat > 0 ? _clamp(fat, 1.25, 2.5) : 1.5;
       f.return_source = (src === 'historical' || src === 'custom') ? src : 'safe';
       f.custom_nominal_return_pct = Number.isFinite(cust) ? _clamp(cust, -50, 50) : 10;
       const custWrap = document.getElementById('fireCustomReturnWrap');
       if (custWrap) custWrap.style.display = f.return_source === 'custom' ? '' : 'none';
-      const fatMultBadge = document.getElementById('fireFatPillMult');
-      if (fatMultBadge) fatMultBadge.textContent = `${f.fat_multiplier.toFixed(2).replace(/\.00$/, '').replace(/(\.\d)0$/, '$1')}×`;
       return f;
     }
 
@@ -16871,14 +17057,12 @@
       });
       _persistGoals();
       renderGoalsVisuals();
-      buildFiReadinessStrip();
     }
 
     function onFireInputChange() {
       _readFireFormIntoDraft();
       _persistGoals();
       renderGoalsVisuals();
-      buildFiReadinessStrip();
     }
 
     function syncFireExtraSip(source) {
@@ -16901,19 +17085,32 @@
       f.monthly_contribution = avg;
       _persistGoals();
       renderGoalsVisuals();
-      buildFiReadinessStrip();
+    }
+
+    function applyHistoricalCagrSource() {
+      const f = _ensureFireDraftObject();
+      f.return_source = 'historical';
+      const srcEl = document.getElementById('fireReturnSource');
+      if (srcEl) srcEl.value = 'historical';
+      _persistGoals();
+      renderGoalsVisuals();
     }
 
     function saveFirePlanBaseline() {
       const f = _readFireFormIntoDraft();
       if (!(f.monthly_expenses > 0)) {
         const st = document.getElementById('fireSaveStatus');
-        if (st) { st.style.color = '#fbbf24'; st.textContent = 'Enter Monthly Living Expenses first to save your FIRE plan.'; }
+        if (st) { st.style.color = '#fbbf24'; st.textContent = 'Enter Core Monthly Living Expenses first (or launch the Wizard).'; }
         return;
       }
       const nwInfo = getCurrentPortfolioNetWorth(f.include_cash !== false);
+      const cashBalance = getCurrentPortfolioNetWorth(true).cashPV;
       const retInfo = resolveFireRealReturn(f);
-      const metrics = computeFireMetrics({ fireConfig: f, currentNetWorth: nwInfo.netWorth, realReturnPct: retInfo.realPct, referenceDate: nwInfo.latestDate });
+      const metrics = computeFireMetrics({
+        fireConfig: f, modules: goalsData.modules, customGoals: goalsData.custom_goals || [],
+        currentNetWorth: nwInfo.netWorth, cashReserveBalance: cashBalance,
+        realReturnPct: retInfo.realPct, referenceDate: nwInfo.latestDate
+      });
       goalsData.baseline = {
         date: nwInfo.latestDate,
         net_worth: Math.round(nwInfo.netWorth * 100) / 100,
@@ -16929,32 +17126,18 @@
         st.textContent = `✓ Saved plan & locked baseline at ${nwInfo.latestDate} (${fmt(nwInfo.netWorth)}).`;
       }
       renderGoalsVisuals();
-      buildFiReadinessStrip();
     }
 
     function clearFireGoal() {
-      if (!confirm('Clear your saved FIRE plan and baseline? Custom goals will be kept.')) return;
+      if (!confirm('Clear your saved FIRE plan, life modules, and baseline? Custom goals will be kept.')) return;
       if (goalsData && typeof goalsData === 'object') {
         delete goalsData.fire;
+        delete goalsData.modules;
         delete goalsData.baseline;
       }
       _fireExtraSipDraft = 0;
       _persistGoals();
       buildGoalsTab();
-      buildFiReadinessStrip();
-    }
-
-    function toggleFireGuide() {
-      const card = document.getElementById('fireGuideCard');
-      if (!card) return;
-      card.style.display = card.style.display === 'none' ? '' : 'none';
-    }
-
-    function dismissFireGuide() {
-      const card = document.getElementById('fireGuideCard');
-      if (card) card.style.display = 'none';
-      try { localStorage.setItem('aa_fire_guide_seen', '1'); } catch (_) {}
-      _fireGuideShownThisSession = true;
     }
 
     function openFireShareModal() {
@@ -16962,91 +17145,126 @@
       setSharePngMode('fire');
     }
 
-    function saveCustomGoal() {
-      const editId = document.getElementById('fireGoalEditId')?.value || '';
-      const name = String(document.getElementById('fireGoalName')?.value || '').trim();
-      const targetAmt = Number(document.getElementById('fireGoalTarget')?.value);
-      const targetDate = String(document.getElementById('fireGoalDate')?.value || '').trim();
-      const linkedAccount = String(document.getElementById('fireGoalAccount')?.value || '__all__');
-      const allocRaw = Number(document.getElementById('fireGoalAllocPct')?.value);
-      if (!name || !Number.isFinite(targetAmt) || targetAmt <= 0) {
-        alert('Enter a goal name and a positive target amount.');
-        return;
-      }
-      if (!goalsData || typeof goalsData !== 'object') goalsData = {};
-      if (!Array.isArray(goalsData.custom_goals)) goalsData.custom_goals = [];
-      const rec = {
-        id: editId || `goal_${Date.now()}_${Math.random().toString(36).slice(2, 5)}`,
-        name: name.slice(0, 80),
-        target_amount: targetAmt,
-        target_date: targetDate,
-        linked_account: linkedAccount,
-        alloc_pct: Number.isFinite(allocRaw) ? _clamp(allocRaw, 0, 100) : 100
-      };
-      if (editId) {
-        const idx = goalsData.custom_goals.findIndex(g => g.id === editId);
-        if (idx >= 0) goalsData.custom_goals[idx] = rec;
-        else goalsData.custom_goals.push(rec);
-      } else {
-        goalsData.custom_goals.push(rec);
-      }
-      resetFireGoalForm();
-      _persistGoals();
-      renderCustomGoalsList();
-    }
-
-    function editCustomGoal(goalId) {
+    function toggleCustomGoalInFire(goalId) {
       const g = (goalsData?.custom_goals || []).find(x => x.id === goalId);
       if (!g) return;
-      document.getElementById('fireCustomGoalsSection').open = true;
-      document.getElementById('fireGoalEditId').value = g.id;
-      document.getElementById('fireGoalName').value = g.name;
-      document.getElementById('fireGoalTarget').value = g.target_amount;
-      document.getElementById('fireGoalDate').value = g.target_date || '';
-      document.getElementById('fireGoalAccount').value = g.linked_account || '__all__';
-      document.getElementById('fireGoalAllocPct').value = g.alloc_pct ?? 100;
-      document.getElementById('fireGoalFormTitle').textContent = `Edit Goal: ${g.name}`;
-      document.getElementById('btnFireGoalSave').textContent = 'Save Goal';
-      document.getElementById('btnFireGoalCancel').style.display = '';
+      g.include_in_fire = g.include_in_fire === false ? true : false;
+      _persistGoals();
+      renderGoalsVisuals();
     }
 
     function deleteCustomGoal(goalId) {
       if (!goalsData?.custom_goals) return;
       goalsData.custom_goals = goalsData.custom_goals.filter(g => g.id !== goalId);
       _persistGoals();
-      renderCustomGoalsList();
+      renderGoalsVisuals();
     }
 
-    function resetFireGoalForm() {
-      const set = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
-      set('fireGoalEditId', '');
-      set('fireGoalName', '');
-      set('fireGoalTarget', '');
-      set('fireGoalDate', '');
-      set('fireGoalAccount', '__all__');
-      set('fireGoalAllocPct', '100');
-      const t = document.getElementById('fireGoalFormTitle');
-      if (t) t.textContent = 'Add Custom Goal';
-      const b = document.getElementById('btnFireGoalSave');
-      if (b) b.textContent = '+ Add Goal';
-      const c = document.getElementById('btnFireGoalCancel');
-      if (c) c.style.display = 'none';
+    function renderFireSmartPrefills() {
+      const el = document.getElementById('fireSmartPrefills');
+      if (!el) return;
+      const nwInfo = getCurrentPortfolioNetWorth(true);
+      const t12 = getTrailing12mAvgCashflow(DATA?.accounts || []);
+      const hist = getHistoricalRealNavCagr(DATA?.accounts || [], Number.isFinite(settingsInflation) ? settingsInflation : 0);
+      const taxVals = Object.values(taxData || {}).map(Number).filter(v => Number.isFinite(v) && v > 0);
+      const taxAvg = taxVals.length ? taxVals.reduce((s, v) => s + v, 0) / taxVals.length : 0;
+      const chips = [
+        `<span class="fire-prefill-chip">NW: ${fmtCompact(nwInfo.netWorth)}</span>`
+      ];
+      if (nwInfo.cashPV > 0) chips.push(`<span class="fire-prefill-chip is-cash">Cash Reserve: ${fmtCompact(nwInfo.cashPV)}</span>`);
+      if (t12.months > 0) chips.push(`<button type="button" class="fire-prefill-chip is-btn" onclick="applyTrailing12mContribution()" title="Click to apply as Monthly Contribution">12M Avg CF: ${fmtCompact(t12.avgMonthly)}/mo</button>`);
+      if (!hist.lowHistory && hist.realCagrPct !== null) chips.push(`<button type="button" class="fire-prefill-chip is-btn" onclick="applyHistoricalCagrSource()" title="Click to use Historical Real NAV CAGR">Hist Real CAGR: ${hist.realCagrPct.toFixed(1)}%</button>`);
+      if (taxAvg > 0) chips.push(`<span class="fire-prefill-chip is-muted" title="Average annual income tax recorded in Taxes tab">Avg Tax: ${fmtCompact(taxAvg)}/yr</span>`);
+      el.innerHTML = chips.join('');
     }
 
-    function renderCustomGoalsList() {
-      const listEl = document.getElementById('fireCustomGoalsList');
-      const cntEl = document.getElementById('fireCustomGoalsCount');
-      const list = Array.isArray(goalsData?.custom_goals) ? goalsData.custom_goals : [];
-      if (cntEl) cntEl.textContent = `(${list.length})`;
-      if (!listEl) return;
-      if (!list.length) {
-        listEl.innerHTML = `<div style="font-size:12px;color:var(--muted);padding:6px 0;">No custom goals yet — optionally track a sabbatical, down payment, or education fund below.</div>`;
-        return;
-      }
-      const includeCash = goalsData?.fire?.include_cash !== false;
-      const nwInfo = getCurrentPortfolioNetWorth(includeCash);
+    function renderFireBuildingBlocksGrid(snap) {
+      const grid = document.getElementById('fireBlocksGrid');
+      if (!grid) return;
+      const mods = _normalizeModules(goalsData?.modules);
+      const cashBalance = getCurrentPortfolioNetWorth(true).cashPV;
+      const coreMonthly = Number(goalsData?.fire?.monthly_expenses) || 0;
+      const nwInfo = getCurrentPortfolioNetWorth(goalsData?.fire?.include_cash !== false);
       const retInfo = resolveFireRealReturn(goalsData?.fire || {});
-      listEl.innerHTML = list.map(g => {
+      const emTarget = coreMonthly * (mods.emergency.target_months || 0);
+      const emFunded = Math.min(emTarget, cashBalance);
+      const emGap = Math.max(0, emTarget - emFunded);
+      const emPct = emTarget > 0 ? Math.min(100, (emFunded / emTarget) * 100) : (cashBalance > 0 ? 100 : 0);
+
+      // Housing summary
+      let hTitle = 'Sorted (Owned)', hImpact = fmt(0), hMeta = 'No rent or EMI added.';
+      if (mods.housing.mode === 'renting') {
+        hTitle = 'Renting';
+        hImpact = `+${fmtCompact(mods.housing.monthly_rent)}/mo`;
+        hMeta = `Ongoing rent added to your annual corpus.`;
+      } else if (mods.housing.mode === 'emi') {
+        const lump = mods.housing.emi_monthly * 12 * mods.housing.emi_years_left;
+        hTitle = 'Ongoing EMI';
+        hImpact = `+${fmtCompact(lump)} lump`;
+        hMeta = `${fmtCompact(mods.housing.emi_monthly)}/mo × ${mods.housing.emi_years_left} yrs remaining (capitalized).`;
+      } else if (mods.housing.mode === 'buying') {
+        hTitle = 'Buying a Home';
+        hImpact = `+${fmtCompact(mods.housing.buy_amount)} lump${mods.housing.buy_ongoing_monthly > 0 ? ` · +${fmtCompact(mods.housing.buy_ongoing_monthly)}/mo` : ''}`;
+        hMeta = `${mods.housing.buy_target_year ? `Target ${mods.housing.buy_target_year} · ` : ''}Down payment / outright buy reserve.`;
+      }
+      if (mods.housing.note) hMeta += ` · ${escHtml(mods.housing.note)}`;
+
+      // Kids summary
+      const kLump = mods.kids.birth_lump_sum + mods.kids.college_lump_sum;
+      const kMeta = mods.kids.count === 0 && kLump === 0 && mods.kids.monthly_expense === 0
+        ? 'No kids expenses planned yet.'
+        : `${mods.kids.count} kid${mods.kids.count === 1 ? '' : 's'} · Birth ${fmtCompact(mods.kids.birth_lump_sum)} · College ${fmtCompact(mods.kids.college_lump_sum)}${mods.kids.college_target_year ? ` (${mods.kids.college_target_year})` : ''}${mods.kids.note ? ` · ${escHtml(mods.kids.note)}` : ''}`;
+      const kImpact = (mods.kids.monthly_expense > 0 ? `+${fmtCompact(mods.kids.monthly_expense)}/mo` : '') +
+        (kLump > 0 ? `${mods.kids.monthly_expense > 0 ? ' · ' : ''}+${fmtCompact(kLump)} lump` : '') || fmt(0);
+
+      // Insurance summary
+      const iImpact = (mods.insurance.annual_premium > 0 ? `+${fmtCompact(mods.insurance.annual_premium)}/yr` : '') +
+        (mods.insurance.medical_buffer > 0 ? `${mods.insurance.annual_premium > 0 ? ' · ' : ''}+${fmtCompact(mods.insurance.medical_buffer)} lump` : '') || fmt(0);
+      const iMeta = `Health & term premiums (ongoing) + medical buffer reserve.${mods.insurance.note ? ` · ${escHtml(mods.insurance.note)}` : ''}`;
+
+      // Emergency summary
+      const eImpact = emTarget === 0 ? 'Off' : (emGap <= 0 ? 'Funded ✓' : `+${fmtCompact(emGap)} gap`);
+      const eMeta = emTarget === 0
+        ? 'Pick 3, 6, 9, or 12 months of core expenses.'
+        : `Already funded: <strong>${fmtCompact(emFunded)} / ${fmtCompact(emTarget)}</strong> (${mods.emergency.target_months} mo · auto-credited from Cash Reserve).`;
+
+      // Travel summary
+      const tImpact = mods.travel.annual_budget > 0 ? `+${fmtCompact(mods.travel.annual_budget)}/yr` : fmt(0);
+      const tMeta = mods.travel.annual_budget > 0
+        ? `Ongoing annual travel &amp; fun budget.${mods.travel.note ? ` · ${escHtml(mods.travel.note)}` : ''}`
+        : 'Optional yearly travel, hobbies & experiences.';
+
+      const cards = [
+        `<div class="fire-block-card">
+          <div class="fire-block-head"><div class="fire-block-title">🏠 Housing · ${escHtml(hTitle)}</div><span class="fire-block-impact">${hImpact}</span></div>
+          <div class="fire-block-meta">${hMeta}</div>
+          <div class="fire-block-foot"><span style="font-size:10px;color:var(--muted);">Life Module</span><button type="button" class="entry-mini-btn" onclick="openFireModuleModal('housing')">Edit</button></div>
+        </div>`,
+        `<div class="fire-block-card">
+          <div class="fire-block-head"><div class="fire-block-title">👶 Kids &amp; Education</div><span class="fire-block-impact">${kImpact}</span></div>
+          <div class="fire-block-meta">${kMeta}</div>
+          <div class="fire-block-foot"><span style="font-size:10px;color:var(--muted);">Life Module</span><button type="button" class="entry-mini-btn" onclick="openFireModuleModal('kids')">Edit</button></div>
+        </div>`,
+        `<div class="fire-block-card">
+          <div class="fire-block-head"><div class="fire-block-title">🏥 Insurance &amp; Health</div><span class="fire-block-impact">${iImpact}</span></div>
+          <div class="fire-block-meta">${iMeta}</div>
+          <div class="fire-block-foot"><span style="font-size:10px;color:var(--muted);">Life Module</span><button type="button" class="entry-mini-btn" onclick="openFireModuleModal('insurance')">Edit</button></div>
+        </div>`,
+        `<div class="fire-block-card">
+          <div class="fire-block-head"><div class="fire-block-title">🛡️ Emergency Fund</div><span class="fire-block-impact" style="color:${emGap <= 0 && emTarget > 0 ? '#34d399' : '#5eead4'};">${eImpact}</span></div>
+          <div class="fire-block-meta">${eMeta}</div>
+          ${emTarget > 0 ? `<div class="fire-goal-bar" style="margin:3px 0;"><div class="fire-goal-bar-fill" style="width:${emPct.toFixed(1)}%"></div></div>` : ''}
+          <div class="fire-block-foot"><span style="font-size:10px;color:var(--muted);">Auto-credits Cash</span><button type="button" class="entry-mini-btn" onclick="openFireModuleModal('emergency')">Edit</button></div>
+        </div>`,
+        `<div class="fire-block-card">
+          <div class="fire-block-head"><div class="fire-block-title">✈️ Travel &amp; Fun Fund</div><span class="fire-block-impact">${tImpact}</span></div>
+          <div class="fire-block-meta">${tMeta}</div>
+          <div class="fire-block-foot"><span style="font-size:10px;color:var(--muted);">Life Module</span><button type="button" class="entry-mini-btn" onclick="openFireModuleModal('travel')">Edit</button></div>
+        </div>`
+      ];
+
+      // Custom Goals live RIGHT inside the same cohesive grid!
+      (goalsData?.custom_goals || []).forEach(g => {
         const gm = computeCustomGoalMetrics(g, {
           accounts: DATA?.accounts || [],
           currentNetWorth: nwInfo.netWorth,
@@ -17054,32 +17272,442 @@
           referenceDate: nwInfo.latestDate
         });
         const barW = Math.min(100, gm.fundedPct);
-        const sipTxt = gm.gap <= 0
-          ? `<span style="color:#34d399;font-weight:700;">Funded!</span>`
-          : (gm.isPast
-            ? `<span style="color:#fbbf24;">Past target date</span>`
-            : (gm.requiredMonthlySip === null
-              ? `<span style="color:var(--muted);">Set target date for SIP</span>`
-              : `Req. SIP: <strong>${fmt(gm.requiredMonthlySip)}/mo</strong>`));
+        const sipTxt = gm.gap <= 0 ? `<span style="color:#34d399;font-weight:700;">Funded!</span>`
+          : (gm.isPast ? `<span style="color:#fbbf24;">Past due</span>`
+            : (gm.requiredMonthlySip === null ? `Gap ${fmtCompact(gm.gap)}` : `SIP ${fmtCompact(gm.requiredMonthlySip)}/mo`));
         const scopeTxt = gm.linkedAccount === '__all__' ? 'All Accounts' : gm.linkedAccount;
-        return `<div class="fire-goal-row">
-          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
-            <div>
-              <strong style="font-size:13px;">${escHtml(gm.name)}</strong>
-              <span style="font-size:11px;color:var(--muted);margin-left:6px;">${escHtml(scopeTxt)}${gm.allocPct < 100 ? ` · ${gm.allocPct}%` : ''}${gm.targetDate ? ` · Due ${escHtml(gm.targetDate)}` : ''}</span>
-            </div>
-            <div style="display:flex;gap:6px;">
-              <button type="button" class="entry-mini-btn" data-gid="${escHtml(gm.id)}" onclick="editCustomGoal(this.dataset.gid)">Edit</button>
+        cards.push(`<div class="fire-block-card">
+          <div class="fire-block-head"><div class="fire-block-title">🎯 ${escHtml(gm.name)}</div><span class="fire-block-impact" style="color:${gm.includeInFire ? '#a5b4fc' : 'var(--muted)'};">${gm.includeInFire ? `+${fmtCompact(gm.targetAmount)}` : 'Excluded'}</span></div>
+          <div class="fire-block-meta">${escHtml(scopeTxt)}${gm.allocPct < 100 ? ` · ${gm.allocPct}%` : ''}${gm.targetDate ? ` · Due ${escHtml(gm.targetDate)}` : ''} · <strong>${gm.fundedPct.toFixed(0)}%</strong> (${sipTxt})</div>
+          <div class="fire-goal-bar" style="margin:3px 0;"><div class="fire-goal-bar-fill" style="width:${barW.toFixed(1)}%"></div></div>
+          <div class="fire-block-foot">
+            <button type="button" class="fire-inc-toggle ${gm.includeInFire ? 'is-on' : ''}" data-gid="${escHtml(gm.id)}" onclick="toggleCustomGoalInFire(this.dataset.gid)">${gm.includeInFire ? '✓ In FIRE' : '+ Include'}</button>
+            <div style="display:flex;gap:5px;">
+              <button type="button" class="entry-mini-btn" data-gid="${escHtml(gm.id)}" onclick="openFireModuleModal('custom_goal', this.dataset.gid)">Edit</button>
               <button type="button" class="entry-mini-btn" style="color:var(--red);" data-gid="${escHtml(gm.id)}" onclick="deleteCustomGoal(this.dataset.gid)">Delete</button>
             </div>
           </div>
-          <div class="fire-goal-bar"><div class="fire-goal-bar-fill" style="width:${barW.toFixed(1)}%"></div></div>
-          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:11.5px;color:var(--muted);font-variant-numeric:tabular-nums;">
-            <span><strong style="color:var(--text);">${fmt(gm.allocated)}</strong> / ${fmt(gm.targetAmount)} (${gm.fundedPct.toFixed(1)}%) · Gap ${fmt(gm.gap)}</span>
-            <span>${sipTxt}</span>
+        </div>`);
+      });
+
+      cards.push(`<button type="button" class="fire-block-card is-add" onclick="openFireModuleModal('custom_goal')">
+        <div style="font-size:20px;line-height:1;">＋</div>
+        <div style="font-size:12.5px;font-weight:700;">Add Custom Goal</div>
+        <div style="font-size:10.5px;color:var(--muted);">Sabbatical, Car, Wedding, Parents Care…</div>
+      </button>`);
+
+      grid.innerHTML = cards.join('');
+    }
+
+    function openFireModuleModal(kind, goalId = '') {
+      _fireModKind = kind;
+      _fireModGoalId = goalId || '';
+      const mods = _normalizeModules(goalsData?.modules);
+      const sym = getCurrencySymbol();
+      const titleEl = document.getElementById('fireModTitle');
+      const bodyEl = document.getElementById('fireModBody');
+      if (!bodyEl || !titleEl) return;
+
+      const field = (id, lbl, val, type = 'number', placeholder = '', extra = '') =>
+        `<div class="fire-field"><label for="${id}">${lbl}</label><input id="${id}" type="${type}" class="form-input" value="${escHtml(val ?? '')}" placeholder="${escHtml(placeholder)}" ${extra}></div>`;
+
+      if (kind === 'housing') {
+        titleEl.textContent = '🏠 Housing';
+        const h = mods.housing;
+        bodyEl.innerHTML = `
+          <div class="fire-field"><label for="modHousingMode">Housing Situation</label>
+            <select id="modHousingMode" class="form-input" onchange="_syncHousingModFields()">
+              <option value="owned" ${h.mode === 'owned' ? 'selected' : ''}>Sorted (Owned — no rent/EMI)</option>
+              <option value="renting" ${h.mode === 'renting' ? 'selected' : ''}>Renting (ongoing monthly rent)</option>
+              <option value="emi" ${h.mode === 'emi' ? 'selected' : ''}>Ongoing EMI (capitalized payoff reserve)</option>
+              <option value="buying" ${h.mode === 'buying' ? 'selected' : ''}>Buying a Home (lump sum + optional upkeep)</option>
+            </select>
           </div>
-        </div>`;
-      }).join('');
+          <div id="modHousingRent">${field('modRentMonthly', `Monthly Rent (${sym})`, h.monthly_rent || '', 'number', 'e.g. 15000', 'min="0" step="500"')}</div>
+          <div id="modHousingEmi" class="fire-grid-2">
+            ${field('modEmiMonthly', `Monthly EMI (${sym})`, h.emi_monthly || '', 'number', 'e.g. 30000', 'min="0" step="500"')}
+            ${field('modEmiYears', 'Years Remaining', h.emi_years_left || '', 'number', 'e.g. 10', 'min="0" max="50" step="0.5"')}
+          </div>
+          <div id="modHousingBuy">
+            <div class="fire-grid-2">
+              ${field('modBuyAmt', `Buy / Down Payment (${sym})`, h.buy_amount || '', 'number', 'e.g. 2500000', 'min="0" step="10000"')}
+              ${field('modBuyYear', 'Target Year (optional)', h.buy_target_year || '', 'number', 'e.g. 2029', 'min="2025" max="2100"')}
+            </div>
+            ${field('modBuyOngoing', `Ongoing Upkeep / mo (${sym})`, h.buy_ongoing_monthly || '', 'number', '0', 'min="0" step="500"')}
+          </div>
+          ${field('modNote', 'Note (optional)', h.note || '', 'text', 'e.g. Staying near family', 'maxlength="120"')}`;
+        _syncHousingModFields();
+      } else if (kind === 'kids') {
+        titleEl.textContent = '👶 Kids & Education';
+        const k = mods.kids;
+        bodyEl.innerHTML = `
+          <div class="fire-grid-2">
+            ${field('modKidsCount', 'Number of Kids (0–4)', k.count, 'number', '0', 'min="0" max="4" step="1"')}
+            ${field('modKidsMonthly', `Ongoing Monthly Expense (${sym})`, k.monthly_expense || '', 'number', 'e.g. 15000', 'min="0" step="500"')}
+          </div>
+          <div class="fire-grid-2">
+            ${field('modKidsBirth', `Upfront / Birth Lump Sum (${sym})`, k.birth_lump_sum || '', 'number', 'e.g. 200000', 'min="0" step="10000"')}
+            ${field('modKidsCollege', `College Lump Sum (${sym})`, k.college_lump_sum || '', 'number', 'e.g. 2000000', 'min="0" step="50000"')}
+          </div>
+          ${field('modKidsCollegeYr', 'College Target Year (optional)', k.college_target_year || '', 'number', 'e.g. 2042', 'min="2025" max="2100"')}
+          ${field('modNote', 'Note (optional)', k.note || '', 'text', 'In today\'s purchasing power', 'maxlength="120"')}`;
+      } else if (kind === 'insurance') {
+        titleEl.textContent = '🏥 Insurance & Healthcare';
+        const ins = mods.insurance;
+        bodyEl.innerHTML = `
+          ${field('modInsAnnual', `Annual Health + Term Premium (${sym}/yr)`, ins.annual_premium || '', 'number', 'e.g. 25000', 'min="0" step="1000"')}
+          ${field('modInsBuffer', `One-Time Medical Buffer (${sym})`, ins.medical_buffer || '', 'number', 'e.g. 200000', 'min="0" step="10000"')}
+          ${field('modNote', 'Note (optional)', ins.note || '', 'text', 'e.g. Family floater + term cover', 'maxlength="120"')}`;
+      } else if (kind === 'emergency') {
+        titleEl.textContent = '🛡️ Emergency Fund';
+        const cashBal = getCurrentPortfolioNetWorth(true).cashPV;
+        const core = Number(goalsData?.fire?.monthly_expenses) || 0;
+        const em = mods.emergency.target_months;
+        bodyEl.innerHTML = `
+          <div style="font-size:12px;color:var(--muted);margin-bottom:10px;">Your portfolio&apos;s real Cash Reserve (<strong style="color:var(--accent2);">${fmt(cashBal)}</strong>) is automatically credited. Only any unfunded gap adds to your FIRE lump sums.</div>
+          <div class="fire-field"><label>Target Months of Core Expenses (${fmt(core)}/mo)</label>
+            <select id="modEmMonths" class="form-input">
+              ${[0, 3, 6, 9, 12].map(v => `<option value="${v}" ${em === v ? 'selected' : ''}>${v === 0 ? 'Off (0 months)' : `${v} months (${fmtCompact(core * v)})`}</option>`).join('')}
+            </select>
+          </div>`;
+      } else if (kind === 'travel') {
+        titleEl.textContent = '✈️ Travel & Fun Fund';
+        bodyEl.innerHTML = `
+          ${field('modTravelAnnual', `Annual Travel & Fun Budget (${sym}/yr)`, mods.travel.annual_budget || '', 'number', 'e.g. 100000', 'min="0" step="5000"')}
+          ${field('modNote', 'Note (optional)', mods.travel.note || '', 'text', 'e.g. 1 domestic + 1 international trip/yr', 'maxlength="120"')}`;
+      } else if (kind === 'custom_goal') {
+        const existing = goalId ? (goalsData?.custom_goals || []).find(g => g.id === goalId) : null;
+        titleEl.textContent = existing ? `Edit Goal: ${existing.name}` : 'Add Custom Goal';
+        const accs = (DATA?.accounts || []).map(a => `<option value="${escHtml(a.name)}" ${(existing?.linked_account === a.name) ? 'selected' : ''}>${escHtml(a.name)}</option>`).join('');
+        bodyEl.innerHTML = `
+          ${field('modGoalName', 'Goal Name', existing?.name || '', 'text', 'e.g. Sabbatical, Car, Wedding', 'maxlength="80"')}
+          <div class="fire-grid-2">
+            ${field('modGoalTarget', `Target Amount (${sym})`, existing?.target_amount || '', 'number', 'e.g. 1000000', 'min="0" step="1000"')}
+            ${field('modGoalDate', 'Target Date (optional)', existing?.target_date || '', 'date')}
+          </div>
+          <div class="fire-grid-2">
+            <div class="fire-field"><label for="modGoalAccount">Linked Account</label>
+              <select id="modGoalAccount" class="form-input"><option value="__all__" ${(!existing || existing.linked_account === '__all__') ? 'selected' : ''}>All Accounts (Net Worth)</option>${accs}</select>
+            </div>
+            ${field('modGoalAlloc', '% Share (0–100)', existing ? (existing.alloc_pct ?? 100) : 100, 'number', '100', 'min="0" max="100" step="5"')}
+          </div>
+          <label style="display:flex;align-items:center;gap:8px;font-size:12px;cursor:pointer;margin-top:4px;">
+            <input type="checkbox" id="modGoalIncludeFire" ${(!existing || existing.include_in_fire !== false) ? 'checked' : ''}>
+            Include this goal&apos;s target amount inside my Total FIRE Number
+          </label>`;
+      }
+      document.getElementById('fireModuleModal')?.classList.add('open');
+    }
+
+    function _syncHousingModFields() {
+      const m = document.getElementById('modHousingMode')?.value || 'owned';
+      const sh = (id, on) => { const el = document.getElementById(id); if (el) el.style.display = on ? '' : 'none'; };
+      sh('modHousingRent', m === 'renting');
+      sh('modHousingEmi', m === 'emi');
+      sh('modHousingBuy', m === 'buying');
+    }
+
+    function saveFireModuleModal() {
+      _ensureFireDraftObject();
+      const mods = _normalizeModules(goalsData.modules);
+      const val = id => document.getElementById(id)?.value;
+      const num = id => Math.max(0, parseFloat(val(id)) || 0);
+      const yr = id => { const n = parseInt(val(id), 10); return Number.isFinite(n) && n >= 2000 ? n : null; };
+      if (_fireModKind === 'housing') {
+        mods.housing = {
+          mode: val('modHousingMode') || 'owned',
+          monthly_rent: num('modRentMonthly'),
+          emi_monthly: num('modEmiMonthly'),
+          emi_years_left: _clamp(num('modEmiYears'), 0, 50),
+          buy_amount: num('modBuyAmt'),
+          buy_target_year: yr('modBuyYear'),
+          buy_ongoing_monthly: num('modBuyOngoing'),
+          note: String(val('modNote') || '').trim().slice(0, 120)
+        };
+        goalsData.modules = mods;
+      } else if (_fireModKind === 'kids') {
+        mods.kids = {
+          count: Math.round(_clamp(num('modKidsCount'), 0, 4)),
+          monthly_expense: num('modKidsMonthly'),
+          birth_lump_sum: num('modKidsBirth'),
+          college_lump_sum: num('modKidsCollege'),
+          college_target_year: yr('modKidsCollegeYr'),
+          note: String(val('modNote') || '').trim().slice(0, 120)
+        };
+        goalsData.modules = mods;
+      } else if (_fireModKind === 'insurance') {
+        mods.insurance = {
+          annual_premium: num('modInsAnnual'),
+          medical_buffer: num('modInsBuffer'),
+          note: String(val('modNote') || '').trim().slice(0, 120)
+        };
+        goalsData.modules = mods;
+      } else if (_fireModKind === 'emergency') {
+        mods.emergency = { target_months: Math.round(_clamp(num('modEmMonths'), 0, 24)) };
+        goalsData.modules = mods;
+      } else if (_fireModKind === 'travel') {
+        mods.travel = { annual_budget: num('modTravelAnnual'), note: String(val('modNote') || '').trim().slice(0, 120) };
+        goalsData.modules = mods;
+      } else if (_fireModKind === 'custom_goal') {
+        const name = String(val('modGoalName') || '').trim();
+        const targetAmt = num('modGoalTarget');
+        if (!name || targetAmt <= 0) { alert('Enter a goal name and a positive target amount.'); return; }
+        if (!Array.isArray(goalsData.custom_goals)) goalsData.custom_goals = [];
+        const rec = {
+          id: _fireModGoalId || `goal_${Date.now()}_${Math.random().toString(36).slice(2, 5)}`,
+          name: name.slice(0, 80),
+          target_amount: targetAmt,
+          target_date: String(val('modGoalDate') || '').slice(0, 10),
+          linked_account: String(val('modGoalAccount') || '__all__'),
+          alloc_pct: _clamp(parseFloat(val('modGoalAlloc')) || 0, 0, 100),
+          include_in_fire: Boolean(document.getElementById('modGoalIncludeFire')?.checked ?? true)
+        };
+        if (_fireModGoalId) {
+          const idx = goalsData.custom_goals.findIndex(g => g.id === _fireModGoalId);
+          if (idx >= 0) goalsData.custom_goals[idx] = rec; else goalsData.custom_goals.push(rec);
+        } else goalsData.custom_goals.push(rec);
+      }
+      closeModal('fireModuleModal');
+      _persistGoals();
+      renderGoalsVisuals();
+    }
+
+    // ── INTERACTIVE 7-STEP FIRE POPUP WIZARD ──
+    function openFireWizard(step = 1) {
+      const fCur = goalsData?.fire || {};
+      _wizDraft = {
+        fire: {
+          preset: (fCur.preset === 'lean' || fCur.preset === 'fat') ? fCur.preset : 'regular',
+          monthly_expenses: Number(fCur.monthly_expenses) > 0 ? Number(fCur.monthly_expenses) : 50000,
+          swr_pct: Number(fCur.swr_pct) > 0 ? Number(fCur.swr_pct) : _defaultSwrForCurrency(),
+          monthly_contribution: Number(fCur.monthly_contribution) >= 0 && fCur.monthly_contribution !== undefined ? Number(fCur.monthly_contribution) : Math.max(0, Math.round(getTrailing12mAvgCashflow(DATA?.accounts || []).avgMonthly)),
+          include_cash: fCur.include_cash !== false,
+          current_age: fCur.current_age ?? 32,
+          retire_age: fCur.retire_age ?? 50,
+          return_source: fCur.return_source || 'safe',
+          custom_nominal_return_pct: fCur.custom_nominal_return_pct ?? 10
+        },
+        modules: goalsData?.modules ? _normalizeModules(goalsData.modules) : { ..._emptyFireModules(), emergency: { target_months: 6 } },
+        custom_goals: JSON.parse(JSON.stringify(goalsData?.custom_goals || []))
+      };
+      _wizStep = _clamp(step, 1, 7);
+      renderFireWizard();
+      document.getElementById('fireWizardModal')?.classList.add('open');
+    }
+
+    function _computeWizMetrics() {
+      const nwInfo = getCurrentPortfolioNetWorth(_wizDraft.fire.include_cash !== false);
+      const cashBalance = getCurrentPortfolioNetWorth(true).cashPV;
+      const retInfo = resolveFireRealReturn(_wizDraft.fire);
+      return computeFireMetrics({
+        fireConfig: _wizDraft.fire,
+        modules: _wizDraft.modules,
+        customGoals: _wizDraft.custom_goals,
+        currentNetWorth: nwInfo.netWorth,
+        cashReserveBalance: cashBalance,
+        realReturnPct: retInfo.realPct,
+        referenceDate: nwInfo.latestDate
+      });
+    }
+
+    function _updateWizLiveBar() {
+      const bar = document.getElementById('fireWizLiveBar');
+      if (!bar || !_wizDraft) return;
+      const m = _computeWizMetrics();
+      bar.innerHTML = `
+        <div><div style="font-size:10px;text-transform:uppercase;color:var(--muted);font-weight:700;">Live Total FIRE Target</div><div style="font-size:20px;font-weight:800;color:#e0e7ff;">${fmt(m.targetFi)}</div></div>
+        <div style="font-size:11.5px;color:#cbd5e1;text-align:right;">Ongoing <strong>${fmtCompact(m.ongoingCorpus)}</strong> + Lump Sums <strong>${fmtCompact(m.lumpSumTotal)}</strong><br><span style="color:#5eead4;">${m.progressPct.toFixed(1)}% funded · ${m.simBase.label}</span></div>`;
+    }
+
+    function wizSetStep(n) { _wizStep = _clamp(n, 1, 7); renderFireWizard(); }
+
+    function wizUpdate(path, val) {
+      if (!_wizDraft) return;
+      const parts = path.split('.');
+      let obj = _wizDraft;
+      for (let i = 0; i < parts.length - 1; i++) obj = obj[parts[i]];
+      obj[parts[parts.length - 1]] = val;
+      _updateWizLiveBar();
+    }
+
+    function wizAddCustomGoal() {
+      const nm = String(document.getElementById('wizGoalName')?.value || '').trim();
+      const amt = Math.max(0, parseFloat(document.getElementById('wizGoalAmt')?.value) || 0);
+      const dt = String(document.getElementById('wizGoalDate')?.value || '').slice(0, 10);
+      if (!nm || amt <= 0) return;
+      _wizDraft.custom_goals.push({
+        id: `goal_${Date.now()}_${Math.random().toString(36).slice(2, 5)}`,
+        name: nm.slice(0, 80), target_amount: amt, target_date: dt, linked_account: '__all__', alloc_pct: 100, include_in_fire: true
+      });
+      renderFireWizard();
+    }
+
+    function wizRemoveCustomGoal(gid) {
+      _wizDraft.custom_goals = _wizDraft.custom_goals.filter(g => g.id !== gid);
+      renderFireWizard();
+    }
+
+    function wizToggleCustomGoal(gid) {
+      const g = _wizDraft.custom_goals.find(x => x.id === gid);
+      if (g) g.include_in_fire = g.include_in_fire === false ? true : false;
+      renderFireWizard();
+    }
+
+    function wizSavePlan() {
+      if (!_wizDraft) return;
+      goalsData = {
+        ...goalsData,
+        fire: JSON.parse(JSON.stringify(_wizDraft.fire)),
+        modules: _normalizeModules(_wizDraft.modules),
+        custom_goals: JSON.parse(JSON.stringify(_wizDraft.custom_goals || []))
+      };
+      const nwInfo = getCurrentPortfolioNetWorth(goalsData.fire.include_cash !== false);
+      const cashBalance = getCurrentPortfolioNetWorth(true).cashPV;
+      const retInfo = resolveFireRealReturn(goalsData.fire);
+      const m = computeFireMetrics({
+        fireConfig: goalsData.fire, modules: goalsData.modules, customGoals: goalsData.custom_goals,
+        currentNetWorth: nwInfo.netWorth, cashReserveBalance: cashBalance,
+        realReturnPct: retInfo.realPct, referenceDate: nwInfo.latestDate
+      });
+      goalsData.baseline = {
+        date: nwInfo.latestDate,
+        net_worth: Math.round(nwInfo.netWorth * 100) / 100,
+        expected_real_return_pct: Math.round(retInfo.realPct * 100) / 100,
+        monthly_contribution: Math.round(goalsData.fire.monthly_contribution),
+        fi_number: Math.round(m.targetFi),
+        preset: goalsData.fire.preset
+      };
+      _persistGoals();
+      closeModal('fireWizardModal');
+      _populateFireFormFromState();
+      renderGoalsVisuals();
+      const st = document.getElementById('fireSaveStatus');
+      if (st) { st.style.color = '#34d399'; st.textContent = `✓ Wizard plan saved & baseline locked (${fmt(m.targetFi)} target).`; }
+    }
+
+    function renderFireWizard() {
+      if (!_wizDraft) return;
+      const sym = getCurrencySymbol();
+      const prog = document.getElementById('fireWizProgress');
+      const body = document.getElementById('fireWizBody');
+      const foot = document.getElementById('fireWizFoot');
+      const title = document.getElementById('fireWizardTitle');
+      const labels = ['Core Living', 'Housing', 'Kids & Education', 'Insurance & Travel', 'Emergency Fund', 'Goals & Savings', 'Plan Summary'];
+      if (title) title.textContent = `✨ Build My FIRE Plan — Step ${_wizStep}/7: ${labels[_wizStep - 1]}`;
+      if (prog) prog.innerHTML = [1, 2, 3, 4, 5, 6, 7].map(n => `<div class="fire-wiz-dot ${n === _wizStep ? 'active' : (n < _wizStep ? 'done' : '')}" onclick="wizSetStep(${n})" title="${labels[n - 1]}"></div>`).join('');
+      _updateWizLiveBar();
+
+      const f = _wizDraft.fire, md = _wizDraft.modules;
+      if (_wizStep === 1) {
+        body.innerHTML = `
+          <div style="font-size:12px;color:var(--muted);margin-bottom:10px;">Start with your everyday essentials (food, bills, utilities — housing &amp; travel come next).</div>
+          <div class="fire-preset-grid" style="margin-bottom:12px;">
+            ${['lean', 'regular', 'fat'].map(p => `<button type="button" class="fire-preset-pill ${f.preset === p ? 'active' : ''}" onclick="wizUpdate('fire.preset','${p}');renderFireWizard()"><div class="fire-preset-top"><span class="fire-preset-name">${p === 'lean' ? 'Lean' : (p === 'fat' ? 'Fat' : 'Regular')} FIRE</span><span class="fire-preset-mult">${FIRE_PRESET_MULTS[p]}×</span></div></button>`).join('')}
+          </div>
+          <div class="fire-grid-2">
+            <div class="fire-field"><label>Core Monthly Expenses (${sym})</label><input type="number" class="form-input" value="${f.monthly_expenses}" min="0" step="1000" oninput="wizUpdate('fire.monthly_expenses', Math.max(0, +this.value||0))"></div>
+            <div class="fire-field"><label>SWR % (Default ${_defaultSwrForCurrency().toFixed(1)}%)</label><input type="number" class="form-input" value="${f.swr_pct}" min="2" max="6" step="0.1" oninput="wizUpdate('fire.swr_pct', Math.min(6, Math.max(2, +this.value||${_defaultSwrForCurrency()})))"></div>
+          </div>
+          <div class="fire-grid-2">
+            <div class="fire-field"><label>Current Age</label><input type="number" class="form-input" value="${f.current_age ?? ''}" min="10" max="100" oninput="wizUpdate('fire.current_age', this.value?Math.round(+this.value):null)"></div>
+            <div class="fire-field"><label>Target Retire Age (for Coast FI)</label><input type="number" class="form-input" value="${f.retire_age ?? ''}" min="15" max="100" oninput="wizUpdate('fire.retire_age', this.value?Math.round(+this.value):null)"></div>
+          </div>`;
+      } else if (_wizStep === 2) {
+        const h = md.housing;
+        body.innerHTML = `
+          <div style="font-size:12px;color:var(--muted);margin-bottom:10px;">How is your housing handled? Rent adds to your ongoing corpus; EMI payoff &amp; buying a home add as clear lump sums.</div>
+          <div class="fire-wiz-modes">
+            ${[['owned', 'Sorted (Owned)', 'Paid off — adds 0'], ['renting', 'Renting', 'Monthly rent → ongoing'], ['emi', 'Ongoing EMI', 'Remaining EMI → lump sum'], ['buying', 'Buying a Home', 'Purchase/down payment lump sum']].map(([k, t, d]) =>
+              `<button type="button" class="fire-wiz-mode-btn ${h.mode === k ? 'active' : ''}" onclick="wizUpdate('modules.housing.mode','${k}');renderFireWizard()"><strong>${t}</strong><div style="font-size:10.5px;color:var(--muted);margin-top:2px;">${d}</div></button>`).join('')}
+          </div>
+          ${h.mode === 'renting' ? `<div class="fire-field"><label>Monthly Rent (${sym})</label><input type="number" class="form-input" value="${h.monthly_rent || ''}" min="0" step="500" oninput="wizUpdate('modules.housing.monthly_rent', Math.max(0,+this.value||0))"></div>` : ''}
+          ${h.mode === 'emi' ? `<div class="fire-grid-2"><div class="fire-field"><label>Monthly EMI (${sym})</label><input type="number" class="form-input" value="${h.emi_monthly || ''}" min="0" step="500" oninput="wizUpdate('modules.housing.emi_monthly', Math.max(0,+this.value||0))"></div><div class="fire-field"><label>Years Remaining</label><input type="number" class="form-input" value="${h.emi_years_left || ''}" min="0" max="50" step="0.5" oninput="wizUpdate('modules.housing.emi_years_left', Math.max(0,+this.value||0))"></div></div>` : ''}
+          ${h.mode === 'buying' ? `<div class="fire-grid-2"><div class="fire-field"><label>Purchase / Down Payment (${sym})</label><input type="number" class="form-input" value="${h.buy_amount || ''}" min="0" step="10000" oninput="wizUpdate('modules.housing.buy_amount', Math.max(0,+this.value||0))"></div><div class="fire-field"><label>Target Year (optional)</label><input type="number" class="form-input" value="${h.buy_target_year || ''}" min="2025" max="2100" oninput="wizUpdate('modules.housing.buy_target_year', this.value?Math.round(+this.value):null)"></div></div><div class="fire-field"><label>Ongoing Upkeep / mo (${sym})</label><input type="number" class="form-input" value="${h.buy_ongoing_monthly || ''}" min="0" step="500" oninput="wizUpdate('modules.housing.buy_ongoing_monthly', Math.max(0,+this.value||0))"></div>` : ''}`;
+      } else if (_wizStep === 3) {
+        const k = md.kids;
+        body.innerHTML = `
+          <div style="font-size:12px;color:var(--muted);margin-bottom:10px;">Enter kids&apos; costs in today&apos;s purchasing power (inflation is handled automatically by real returns).</div>
+          <div class="fire-wiz-pills">${[0, 1, 2, 3, 4].map(n => `<button type="button" class="fire-wiz-pill ${k.count === n ? 'active' : ''}" onclick="wizUpdate('modules.kids.count',${n});renderFireWizard()">${n === 0 ? 'None (0)' : `${n} Kid${n > 1 ? 's' : ''}`}</button>`).join('')}</div>
+          <div class="fire-grid-2">
+            <div class="fire-field"><label>Birth / Upfront Lump Sum (${sym})</label><input type="number" class="form-input" value="${k.birth_lump_sum || ''}" min="0" step="10000" oninput="wizUpdate('modules.kids.birth_lump_sum', Math.max(0,+this.value||0))"></div>
+            <div class="fire-field"><label>Monthly Kid Expenses (${sym})</label><input type="number" class="form-input" value="${k.monthly_expense || ''}" min="0" step="500" oninput="wizUpdate('modules.kids.monthly_expense', Math.max(0,+this.value||0))"></div>
+          </div>
+          <div class="fire-grid-2">
+            <div class="fire-field"><label>College / Education Lump Sum (${sym})</label><input type="number" class="form-input" value="${k.college_lump_sum || ''}" min="0" step="50000" oninput="wizUpdate('modules.kids.college_lump_sum', Math.max(0,+this.value||0))"></div>
+            <div class="fire-field"><label>Target Year (optional)</label><input type="number" class="form-input" value="${k.college_target_year || ''}" min="2025" max="2100" oninput="wizUpdate('modules.kids.college_target_year', this.value?Math.round(+this.value):null)"></div>
+          </div>`;
+      } else if (_wizStep === 4) {
+        body.innerHTML = `
+          <div style="font-size:12px;color:var(--muted);margin-bottom:10px;">Protect your downside with health/term cover and keep room for travel &amp; joy.</div>
+          <div class="fire-grid-2">
+            <div class="fire-field"><label>Health + Term Insurance (${sym}/yr)</label><input type="number" class="form-input" value="${md.insurance.annual_premium || ''}" min="0" step="1000" oninput="wizUpdate('modules.insurance.annual_premium', Math.max(0,+this.value||0))"></div>
+            <div class="fire-field"><label>One-Time Medical Buffer (${sym})</label><input type="number" class="form-input" value="${md.insurance.medical_buffer || ''}" min="0" step="10000" oninput="wizUpdate('modules.insurance.medical_buffer', Math.max(0,+this.value||0))"></div>
+          </div>
+          <div class="fire-field"><label>Annual Travel &amp; Fun Budget (${sym}/yr)</label><input type="number" class="form-input" value="${md.travel.annual_budget || ''}" min="0" step="5000" oninput="wizUpdate('modules.travel.annual_budget', Math.max(0,+this.value||0))"></div>`;
+      } else if (_wizStep === 5) {
+        const cashBal = getCurrentPortfolioNetWorth(true).cashPV;
+        const target = f.monthly_expenses * md.emergency.target_months;
+        const funded = Math.min(target, cashBal);
+        const gap = Math.max(0, target - funded);
+        body.innerHTML = `
+          <div style="font-size:12px;color:var(--muted);margin-bottom:10px;">Choose how many months of core living expenses (${fmt(f.monthly_expenses)}/mo) to hold in emergency cash.</div>
+          <div class="fire-wiz-pills">${[3, 6, 9, 12].map(n => `<button type="button" class="fire-wiz-pill ${md.emergency.target_months === n ? 'active' : ''}" onclick="wizUpdate('modules.emergency.target_months',${n});renderFireWizard()">${n} months</button>`).join('')}</div>
+          <div class="fire-coast-note" style="margin-top:8px;">
+            Target: <strong>${fmt(target)}</strong> · Already funded by Cash Reserve: <strong style="color:#34d399;">${fmt(funded)}</strong><br>
+            ${gap <= 0 ? '✓ Fully funded — adds <strong>' + fmt(0) + '</strong> to your FIRE lump sums.' : 'Unfunded gap added to FIRE lump sums: <strong>' + fmt(gap) + '</strong>.'}
+          </div>`;
+      } else if (_wizStep === 6) {
+        const t12 = getTrailing12mAvgCashflow(DATA?.accounts || []);
+        const hist = getHistoricalRealNavCagr(DATA?.accounts || [], Number.isFinite(settingsInflation) ? settingsInflation : 0);
+        body.innerHTML = `
+          <div class="fire-grid-2">
+            <div class="fire-field"><label>Monthly Contribution (${sym}) ${t12.months > 0 ? `<button type="button" class="entry-mini-btn" onclick="wizUpdate('fire.monthly_contribution',${Math.max(0, Math.round(t12.avgMonthly))});renderFireWizard()">Use 12M avg (${fmtCompact(t12.avgMonthly)})</button>` : ''}</label><input type="number" class="form-input" value="${f.monthly_contribution}" min="0" step="1000" oninput="wizUpdate('fire.monthly_contribution', Math.max(0,+this.value||0))"></div>
+            <div class="fire-field"><label>Return Source ${!hist.lowHistory && hist.realCagrPct !== null ? `<button type="button" class="entry-mini-btn" onclick="wizUpdate('fire.return_source','historical');renderFireWizard()">Use Hist ${hist.realCagrPct.toFixed(1)}%</button>` : ''}</label><select class="form-input" onchange="wizUpdate('fire.return_source',this.value);renderFireWizard()"><option value="safe" ${f.return_source === 'safe' ? 'selected' : ''}>Safe Rate (${settingsRFR}% nom.)</option><option value="historical" ${f.return_source === 'historical' ? 'selected' : ''}>Historical Real NAV CAGR</option><option value="custom" ${f.return_source === 'custom' ? 'selected' : ''}>Custom Nominal %</option></select></div>
+          </div>
+          ${f.return_source === 'custom' ? `<div class="fire-field"><label>Custom Nominal Return %</label><input type="number" class="form-input" value="${f.custom_nominal_return_pct}" step="0.25" oninput="wizUpdate('fire.custom_nominal_return_pct', +this.value||0)"></div>` : ''}
+          <div style="font-size:12px;font-weight:700;margin:10px 0 6px;">Custom Goals (Sabbatical, Car, Wedding, Parents…)</div>
+          ${_wizDraft.custom_goals.map(g => `<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 10px;border:1px solid var(--border);border-radius:8px;margin-bottom:5px;font-size:12px;">
+            <span><strong>${escHtml(g.name)}</strong> · ${fmt(g.target_amount)}${g.target_date ? ` (${escHtml(g.target_date)})` : ''}</span>
+            <span style="display:flex;gap:6px;"><button type="button" class="fire-inc-toggle ${g.include_in_fire !== false ? 'is-on' : ''}" data-gid="${escHtml(g.id)}" onclick="wizToggleCustomGoal(this.dataset.gid)">${g.include_in_fire !== false ? '✓ In FIRE' : 'Excluded'}</button><button type="button" class="entry-mini-btn" style="color:var(--red);" data-gid="${escHtml(g.id)}" onclick="wizRemoveCustomGoal(this.dataset.gid)">✕</button></span>
+          </div>`).join('')}
+          <div style="display:grid;grid-template-columns:1.2fr 1fr 0.9fr auto;gap:6px;margin-top:8px;">
+            <input id="wizGoalName" type="text" class="form-input" placeholder="Goal name">
+            <input id="wizGoalAmt" type="number" class="form-input" placeholder="Target (${sym})" min="0" step="10000">
+            <input id="wizGoalDate" type="date" class="form-input">
+            <button type="button" class="btn" onclick="wizAddCustomGoal()">+ Add</button>
+          </div>`;
+      } else {
+        const m = _computeWizMetrics();
+        const b = m.breakdown;
+        body.innerHTML = `
+          <div class="fire-table-wrap">
+            <table class="fire-table">
+              <thead><tr><th>Component</th><th>Type</th><th>Annual / Lump</th><th>Corpus Impact</th></tr></thead>
+              <tbody>
+                <tr><td>Core Living (${m.preset} ${m.presetMult}×)</td><td>Ongoing</td><td>${fmt(m.coreMonthly * m.presetMult * 12)}/yr</td><td>${fmt((m.coreMonthly * m.presetMult * 12) / (m.swr / 100))}</td></tr>
+                ${b.housingMonthly > 0 ? `<tr><td>Housing (Rent/Upkeep)</td><td>Ongoing</td><td>${fmt(b.housingMonthly * m.presetMult * 12)}/yr</td><td>${fmt((b.housingMonthly * m.presetMult * 12) / (m.swr / 100))}</td></tr>` : ''}
+                ${b.kidsMonthly > 0 ? `<tr><td>Kids Monthly</td><td>Ongoing</td><td>${fmt(b.kidsMonthly * m.presetMult * 12)}/yr</td><td>${fmt((b.kidsMonthly * m.presetMult * 12) / (m.swr / 100))}</td></tr>` : ''}
+                ${b.insuranceAnnual > 0 ? `<tr><td>Insurance Premiums</td><td>Ongoing</td><td>${fmt(b.insuranceAnnual * m.presetMult)}/yr</td><td>${fmt((b.insuranceAnnual * m.presetMult) / (m.swr / 100))}</td></tr>` : ''}
+                ${b.travelAnnual > 0 ? `<tr><td>Travel &amp; Fun</td><td>Ongoing</td><td>${fmt(b.travelAnnual * m.presetMult)}/yr</td><td>${fmt((b.travelAnnual * m.presetMult) / (m.swr / 100))}</td></tr>` : ''}
+                ${b.housingLump > 0 ? `<tr><td>Housing (EMI / Buy)</td><td>Lump Sum</td><td>One-time</td><td>${fmt(b.housingLump)}</td></tr>` : ''}
+                ${b.kidsLump > 0 ? `<tr><td>Kids (Birth + College)</td><td>Lump Sum</td><td>One-time</td><td>${fmt(b.kidsLump)}</td></tr>` : ''}
+                ${b.medicalBufferLump > 0 ? `<tr><td>Medical Buffer</td><td>Lump Sum</td><td>One-time</td><td>${fmt(b.medicalBufferLump)}</td></tr>` : ''}
+                <tr><td>Emergency Fund (${md.emergency.target_months} mo)</td><td>Lump Sum</td><td>Funded ${fmtCompact(b.emergencyFunded)}</td><td>${fmt(b.emergencyGap)}</td></tr>
+                ${b.customGoalsIncludedLump > 0 ? `<tr><td>Included Custom Goals</td><td>Lump Sum</td><td>One-time</td><td>${fmt(b.customGoalsIncludedLump)}</td></tr>` : ''}
+                <tr style="background:rgba(99,102,241,0.12);font-weight:800;"><td>Total FIRE Number</td><td colspan="2">Ongoing ${fmtCompact(m.ongoingCorpus)} + Lump ${fmtCompact(m.lumpSumTotal)}</td><td style="color:#a5b4fc;">${fmt(m.targetFi)}</td></tr>
+              </tbody>
+            </table>
+          </div>
+          ${m.coastFi !== null ? `<div class="fire-coast-note" style="margin:10px 0 0;">${formatCoastFiHtml(m)}</div>` : ''}`;
+      }
+
+      if (foot) {
+        foot.innerHTML = `
+          <div>${_wizStep > 1 ? `<button type="button" class="btn" onclick="wizSetStep(${_wizStep - 1})">← Back</button>` : `<button type="button" class="btn" onclick="closeModal('fireWizardModal')">Cancel</button>`}</div>
+          <div style="display:flex;gap:8px;">
+            ${_wizStep < 7 ? `<button type="button" class="entry-mini-btn" onclick="wizSetStep(7)">Skip to Summary</button><button type="button" class="btn btn-accent" onclick="wizSetStep(${_wizStep + 1})">Next →</button>` : `<button type="button" class="btn btn-accent" id="btnWizSavePlan" onclick="wizSavePlan()">Save My FIRE Plan &amp; Lock Baseline</button>`}
+          </div>`;
+      }
     }
 
     function renderFireTrajectoryChart(snap) {
@@ -17099,22 +17727,10 @@
       if (goalsData?.baseline?.date) {
         const bYm = goalsData.baseline.date.slice(0, 7);
         const fromBase = histFull.filter(p => p.month >= bYm);
-        if (fromBase.length >= 2) hist = fromBase;
-        else hist = histFull.slice(-24);
-      } else {
-        hist = histFull.slice(-24);
-      }
+        hist = fromBase.length >= 2 ? fromBase : histFull.slice(-24);
+      } else hist = histFull.slice(-24);
 
-      const simMaxMonths = Math.max(
-        12,
-        Math.min(
-          600,
-          Math.max(
-            m.simBase.months ?? 240,
-            Math.min(360, m.simLow.months ?? 240)
-          ) + 12
-        )
-      );
+      const simMaxMonths = Math.max(12, Math.min(600, Math.max(m.simBase.months ?? 240, Math.min(360, m.simLow.months ?? 240)) + 12));
       const step = simMaxMonths <= 60 ? 1 : (simMaxMonths <= 180 ? 3 : 6);
       const lastHist = hist.length ? hist[hist.length - 1] : { month: m.referenceDate.slice(0, 7), net_worth: m.currentNetWorth };
       const labels = hist.map(p => p.month);
@@ -17122,12 +17738,7 @@
       const baseProj = hist.map((_, i) => i === hist.length - 1 ? Math.round(lastHist.net_worth) : null);
       const lowProj = hist.map((_, i) => i === hist.length - 1 ? Math.round(lastHist.net_worth) : null);
       const highProj = hist.map((_, i) => i === hist.length - 1 ? Math.round(lastHist.net_worth) : null);
-
-      const getPt = (sim, mo) => {
-        if (!sim || !Array.isArray(sim.points) || !sim.points.length) return null;
-        if (mo < sim.points.length) return Math.round(sim.points[mo]);
-        return null;
-      };
+      const getPt = (sim, mo) => (sim && Array.isArray(sim.points) && mo < sim.points.length) ? Math.round(sim.points[mo]) : null;
       for (let mo = step; mo <= simMaxMonths; mo += step) {
         labels.push(_addMonthsIso(lastHist.month, mo));
         actualData.push(null);
@@ -17136,90 +17747,27 @@
         highProj.push(getPt(m.simHigh, mo));
       }
 
-      const datasets = [
-        {
-          label: 'Actual Net Worth',
-          data: actualData,
-          borderColor: '#f8fafc',
-          backgroundColor: 'rgba(99, 102, 241, 0.14)',
-          borderWidth: 2.6,
-          pointRadius: 0,
-          tension: 0.25,
-          fill: true,
-          spanGaps: false
-        },
-        {
-          label: `Base (${m.realReturnPct.toFixed(1)}% real)`,
-          data: baseProj,
-          borderColor: '#14b8a6',
-          borderWidth: 2.4,
-          pointRadius: 0,
-          tension: 0.2,
-          spanGaps: false
-        },
-        {
-          label: `+2% (${(m.realReturnPct + 2).toFixed(1)}%)`,
-          data: highProj,
-          borderColor: '#22c55e',
-          borderWidth: 1.6,
-          borderDash: [5, 5],
-          pointRadius: 0,
-          tension: 0.2,
-          spanGaps: false
-        },
-        {
-          label: `-2% (${(m.realReturnPct - 2).toFixed(1)}%)`,
-          data: lowProj,
-          borderColor: '#f59e0b',
-          borderWidth: 1.6,
-          borderDash: [5, 5],
-          pointRadius: 0,
-          tension: 0.2,
-          spanGaps: false
-        },
-        {
-          label: `Lean FI (${fmtCompact(m.leanFi)})`,
-          data: labels.map(() => Math.round(m.leanFi)),
-          borderColor: 'rgba(56, 189, 248, 0.55)',
-          borderWidth: 1.2,
-          borderDash: [6, 6],
-          pointRadius: 0,
-          fill: false
-        },
-        {
-          label: `Base FI (${fmtCompact(m.baseFi)})`,
-          data: labels.map(() => Math.round(m.baseFi)),
-          borderColor: 'rgba(129, 140, 248, 0.85)',
-          borderWidth: 1.5,
-          borderDash: [8, 5],
-          pointRadius: 0,
-          fill: false
-        },
-        {
-          label: `Fat FI (${fmtCompact(m.fatFi)})`,
-          data: labels.map(() => Math.round(m.fatFi)),
-          borderColor: 'rgba(244, 114, 182, 0.55)',
-          borderWidth: 1.2,
-          borderDash: [6, 6],
-          pointRadius: 0,
-          fill: false
-        }
-      ];
-
       chartInstances.chartFireTrajectory = new Chart(canvas.getContext('2d'), {
         type: 'line',
-        data: { labels, datasets },
+        data: {
+          labels,
+          datasets: [
+            { label: 'Actual Net Worth', data: actualData, borderColor: '#f8fafc', backgroundColor: 'rgba(99, 102, 241, 0.14)', borderWidth: 2.6, pointRadius: 0, tension: 0.25, fill: true, spanGaps: false },
+            { label: `Base (${m.realReturnPct.toFixed(1)}% real)`, data: baseProj, borderColor: '#14b8a6', borderWidth: 2.4, pointRadius: 0, tension: 0.2, spanGaps: false },
+            { label: `+2% (${(m.realReturnPct + 2).toFixed(1)}%)`, data: highProj, borderColor: '#22c55e', borderWidth: 1.6, borderDash: [5, 5], pointRadius: 0, tension: 0.2, spanGaps: false },
+            { label: `-2% (${(m.realReturnPct - 2).toFixed(1)}%)`, data: lowProj, borderColor: '#f59e0b', borderWidth: 1.6, borderDash: [5, 5], pointRadius: 0, tension: 0.2, spanGaps: false },
+            { label: `Lean FI (${fmtCompact(m.leanFi)})`, data: labels.map(() => Math.round(m.leanFi)), borderColor: 'rgba(56, 189, 248, 0.55)', borderWidth: 1.2, borderDash: [6, 6], pointRadius: 0, fill: false },
+            { label: `Base FI (${fmtCompact(m.baseFi)})`, data: labels.map(() => Math.round(m.baseFi)), borderColor: 'rgba(129, 140, 248, 0.85)', borderWidth: 1.5, borderDash: [8, 5], pointRadius: 0, fill: false },
+            { label: `Fat FI (${fmtCompact(m.fatFi)})`, data: labels.map(() => Math.round(m.fatFi)), borderColor: 'rgba(244, 114, 182, 0.55)', borderWidth: 1.2, borderDash: [6, 6], pointRadius: 0, fill: false }
+          ]
+        },
         options: {
           responsive: true,
           maintainAspectRatio: false,
           interaction: { mode: 'index', intersect: false },
           plugins: {
             legend: { labels: { color: '#cbd5e1', boxWidth: 12, font: { size: 11 } } },
-            tooltip: {
-              callbacks: {
-                label: ctx => ctx.parsed.y === null ? null : `${ctx.dataset.label}: ${fmt(ctx.parsed.y)}`
-              }
-            }
+            tooltip: { callbacks: { label: ctx => ctx.parsed.y === null ? null : `${ctx.dataset.label}: ${fmt(ctx.parsed.y)}` } }
           },
           scales: {
             x: { grid: { color: 'rgba(148,163,184,0.08)' }, ticks: { color: '#94a3b8', maxTicksLimit: 10, font: { size: 10.5 } } },
@@ -17234,6 +17782,7 @@
       const t12 = snap.t12 || getTrailing12mAvgCashflow(DATA?.accounts || []);
       const h12 = document.getElementById('fire12mHint');
       if (h12) h12.textContent = t12.months > 0 ? `Trailing ${t12.months}M avg net cashflow: ${fmt(t12.avgMonthly)}/mo` : 'No cashflow history yet.';
+      renderFireSmartPrefills();
 
       const retInfo = snap.retInfo || resolveFireRealReturn(goalsData?.fire || {});
       const rrEl = document.getElementById('fireReturnReadout');
@@ -17249,12 +17798,9 @@
       const coastEl = document.getElementById('fireCoastExplainer');
       if (coastEl) {
         if (snap.configured && snap.metrics.coastFi !== null) {
-          const m = snap.metrics;
           coastEl.style.display = '';
-          coastEl.innerHTML = `<strong>Coast FI</strong> (<em>"Stop saving early; let compounding finish the job"</em>): reach <strong>${fmt(m.coastFi)}</strong> today to coast to ${fmt(m.targetFi)} by age ${goalsData.fire.retire_age} with ${fmt(0)} extra savings. ${m.isCoastReached ? '<span style="color:#34d399;font-weight:700;">✓ Coast FI already reached!</span>' : `Gap to Coast FI: <strong>${fmt(Math.max(0, m.coastFi - m.currentNetWorth))}</strong>.`}`;
-        } else {
-          coastEl.style.display = 'none';
-        }
+          coastEl.innerHTML = formatCoastFiHtml(snap.metrics);
+        } else coastEl.style.display = 'none';
       }
 
       const heroEl = document.getElementById('fireHeroCard');
@@ -17265,51 +17811,44 @@
       if (!snap.configured) {
         if (heroEl) {
           heroEl.innerHTML = `<div style="text-align:center;padding:28px 16px;">
-            <div style="font-size:16px;font-weight:700;margin-bottom:6px;">Set Your Monthly Expenses to Unlock FIRE</div>
-            <div style="font-size:12.5px;color:var(--muted);max-width:440px;margin:0 auto;">Enter what you spend per month on the left (e.g. ${fmt(50000)}), choose a preset, and instantly see your FI target, milestone progress bar, and real-return trajectory.</div>
+            <div style="font-size:16px;font-weight:700;margin-bottom:6px;">Build Your Real FIRE Number</div>
+            <div style="font-size:12.5px;color:var(--muted);max-width:440px;margin:0 auto 14px;">Answer 7 quick questions to combine ongoing living costs, housing, kids, insurance, emergency fund (credited with Cash Reserve!), travel, and custom goals.</div>
+            <button type="button" class="btn btn-accent" onclick="openFireWizard(1)">&#10024; Build My FIRE Plan</button>
           </div>`;
         }
         if (sensEl) sensEl.innerHTML = '';
         if (deltaBox) deltaBox.innerHTML = '';
         if (trackEl) trackEl.innerHTML = `<div class="fire-panel-title" style="margin-bottom:6px;">Actual vs Plan</div><div style="font-size:12px;color:var(--muted);">Save Plan to lock today&apos;s baseline and track actual progress.</div>`;
+        renderFireBuildingBlocksGrid(null);
         renderFireTrajectoryChart(null);
-        renderCustomGoalsList();
         return;
       }
 
       const m = snap.metrics;
       const presetLbl = m.preset === 'lean' ? 'Lean FIRE' : (m.preset === 'fat' ? 'Fat FIRE' : 'Regular FIRE');
-      const statusBadge = snap.tracking
-        ? `<span class="fire-status-badge ${snap.tracking.statusCode}">${escHtml(snap.tracking.statusLabel)}</span>`
-        : '';
-      const coastBadge = m.coastFi !== null
-        ? `<span class="fire-coast-badge">${m.isCoastReached ? '✓ Coast FI Reached' : `Coast FI ${fmtCompact(m.coastFi)}`}</span>`
-        : '';
-
+      const statusBadge = snap.tracking ? `<span class="fire-status-badge ${snap.tracking.statusCode}">${escHtml(snap.tracking.statusLabel)}</span>` : '';
+      const coastBadge = m.coastFi !== null ? `<span class="fire-coast-badge">${m.isCoastReached ? '✓ Coast FI Reached' : `Coast FI ${fmtCompact(m.coastFi)}`}</span>` : '';
       if (heroEl) {
-        const clampedTicks = (() => {
-          const clampPos = p => Math.min(94, Math.max(6, p));
-          return {
-            lean: clampPos(m.leanBarPct),
-            base: clampPos(m.baseBarPct),
-            fat: clampPos(m.fatBarPct)
-          };
-        })();
+        const clampPos = p => Math.min(94, Math.max(6, p));
         heroEl.innerHTML = `
           <div class="fire-hero-top">
             <div>
               <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#a5b4fc;margin-bottom:4px;">${escHtml(presetLbl)} · Progress to FI</div>
               <div class="fire-hero-pct">${Math.min(999, m.progressPct).toFixed(1)}%</div>
-              <div class="fire-hero-sub">${m.currentMultiple.toFixed(1)}× / ${m.targetMultiple.toFixed(1)}× annual expenses · ${m.simBase.label} (${escHtml(m.estDateBase)})</div>
+              <div class="fire-hero-sub">${m.currentMultiple.toFixed(1)}× / ${m.targetMultiple.toFixed(1)}× ongoing annual · ${m.simBase.label} (${escHtml(m.estDateBase)})</div>
             </div>
-            <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
-              ${coastBadge}
-              ${statusBadge}
-            </div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">${coastBadge}${statusBadge}</div>
+          </div>
+          <div class="fire-breakdown-bar">
+            <span>Ongoing Corpus <strong>${fmtCompact(m.ongoingCorpus)}</strong> <span style="color:var(--muted);">(${fmtCompact(m.ongoingAnnual)}/yr ÷ ${m.swr}%)</span></span>
+            <span>+</span>
+            <span>Lump Sums <strong>${fmtCompact(m.lumpSumTotal)}</strong></span>
+            <span>=</span>
+            <strong style="color:#a5b4fc;">${fmt(m.targetFi)}</strong>
           </div>
           <div class="fire-hero-stats">
             <div class="fire-stat-tile"><div class="fire-stat-label">Current Net Worth</div><div class="fire-stat-value">${fmt(m.currentNetWorth)}</div></div>
-            <div class="fire-stat-tile"><div class="fire-stat-label">${escHtml(presetLbl)} Target</div><div class="fire-stat-value" style="color:#a5b4fc;">${fmt(m.targetFi)}</div></div>
+            <div class="fire-stat-tile"><div class="fire-stat-label">Total FIRE Target</div><div class="fire-stat-value" style="color:#a5b4fc;">${fmt(m.targetFi)}</div></div>
             <div class="fire-stat-tile"><div class="fire-stat-label">Gap Remaining</div><div class="fire-stat-value" style="color:${m.gap <= 0 ? '#34d399' : '#f8fafc'};">${m.gap <= 0 ? 'Reached!' : fmt(m.gap)}</div></div>
           </div>
           <div class="fire-milestone-wrap">
@@ -17318,44 +17857,26 @@
               <div class="fire-milestone-tick" style="left:${m.leanBarPct.toFixed(1)}%"></div>
               <div class="fire-milestone-tick" style="left:${m.baseBarPct.toFixed(1)}%"></div>
               <div class="fire-milestone-tick" style="left:${m.fatBarPct.toFixed(1)}%"></div>
-              <span class="fire-milestone-tick-label ${m.preset === 'lean' ? 'is-target' : ''} ${m.leanReached ? 'is-reached' : ''}" style="left:${clampedTicks.lean.toFixed(1)}%">Lean ${fmtCompact(m.leanFi)}</span>
-              <span class="fire-milestone-tick-label ${m.preset === 'regular' ? 'is-target' : ''} ${m.baseReached ? 'is-reached' : ''}" style="left:${clampedTicks.base.toFixed(1)}%">Base ${fmtCompact(m.baseFi)}</span>
-              <span class="fire-milestone-tick-label ${m.preset === 'fat' ? 'is-target' : ''} ${m.fatReached ? 'is-reached' : ''}" style="left:${clampedTicks.fat.toFixed(1)}%">Fat ${fmtCompact(m.fatFi)}</span>
+              <span class="fire-milestone-tick-label ${m.preset === 'lean' ? 'is-target' : ''} ${m.leanReached ? 'is-reached' : ''}" style="left:${clampPos(m.leanBarPct).toFixed(1)}%">Lean ${fmtCompact(m.leanFi)}</span>
+              <span class="fire-milestone-tick-label ${m.preset === 'regular' ? 'is-target' : ''} ${m.baseReached ? 'is-reached' : ''}" style="left:${clampPos(m.baseBarPct).toFixed(1)}%">Base ${fmtCompact(m.baseFi)}</span>
+              <span class="fire-milestone-tick-label ${m.preset === 'fat' ? 'is-target' : ''} ${m.fatReached ? 'is-reached' : ''}" style="left:${clampPos(m.fatBarPct).toFixed(1)}%">Fat ${fmtCompact(m.fatFi)}</span>
             </div>
           </div>`;
       }
 
       if (sensEl) {
         sensEl.innerHTML = `
-          <div class="fire-sens-card">
-            <div class="fire-sens-rate">-2% (${(m.realReturnPct - 2).toFixed(1)}% real)</div>
-            <div class="fire-sens-yrs" style="color:#fbbf24;">${m.simLow.label}</div>
-            <div class="fire-sens-date">${escHtml(m.estDateLow)}</div>
-          </div>
-          <div class="fire-sens-card is-base">
-            <div class="fire-sens-rate">Base (${m.realReturnPct.toFixed(1)}% real)</div>
-            <div class="fire-sens-yrs" style="color:#5eead4;">${m.simBase.label}</div>
-            <div class="fire-sens-date">${escHtml(m.estDateBase)}</div>
-          </div>
-          <div class="fire-sens-card">
-            <div class="fire-sens-rate">+2% (${(m.realReturnPct + 2).toFixed(1)}% real)</div>
-            <div class="fire-sens-yrs" style="color:#34d399;">${m.simHigh.label}</div>
-            <div class="fire-sens-date">${escHtml(m.estDateHigh)}</div>
-          </div>`;
+          <div class="fire-sens-card"><div class="fire-sens-rate">-2% (${(m.realReturnPct - 2).toFixed(1)}% real)</div><div class="fire-sens-yrs" style="color:#fbbf24;">${m.simLow.label}</div><div class="fire-sens-date">${escHtml(m.estDateLow)}</div></div>
+          <div class="fire-sens-card is-base"><div class="fire-sens-rate">Base (${m.realReturnPct.toFixed(1)}% real)</div><div class="fire-sens-yrs" style="color:#5eead4;">${m.simBase.label}</div><div class="fire-sens-date">${escHtml(m.estDateBase)}</div></div>
+          <div class="fire-sens-card"><div class="fire-sens-rate">+2% (${(m.realReturnPct + 2).toFixed(1)}% real)</div><div class="fire-sens-yrs" style="color:#34d399;">${m.simHigh.label}</div><div class="fire-sens-date">${escHtml(m.estDateHigh)}</div></div>`;
       }
 
       if (deltaBox) {
         if (m.extraSip > 0) {
-          if (m.extraUnlocksFi) {
-            deltaBox.innerHTML = `<div class="fire-extra-banner">+${fmt(m.extraSip)}/mo unlocks FI in <strong>${m.simExtra.label}</strong> (${escHtml(m.estDateExtra)})!</div>`;
-          } else if (m.extraYearsSaved > 0.04) {
-            deltaBox.innerHTML = `<div class="fire-extra-banner">+${fmt(m.extraSip)}/mo shaves <strong>${m.extraYearsSaved.toFixed(1)} yrs</strong> off FI (${m.simExtra.label} · ${escHtml(m.estDateExtra)}).</div>`;
-          } else {
-            deltaBox.innerHTML = `<div class="fire-extra-banner">+${fmt(m.extraSip)}/mo keeps your FI date at ${m.simExtra.label}.</div>`;
-          }
-        } else {
-          deltaBox.innerHTML = '';
-        }
+          if (m.extraUnlocksFi) deltaBox.innerHTML = `<div class="fire-extra-banner">+${fmt(m.extraSip)}/mo unlocks FI in <strong>${m.simExtra.label}</strong> (${escHtml(m.estDateExtra)})!</div>`;
+          else if (m.extraYearsSaved > 0.04) deltaBox.innerHTML = `<div class="fire-extra-banner">+${fmt(m.extraSip)}/mo shaves <strong>${m.extraYearsSaved.toFixed(1)} yrs</strong> off FI (${m.simExtra.label} · ${escHtml(m.estDateExtra)}).</div>`;
+          else deltaBox.innerHTML = `<div class="fire-extra-banner">+${fmt(m.extraSip)}/mo keeps your FI date at ${m.simExtra.label}.</div>`;
+        } else deltaBox.innerHTML = '';
       }
 
       if (trackEl) {
@@ -17364,8 +17885,7 @@
         } else {
           const tr = snap.tracking;
           const catchUpHtml = tr.statusCode === 'behind' && tr.catchUpMonthly > 0
-            ? `<div class="fire-warn-note" style="margin-top:8px;">Behind plan by <strong>${fmt(Math.abs(tr.deltaNW))}</strong> (${tr.deltaPct.toFixed(1)}%). Add ~<strong>${fmt(tr.catchUpMonthly)}/mo</strong> extra over the next 24 months to catch up.</div>`
-            : '';
+            ? `<div class="fire-warn-note" style="margin-top:8px;">Behind plan by <strong>${fmt(Math.abs(tr.deltaNW))}</strong> (${tr.deltaPct.toFixed(1)}%). Add ~<strong>${fmt(tr.catchUpMonthly)}/mo</strong> extra over the next 24 months to catch up.</div>` : '';
           trackEl.innerHTML = `
             <div class="fire-panel-title">
               <span>Actual Progress vs FIRE Assumptions <span style="font-weight:500;text-transform:none;letter-spacing:0;">(baseline ${escHtml(tr.baselineDate)} · ${tr.monthsElapsed} mo)</span></span>
@@ -17375,24 +17895,9 @@
               <table class="fire-table">
                 <thead><tr><th>Metric</th><th>Assumed Plan</th><th>Actual Observed</th><th>Delta</th></tr></thead>
                 <tbody>
-                  <tr>
-                    <td><strong>Real Return (p.a.)</strong></td>
-                    <td>${tr.assumedReturnPct >= 0 ? '+' : ''}${tr.assumedReturnPct.toFixed(1)}%</td>
-                    <td>${tr.actualRealReturnPct !== null ? `${tr.actualRealReturnPct >= 0 ? '+' : ''}${tr.actualRealReturnPct.toFixed(1)}%` : '— (need ≥3m)'}</td>
-                    <td class="${tr.actualRealReturnPct !== null ? cls(tr.actualRealReturnPct - tr.assumedReturnPct) : ''}">${tr.actualRealReturnPct !== null ? `${tr.actualRealReturnPct - tr.assumedReturnPct >= 0 ? '+' : ''}${(tr.actualRealReturnPct - tr.assumedReturnPct).toFixed(1)}pp` : '—'}</td>
-                  </tr>
-                  <tr>
-                    <td><strong>Monthly Savings</strong></td>
-                    <td>${fmt(tr.assumedMonthlySavings)}/mo</td>
-                    <td>${fmt(tr.actualAvgMonthlySavings)}/mo <span style="color:var(--muted);font-size:10.5px;">(12M avg)</span></td>
-                    <td class="${cls(tr.actualAvgMonthlySavings - tr.assumedMonthlySavings)}">${tr.actualAvgMonthlySavings - tr.assumedMonthlySavings >= 0 ? '+' : ''}${fmt(tr.actualAvgMonthlySavings - tr.assumedMonthlySavings)}</td>
-                  </tr>
-                  <tr>
-                    <td><strong>Net Worth Today</strong></td>
-                    <td>${fmt(tr.projectedNW)}</td>
-                    <td><strong>${fmt(tr.actualNW)}</strong></td>
-                    <td class="${cls(tr.deltaNW)}">${tr.deltaNW >= 0 ? '+' : ''}${fmt(tr.deltaNW)} (${tr.deltaPct >= 0 ? '+' : ''}${tr.deltaPct.toFixed(1)}%)</td>
-                  </tr>
+                  <tr><td><strong>Real Return (p.a.)</strong></td><td>${tr.assumedReturnPct >= 0 ? '+' : ''}${tr.assumedReturnPct.toFixed(1)}%</td><td>${tr.actualRealReturnPct !== null ? `${tr.actualRealReturnPct >= 0 ? '+' : ''}${tr.actualRealReturnPct.toFixed(1)}%` : '— (need ≥3m)'}</td><td class="${tr.actualRealReturnPct !== null ? cls(tr.actualRealReturnPct - tr.assumedReturnPct) : ''}">${tr.actualRealReturnPct !== null ? `${tr.actualRealReturnPct - tr.assumedReturnPct >= 0 ? '+' : ''}${(tr.actualRealReturnPct - tr.assumedReturnPct).toFixed(1)}pp` : '—'}</td></tr>
+                  <tr><td><strong>Monthly Savings</strong></td><td>${fmt(tr.assumedMonthlySavings)}/mo</td><td>${fmt(tr.actualAvgMonthlySavings)}/mo <span style="color:var(--muted);font-size:10.5px;">(12M avg)</span></td><td class="${cls(tr.actualAvgMonthlySavings - tr.assumedMonthlySavings)}">${tr.actualAvgMonthlySavings - tr.assumedMonthlySavings >= 0 ? '+' : ''}${fmt(tr.actualAvgMonthlySavings - tr.assumedMonthlySavings)}</td></tr>
+                  <tr><td><strong>Net Worth Today</strong></td><td>${fmt(tr.projectedNW)}</td><td><strong>${fmt(tr.actualNW)}</strong></td><td class="${cls(tr.deltaNW)}">${tr.deltaNW >= 0 ? '+' : ''}${fmt(tr.deltaNW)} (${tr.deltaPct >= 0 ? '+' : ''}${tr.deltaPct.toFixed(1)}%)</td></tr>
                 </tbody>
               </table>
             </div>
@@ -17400,48 +17905,18 @@
         }
       }
 
+      renderFireBuildingBlocksGrid(snap);
       renderFireTrajectoryChart(snap);
-      renderCustomGoalsList();
     }
 
     function buildGoalsTab() {
       _populateFireFormFromState();
-      const card = document.getElementById('fireGuideCard');
-      if (card) {
-        let seen = false;
-        try { seen = localStorage.getItem('aa_fire_guide_seen') === '1'; } catch (_) {}
-        if (!seen && !_fireGuideShownThisSession) {
-          card.style.display = '';
-          _fireGuideShownThisSession = true;
-          try { localStorage.setItem('aa_fire_guide_seen', '1'); } catch (_) {}
-        }
-      }
       renderGoalsVisuals();
     }
 
     function buildFiReadinessStrip() {
       const strip = document.getElementById('fiReadinessStrip');
-      if (!strip) return;
-      const snap = getLiveFireSnapshot();
-      if (!snap.configured) {
-        strip.innerHTML = '';
-        return;
-      }
-      const m = snap.metrics;
-      const statusHtml = snap.tracking
-        ? `<span class="fire-status-badge ${snap.tracking.statusCode}" style="padding:2px 8px;font-size:10.5px;">${escHtml(snap.tracking.statusLabel)}</span>`
-        : '';
-      strip.innerHTML = `
-        <div class="fi-readiness-strip">
-          <div class="fi-readiness-main">
-            <strong style="color:#a5b4fc;">FIRE Readiness:</strong>
-            <span><strong>${m.currentMultiple.toFixed(1)}× / ${m.targetMultiple.toFixed(1)}×</strong> (${m.progressPct.toFixed(1)}%)</span>
-            <span style="color:var(--muted);">·</span>
-            <span>${m.simBase.capped ? m.simBase.label : `~${m.simBase.label} to FI`}</span>
-            ${statusHtml}
-          </div>
-          <button type="button" class="fi-readiness-link" onclick="switchTab('goals')">Edit Goal →</button>
-        </div>`;
+      if (strip) strip.innerHTML = '';
     }
 
     function buildGoalsSnapshotStats(opts = {}) {
@@ -17451,55 +17926,38 @@
       const fmtCardMoney = v => {
         if (masked) return `${sym} ••••••`;
         const prevMask = _globalMask;
-        try {
-          _globalMask = false;
-          return fmtCompact(v, baseCur);
-        } finally {
-          _globalMask = prevMask;
-        }
+        try { _globalMask = false; return fmtCompact(v, baseCur); }
+        finally { _globalMask = prevMask; }
       };
       const snap = opts.snap || getLiveFireSnapshot();
-      if (!snap || !snap.configured || !snap.metrics) {
-        return { configured: false, masked, base_currency: baseCur, symbol: sym };
-      }
+      if (!snap || !snap.configured || !snap.metrics) return { configured: false, masked, base_currency: baseCur, symbol: sym };
       const m = snap.metrics;
       const tr = snap.tracking;
       const presetLabel = m.preset === 'lean' ? 'Lean FIRE' : (m.preset === 'fat' ? 'Fat FIRE' : 'Regular FIRE');
       const hist = (snap.series || []).slice(-18).map(p => p.net_worth);
       const proj = (m.simBase?.points || []).filter((_, i) => i % Math.max(1, Math.floor((m.simBase.points.length || 1) / 24)) === 0).slice(0, 24);
       return {
-        configured: true,
-        masked,
-        base_currency: baseCur,
-        symbol: sym,
+        configured: true, masked, base_currency: baseCur, symbol: sym,
         portfolio_name: String(opts.portfolioName || _activePortfolioName || 'My Portfolio'),
-        preset: m.preset,
-        preset_label: presetLabel,
+        preset: m.preset, preset_label: presetLabel,
         progress_pct: Math.round(m.progressPct * 10) / 10,
         current_multiple: Math.round(m.currentMultiple * 10) / 10,
         target_multiple: Math.round(m.targetMultiple * 10) / 10,
-        lean_bar_pct: m.leanBarPct,
-        base_bar_pct: m.baseBarPct,
-        fat_bar_pct: m.fatBarPct,
-        current_bar_pct: m.currentBarPct,
+        lean_bar_pct: m.leanBarPct, base_bar_pct: m.baseBarPct, fat_bar_pct: m.fatBarPct, current_bar_pct: m.currentBarPct,
         display_current_nw: fmtCardMoney(m.currentNetWorth),
         display_target_fi: fmtCardMoney(m.targetFi),
+        display_ongoing_corpus: fmtCardMoney(m.ongoingCorpus || m.baseFi),
+        display_lump_sums: fmtCardMoney(m.lumpSumTotal || 0),
         display_gap: m.gap <= 0 ? 'Reached!' : fmtCardMoney(m.gap),
         display_monthly_savings: fmtCardMoney(m.monthlyContribution) + '/mo',
-        display_lean: fmtCardMoney(m.leanFi),
-        display_base: fmtCardMoney(m.baseFi),
-        display_fat: fmtCardMoney(m.fatFi),
+        display_lean: fmtCardMoney(m.leanFi), display_base: fmtCardMoney(m.baseFi), display_fat: fmtCardMoney(m.fatFi),
         display_coast: m.coastFi !== null ? fmtCardMoney(m.coastFi) : null,
         is_coast_reached: m.isCoastReached,
-        time_to_fi_label: m.simBase.label,
-        est_date: m.estDateBase,
+        time_to_fi_label: m.simBase.label, est_date: m.estDateBase,
         real_return_pct: m.realReturnPct,
         status_code: tr ? tr.statusCode : 'untracked',
         status_label: tr ? tr.statusLabel : 'No Baseline Yet',
-        target_fi_raw: m.targetFi,
-        hist_points: hist,
-        proj_points: proj,
-        reference_date: m.referenceDate
+        target_fi_raw: m.targetFi, hist_points: hist, proj_points: proj, reference_date: m.referenceDate
       };
     }
 
@@ -17507,98 +17965,57 @@
       if (!canvas || !stats) return;
       const ctx = canvas.getContext('2d');
       const W = 1200, H = 1200;
-      canvas.width = W;
-      canvas.height = H;
+      canvas.width = W; canvas.height = H;
       canvas.classList.add('is-square');
 
-      ctx.fillStyle = '#070b14';
-      ctx.fillRect(0, 0, W, H);
+      ctx.fillStyle = '#070b14'; ctx.fillRect(0, 0, W, H);
       const glowTop = ctx.createRadialGradient(W * 0.25, 0, 40, W * 0.25, 0, 780);
-      glowTop.addColorStop(0, 'rgba(99, 102, 241, 0.28)');
-      glowTop.addColorStop(1, 'rgba(7, 11, 20, 0)');
-      ctx.fillStyle = glowTop;
-      ctx.fillRect(0, 0, W, H);
+      glowTop.addColorStop(0, 'rgba(99, 102, 241, 0.28)'); glowTop.addColorStop(1, 'rgba(7, 11, 20, 0)');
+      ctx.fillStyle = glowTop; ctx.fillRect(0, 0, W, H);
       const glowBot = ctx.createRadialGradient(W * 0.85, H * 0.82, 20, W * 0.85, H * 0.82, 600);
-      glowBot.addColorStop(0, 'rgba(20, 184, 166, 0.16)');
-      glowBot.addColorStop(1, 'rgba(7, 11, 20, 0)');
-      ctx.fillStyle = glowBot;
-      ctx.fillRect(0, 0, W, H);
+      glowBot.addColorStop(0, 'rgba(20, 184, 166, 0.16)'); glowBot.addColorStop(1, 'rgba(7, 11, 20, 0)');
+      ctx.fillStyle = glowBot; ctx.fillRect(0, 0, W, H);
 
-      ctx.strokeStyle = 'rgba(148, 163, 184, 0.18)';
-      ctx.lineWidth = 2;
-      snapshotRoundRect(ctx, 28, 28, W - 56, H - 56, 32);
-      ctx.stroke();
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.18)'; ctx.lineWidth = 2;
+      snapshotRoundRect(ctx, 28, 28, W - 56, H - 56, 32); ctx.stroke();
 
       const P = 70;
-      // Brand header
-      ctx.save();
-      ctx.strokeStyle = '#10b981';
-      ctx.lineWidth = 5;
-      ctx.lineCap = 'round';
-      ctx.lineJoin = 'round';
-      ctx.beginPath();
-      ctx.moveTo(P, 108); ctx.lineTo(P + 14, 90); ctx.lineTo(P + 25, 100); ctx.lineTo(P + 41, 82); ctx.lineTo(P + 53, 92);
-      ctx.stroke();
-      ctx.fillStyle = '#10b981';
-      ctx.beginPath(); ctx.arc(P + 53, 92, 6, 0, Math.PI * 2); ctx.fill();
-      ctx.restore();
-      ctx.fillStyle = '#f1f5f9';
-      ctx.font = '800 32px Inter, -apple-system, sans-serif';
-      ctx.fillText('Asset Analyzer', P + 72, 106);
+      ctx.save(); ctx.strokeStyle = '#10b981'; ctx.lineWidth = 5; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+      ctx.beginPath(); ctx.moveTo(P, 108); ctx.lineTo(P + 14, 90); ctx.lineTo(P + 25, 100); ctx.lineTo(P + 41, 82); ctx.lineTo(P + 53, 92); ctx.stroke();
+      ctx.fillStyle = '#10b981'; ctx.beginPath(); ctx.arc(P + 53, 92, 6, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+      ctx.fillStyle = '#f1f5f9'; ctx.font = '800 32px Inter, -apple-system, sans-serif'; ctx.fillText('Asset Analyzer', P + 72, 106);
 
       if (!stats.configured) {
-        ctx.fillStyle = '#f1f5f9';
-        ctx.font = '700 34px Inter, -apple-system, sans-serif';
-        ctx.textAlign = 'center';
+        ctx.fillStyle = '#f1f5f9'; ctx.font = '700 34px Inter, -apple-system, sans-serif'; ctx.textAlign = 'center';
         ctx.fillText('Configure Your FIRE Goal First', W / 2, H / 2 - 20);
-        ctx.fillStyle = '#94a3b8';
-        ctx.font = '500 22px Inter, -apple-system, sans-serif';
-        ctx.fillText('Open Goals & FIRE tab and enter Monthly Living Expenses.', W / 2, H / 2 + 28);
-        ctx.textAlign = 'left';
+        ctx.fillStyle = '#94a3b8'; ctx.font = '500 22px Inter, -apple-system, sans-serif';
+        ctx.fillText('Open Goals & FIRE tab and click Build My FIRE Plan.', W / 2, H / 2 + 28); ctx.textAlign = 'left';
         return;
       }
 
-      ctx.fillStyle = '#94a3b8';
-      ctx.font = '500 18px Inter, -apple-system, sans-serif';
+      ctx.fillStyle = '#94a3b8'; ctx.font = '500 18px Inter, -apple-system, sans-serif';
       ctx.fillText(`${stats.portfolio_name}  ·  ${stats.base_currency}  ·  As of ${stats.reference_date}${stats.masked ? '  ·  Values Masked' : ''}`, P, 146, W - P * 2);
 
-      // Preset pill + Status badge (top right)
       const pillTxt = stats.preset_label.toUpperCase();
       ctx.font = '700 16px Inter, -apple-system, sans-serif';
       const pillW = Math.max(150, ctx.measureText(pillTxt).width + 38);
-      ctx.fillStyle = 'rgba(99, 102, 241, 0.22)';
-      snapshotRoundRect(ctx, W - P - pillW, 74, pillW, 44, 22);
-      ctx.fill();
-      ctx.strokeStyle = 'rgba(129, 140, 248, 0.55)';
-      ctx.lineWidth = 1.5;
-      ctx.stroke();
-      ctx.fillStyle = '#c7d2fe';
-      ctx.textAlign = 'center';
-      ctx.fillText(pillTxt, W - P - pillW / 2, 102);
-      ctx.textAlign = 'left';
+      ctx.fillStyle = 'rgba(99, 102, 241, 0.22)'; snapshotRoundRect(ctx, W - P - pillW, 74, pillW, 44, 22); ctx.fill();
+      ctx.strokeStyle = 'rgba(129, 140, 248, 0.55)'; ctx.lineWidth = 1.5; ctx.stroke();
+      ctx.fillStyle = '#c7d2fe'; ctx.textAlign = 'center'; ctx.fillText(pillTxt, W - P - pillW / 2, 102); ctx.textAlign = 'left';
 
-      // Hero Block
       const heroY = 186, heroH = 310;
-      ctx.fillStyle = 'rgba(15, 23, 42, 0.9)';
-      snapshotRoundRect(ctx, P, heroY, W - P * 2, heroH, 24);
-      ctx.fill();
-      ctx.strokeStyle = 'rgba(129, 140, 248, 0.28)';
-      ctx.lineWidth = 1.5;
-      ctx.stroke();
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.9)'; snapshotRoundRect(ctx, P, heroY, W - P * 2, heroH, 24); ctx.fill();
+      ctx.strokeStyle = 'rgba(129, 140, 248, 0.28)'; ctx.lineWidth = 1.5; ctx.stroke();
 
-      ctx.fillStyle = '#a5b4fc';
-      ctx.font = '700 16px Inter, -apple-system, sans-serif';
+      ctx.fillStyle = '#a5b4fc'; ctx.font = '700 16px Inter, -apple-system, sans-serif';
       ctx.fillText('FIRE JOURNEY · PROGRESS TO INDEPENDENCE', P + 38, heroY + 46);
+      ctx.fillStyle = '#f8fafc'; ctx.font = '800 84px Inter, -apple-system, sans-serif';
+      ctx.fillText(`${Math.min(999, stats.progress_pct).toFixed(1)}%`, P + 36, heroY + 136, 420);
+      ctx.fillStyle = '#cbd5e1'; ctx.font = '600 20px Inter, -apple-system, sans-serif';
+      ctx.fillText(`${stats.current_multiple.toFixed(1)}× / ${stats.target_multiple.toFixed(1)}× ongoing annual`, P + 38, heroY + 174, 560);
+      ctx.fillStyle = '#94a3b8'; ctx.font = '600 16px Inter, -apple-system, sans-serif';
+      ctx.fillText(`Ongoing ${stats.display_ongoing_corpus}  +  Lump Sums ${stats.display_lump_sums}  =  ${stats.display_target_fi}`, P + 38, heroY + 202, 620);
 
-      ctx.fillStyle = '#f8fafc';
-      ctx.font = '800 84px Inter, -apple-system, sans-serif';
-      ctx.fillText(`${Math.min(999, stats.progress_pct).toFixed(1)}%`, P + 36, heroY + 138, 420);
-
-      ctx.fillStyle = '#cbd5e1';
-      ctx.font = '600 22px Inter, -apple-system, sans-serif';
-      ctx.fillText(`${stats.current_multiple.toFixed(1)}× / ${stats.target_multiple.toFixed(1)}× annual expenses`, P + 38, heroY + 182, 560);
-
-      // Status & Coast badges on right of hero
       const stColors = {
         ahead: { bg: 'rgba(16,185,129,0.18)', border: 'rgba(16,185,129,0.55)', fg: '#34d399' },
         on_track: { bg: 'rgba(99,102,241,0.2)', border: 'rgba(129,140,248,0.55)', fg: '#c7d2fe' },
@@ -17607,41 +18024,25 @@
       }[stats.status_code] || { bg: 'rgba(148,163,184,0.14)', border: 'rgba(148,163,184,0.35)', fg: '#cbd5e1' };
       ctx.font = '700 17px Inter, -apple-system, sans-serif';
       const stW = Math.max(150, ctx.measureText(stats.status_label).width + 36);
-      ctx.fillStyle = stColors.bg;
-      snapshotRoundRect(ctx, W - P - 38 - stW, heroY + 42, stW, 44, 22);
-      ctx.fill();
-      ctx.strokeStyle = stColors.border;
-      ctx.stroke();
-      ctx.fillStyle = stColors.fg;
-      ctx.textAlign = 'center';
-      ctx.fillText(stats.status_label, W - P - 38 - stW / 2, heroY + 70);
+      ctx.fillStyle = stColors.bg; snapshotRoundRect(ctx, W - P - 38 - stW, heroY + 42, stW, 44, 22); ctx.fill();
+      ctx.strokeStyle = stColors.border; ctx.stroke();
+      ctx.fillStyle = stColors.fg; ctx.textAlign = 'center'; ctx.fillText(stats.status_label, W - P - 38 - stW / 2, heroY + 70);
 
       if (stats.display_coast) {
         const cTxt = stats.is_coast_reached ? '✓ Coast FI Reached' : `Coast FI · ${stats.display_coast}`;
         const cW = Math.max(170, ctx.measureText(cTxt).width + 34);
-        ctx.fillStyle = 'rgba(20,184,166,0.16)';
-        snapshotRoundRect(ctx, W - P - 38 - cW, heroY + 100, cW, 40, 20);
-        ctx.fill();
-        ctx.strokeStyle = 'rgba(20,184,166,0.45)';
-        ctx.stroke();
-        ctx.fillStyle = '#5eead4';
-        ctx.fillText(cTxt, W - P - 38 - cW / 2, heroY + 126);
+        ctx.fillStyle = 'rgba(20,184,166,0.16)'; snapshotRoundRect(ctx, W - P - 38 - cW, heroY + 100, cW, 40, 20); ctx.fill();
+        ctx.strokeStyle = 'rgba(20,184,166,0.45)'; ctx.stroke();
+        ctx.fillStyle = '#5eead4'; ctx.fillText(cTxt, W - P - 38 - cW / 2, heroY + 126);
       }
       ctx.textAlign = 'left';
 
-      // Milestone progress bar
-      const bx = P + 38, by = heroY + 224, bw = W - P * 2 - 76, bh = 22;
-      ctx.fillStyle = 'rgba(148, 163, 184, 0.16)';
-      snapshotRoundRect(ctx, bx, by, bw, bh, 11);
-      ctx.fill();
+      const bx = P + 38, by = heroY + 228, bw = W - P * 2 - 76, bh = 22;
+      ctx.fillStyle = 'rgba(148, 163, 184, 0.16)'; snapshotRoundRect(ctx, bx, by, bw, bh, 11); ctx.fill();
       const fillW = Math.max(16, (Math.min(100, stats.current_bar_pct) / 100) * bw);
       const barGrad = ctx.createLinearGradient(bx, 0, bx + bw, 0);
-      barGrad.addColorStop(0, '#6366f1');
-      barGrad.addColorStop(0.55, '#14b8a6');
-      barGrad.addColorStop(1, '#22c55e');
-      ctx.fillStyle = barGrad;
-      snapshotRoundRect(ctx, bx, by, fillW, bh, 11);
-      ctx.fill();
+      barGrad.addColorStop(0, '#6366f1'); barGrad.addColorStop(0.55, '#14b8a6'); barGrad.addColorStop(1, '#22c55e');
+      ctx.fillStyle = barGrad; snapshotRoundRect(ctx, bx, by, fillW, bh, 11); ctx.fill();
 
       const tickItems = [
         { pct: stats.lean_bar_pct, label: `Lean ${stats.display_lean}` },
@@ -17655,9 +18056,7 @@
       });
       const minGap = 152;
       for (let i = 1; i < labelPositions.length; i++) {
-        if (labelPositions[i].lx - labelPositions[i - 1].lx < minGap) {
-          labelPositions[i].lx = labelPositions[i - 1].lx + minGap;
-        }
+        if (labelPositions[i].lx - labelPositions[i - 1].lx < minGap) labelPositions[i].lx = labelPositions[i - 1].lx + minGap;
       }
       if (labelPositions[2].lx > bx + bw - 56) {
         const shift = labelPositions[2].lx - (bx + bw - 56);
@@ -17668,124 +18067,64 @@
         }
       }
       labelPositions.forEach(lp => {
-        ctx.fillStyle = 'rgba(248, 250, 252, 0.9)';
-        ctx.fillRect(lp.tx - 1.5, by - 6, 3, bh + 12);
-        ctx.fillStyle = '#cbd5e1';
-        ctx.textAlign = 'center';
-        ctx.fillText(lp.label, lp.lx, by + bh + 28);
-        ctx.textAlign = 'left';
+        ctx.fillStyle = 'rgba(248, 250, 252, 0.9)'; ctx.fillRect(lp.tx - 1.5, by - 6, 3, bh + 12);
+        ctx.fillStyle = '#cbd5e1'; ctx.textAlign = 'center'; ctx.fillText(lp.label, lp.lx, by + bh + 28); ctx.textAlign = 'left';
       });
 
-      // Metric tiles row 1 (3 cols)
-      const t1Y = 524, t1H = 122, gap = 20;
-      const w3 = (W - P * 2 - gap * 2) / 3;
+      const t1Y = 524, t1H = 122, gap = 20, w3 = (W - P * 2 - gap * 2) / 3;
       const drawTile = (x, y, w, h, lbl, val, sub, valCol) => {
-        ctx.fillStyle = 'rgba(15, 23, 42, 0.88)';
-        snapshotRoundRect(ctx, x, y, w, h, 20);
-        ctx.fill();
-        ctx.strokeStyle = 'rgba(148, 163, 184, 0.16)';
-        ctx.stroke();
-        ctx.fillStyle = '#94a3b8';
-        ctx.font = '700 13px Inter, -apple-system, sans-serif';
-        ctx.fillText(lbl, x + 24, y + 36);
-        ctx.fillStyle = valCol || '#f8fafc';
-        ctx.font = '800 34px Inter, -apple-system, sans-serif';
-        ctx.fillText(val, x + 24, y + 84, w - 48);
-        if (sub) {
-          ctx.fillStyle = '#94a3b8';
-          ctx.font = '500 13px Inter, -apple-system, sans-serif';
-          ctx.fillText(sub, x + 24, y + 108, w - 48);
-        }
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.88)'; snapshotRoundRect(ctx, x, y, w, h, 20); ctx.fill();
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.16)'; ctx.stroke();
+        ctx.fillStyle = '#94a3b8'; ctx.font = '700 13px Inter, -apple-system, sans-serif'; ctx.fillText(lbl, x + 24, y + 36);
+        ctx.fillStyle = valCol || '#f8fafc'; ctx.font = '800 34px Inter, -apple-system, sans-serif'; ctx.fillText(val, x + 24, y + 84, w - 48);
+        if (sub) { ctx.fillStyle = '#94a3b8'; ctx.font = '500 13px Inter, -apple-system, sans-serif'; ctx.fillText(sub, x + 24, y + 108, w - 48); }
       };
       drawTile(P, t1Y, w3, t1H, 'CURRENT NET WORTH', stats.display_current_nw, stats.masked ? 'Masked' : stats.base_currency, '#f8fafc');
-      drawTile(P + w3 + gap, t1Y, w3, t1H, `${stats.preset_label.toUpperCase()} TARGET`, stats.display_target_fi, `${stats.target_multiple.toFixed(1)}× expenses`, '#a5b4fc');
+      drawTile(P + w3 + gap, t1Y, w3, t1H, `${stats.preset_label.toUpperCase()} TARGET`, stats.display_target_fi, `${stats.target_multiple.toFixed(1)}× ongoing`, '#a5b4fc');
       drawTile(P + (w3 + gap) * 2, t1Y, w3, t1H, 'GAP REMAINING', stats.display_gap, `${stats.progress_pct.toFixed(1)}% complete`, stats.display_gap === 'Reached!' ? '#34d399' : '#f8fafc');
 
-      // Metric tiles row 2 (3 cols compact)
       const t2Y = 664, t2H = 104;
       drawTile(P, t2Y, w3, t2H, 'EST. YEARS TO FI', stats.time_to_fi_label, '', '#5eead4');
       drawTile(P + w3 + gap, t2Y, w3, t2H, 'EST. FI DATE', stats.est_date, '', '#f8fafc');
       drawTile(P + (w3 + gap) * 2, t2Y, w3, t2H, 'MONTHLY SAVINGS', stats.display_monthly_savings, '', '#cbd5e1');
 
-      // Mini Sparkline Card (Actual -> Base Projection)
       const spY = 790, spH = 264;
-      ctx.fillStyle = 'rgba(15, 23, 42, 0.88)';
-      snapshotRoundRect(ctx, P, spY, W - P * 2, spH, 24);
-      ctx.fill();
-      ctx.strokeStyle = 'rgba(148, 163, 184, 0.16)';
-      ctx.stroke();
-
-      ctx.fillStyle = '#f1f5f9';
-      ctx.font = '700 19px Inter, -apple-system, sans-serif';
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.88)'; snapshotRoundRect(ctx, P, spY, W - P * 2, spH, 24); ctx.fill();
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.16)'; ctx.stroke();
+      ctx.fillStyle = '#f1f5f9'; ctx.font = '700 19px Inter, -apple-system, sans-serif';
       ctx.fillText(`Trajectory (${stats.real_return_pct >= 0 ? '+' : ''}${stats.real_return_pct.toFixed(1)}% real/yr)`, P + 32, spY + 42);
-      ctx.textAlign = 'right';
-      ctx.fillStyle = '#94a3b8';
-      ctx.font = '600 14px Inter, -apple-system, sans-serif';
-      ctx.fillText('Actual (solid)  ·  Base Projection (dashed)', W - P - 32, spY + 42);
-      ctx.textAlign = 'left';
+      ctx.textAlign = 'right'; ctx.fillStyle = '#94a3b8'; ctx.font = '600 14px Inter, -apple-system, sans-serif';
+      ctx.fillText('Actual (solid)  ·  Base Projection (dashed)', W - P - 32, spY + 42); ctx.textAlign = 'left';
 
       const gx = P + 38, gy = spY + 68, gw = W - P * 2 - 76, gh = spH - 102;
-      const hist = stats.hist_points || [];
-      const proj = stats.proj_points || [];
+      const hist = stats.hist_points || [], proj = stats.proj_points || [];
       const totalPts = Math.max(2, hist.length + Math.max(0, proj.length - 1));
       const allV = [...hist, ...proj, stats.target_fi_raw].filter(v => Number.isFinite(v));
-      const minV = allV.length ? Math.min(...allV) * 0.9 : 0;
-      const maxV = allV.length ? Math.max(...allV) * 1.06 : 100;
+      const minV = allV.length ? Math.min(...allV) * 0.9 : 0, maxV = allV.length ? Math.max(...allV) * 1.06 : 100;
       const spanV = Math.max(1, maxV - minV);
       const yAt = v => gy + gh - ((v - minV) / spanV) * gh;
       const xAt = i => gx + (i / (totalPts - 1)) * gw;
 
-      // Dashed FI target line
-      ctx.save();
-      ctx.strokeStyle = 'rgba(129, 140, 248, 0.55)';
-      ctx.lineWidth = 2;
-      ctx.setLineDash([8, 6]);
-      const ty = yAt(stats.target_fi_raw);
-      ctx.beginPath(); ctx.moveTo(gx, ty); ctx.lineTo(gx + gw, ty); ctx.stroke();
-      ctx.restore();
-
-      // Actual line
+      ctx.save(); ctx.strokeStyle = 'rgba(129, 140, 248, 0.55)'; ctx.lineWidth = 2; ctx.setLineDash([8, 6]);
+      const ty = yAt(stats.target_fi_raw); ctx.beginPath(); ctx.moveTo(gx, ty); ctx.lineTo(gx + gw, ty); ctx.stroke(); ctx.restore();
       if (hist.length > 0) {
-        ctx.save();
-        ctx.strokeStyle = '#f8fafc';
-        ctx.lineWidth = 3.8;
-        ctx.beginPath();
-        hist.forEach((v, i) => {
-          const x = xAt(i), y = yAt(v);
-          if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-        });
-        ctx.stroke();
-        ctx.restore();
+        ctx.save(); ctx.strokeStyle = '#f8fafc'; ctx.lineWidth = 3.8; ctx.beginPath();
+        hist.forEach((v, i) => { const x = xAt(i), y = yAt(v); if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y); });
+        ctx.stroke(); ctx.restore();
       }
-
-      // Projected dashed line
       if (proj.length > 1) {
         const startIdx = Math.max(0, hist.length - 1);
-        ctx.save();
-        ctx.strokeStyle = '#14b8a6';
-        ctx.lineWidth = 3.4;
-        ctx.setLineDash([10, 7]);
-        ctx.beginPath();
-        proj.forEach((v, i) => {
-          const x = xAt(startIdx + i), y = yAt(v);
-          if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-        });
-        ctx.stroke();
-        ctx.restore();
+        ctx.save(); ctx.strokeStyle = '#14b8a6'; ctx.lineWidth = 3.4; ctx.setLineDash([10, 7]); ctx.beginPath();
+        proj.forEach((v, i) => { const x = xAt(startIdx + i), y = yAt(v); if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y); });
+        ctx.stroke(); ctx.restore();
       }
 
-      // Attribution footer
-      ctx.strokeStyle = 'rgba(148, 163, 184, 0.14)';
-      ctx.lineWidth = 1;
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.14)'; ctx.lineWidth = 1;
       ctx.beginPath(); ctx.moveTo(P, 1084); ctx.lineTo(W - P, 1084); ctx.stroke();
-      ctx.fillStyle = '#94a3b8';
-      ctx.font = '500 16px Inter, -apple-system, sans-serif';
+      ctx.fillStyle = '#94a3b8'; ctx.font = '500 16px Inter, -apple-system, sans-serif';
       ctx.fillText('100% browser-local & private · zero server upload', P, 1126);
-      ctx.textAlign = 'right';
-      ctx.fillStyle = '#a5b4fc';
-      ctx.font = '700 19px Inter, -apple-system, sans-serif';
-      ctx.fillText('Asset Analyzer · dbarochiya.github.io/asset-analyzer', W - P, 1126);
-      ctx.textAlign = 'left';
+      ctx.textAlign = 'right'; ctx.fillStyle = '#a5b4fc'; ctx.font = '700 19px Inter, -apple-system, sans-serif';
+      ctx.fillText('Asset Analyzer · dbarochiya.github.io/asset-analyzer', W - P, 1126); ctx.textAlign = 'left';
     }
 
     // ═══════════════════════════════════════════════════════════════
@@ -17827,6 +18166,10 @@
       if (e.key === 'Escape') {
         const paramsBar = document.getElementById('settingsBar');
         if (paramsBar && !paramsBar.hidden) closeSettingsDrawer();
+        ['fireWizardModal', 'fireModuleModal'].forEach(mid => {
+          const el = document.getElementById(mid);
+          if (el && el.classList.contains('open')) closeModal(mid);
+        });
       }
     });
 
@@ -19547,8 +19890,8 @@
       {
         tab: 'goals',
         label: 'Goals & FIRE',
-        title: 'FIRE Target, Milestones & Actual vs Plan',
-        body: 'Pick Lean, Regular, or Fat FIRE presets, use your 12M avg savings, lock a baseline to track Ahead / On Track / Behind status, and share a 1200×1200 FIRE Journey card.',
+        title: 'Guided Wizard & Life Building Blocks',
+        body: 'Click ✨ Build My FIRE Plan to combine ongoing living costs plus housing, kids, insurance, emergency fund (credited with Cash Reserve), travel, and custom goals.',
         nextTab: 'insights',
         nextLabel: 'Insights →'
       },
